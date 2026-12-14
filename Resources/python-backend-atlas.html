@@ -1,0 +1,2620 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Backend Atlas — Python Engineering Roadmap</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b1017;
+        --panel: #111a25;
+        --panel2: #152130;
+        --line: #273649;
+        --text: #e8eef7;
+        --muted: #a1b1c5;
+        --accent: #76e5bd;
+        --blue: #8bb8ff;
+        --gold: #f6cf83;
+        --violet: #c4aaff;
+        --shadow: 0 12px 30px #0002;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 15px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      a {
+        color: var(--blue);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 24px;
+        background: #0b1017ed;
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(12px);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+      }
+
+      .mark {
+        background: var(--accent);
+        color: #09261d;
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        font: 800 17px monospace;
+      }
+
+      .small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .brand .small {
+        font-weight: 400;
+      }
+
+      .tools {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 8px 13px;
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      .btn:hover {
+        border-color: var(--accent);
+      }
+
+      .btn.primary {
+        background: var(--accent);
+        color: #09261d;
+        border-color: var(--accent);
+      }
+
+      .layout {
+        max-width: 1600px;
+        margin: auto;
+        display: grid;
+        grid-template-columns: 290px minmax(0, 1fr);
+        gap: 28px;
+        padding: 24px;
+      }
+
+      aside {
+        position: sticky;
+        top: 86px;
+        align-self: start;
+        max-height: calc(100vh - 105px);
+        overflow: auto;
+        scrollbar-width: thin;
+        padding-right: 8px;
+      }
+
+      .sidebox {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+
+      .progressbar {
+        height: 7px;
+        background: #29384a;
+        border-radius: 12px;
+        overflow: hidden;
+        margin: 9px 0;
+      }
+
+      .progressbar i {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+        width: 0;
+        transition: width 0.2s;
+      }
+
+      .stat {
+        font-weight: 750;
+        font-size: 24px;
+      }
+
+      .navstage {
+        margin: 18px 0 6px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--muted);
+        font-weight: 750;
+      }
+
+      .navitem {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        text-align: left;
+        display: flex;
+        gap: 9px;
+        padding: 7px 9px;
+        border-radius: 7px;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      .navitem:hover,
+      .navitem.active {
+        background: var(--panel2);
+        color: var(--text);
+      }
+
+      .navitem.active {
+        box-shadow: inset 2px 0 var(--accent);
+      }
+
+      .navitem.done .num {
+        color: var(--accent);
+      }
+
+      .num {
+        color: #8293a9;
+        min-width: 24px;
+        font-family: monospace;
+      }
+
+      .hero {
+        padding: 32px 34px;
+        background: linear-gradient(125deg, #142a2b, #111a25 58%);
+        border: 1px solid #345148;
+        border-radius: 16px;
+        margin-bottom: 20px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .eyebrow {
+        font-size: 11px;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-weight: 800;
+      }
+
+      .hero h1 {
+        font-size: clamp(29px, 4vw, 46px);
+        line-height: 1.1;
+        margin: 10px 0 14px;
+        letter-spacing: -0.045em;
+        max-width: 760px;
+      }
+
+      .hero p {
+        color: var(--muted);
+        max-width: 750px;
+        margin: 0;
+      }
+
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin: 22px 0 0;
+      }
+
+      .summary div {
+        border: 1px solid #334746;
+        background: #0c151b99;
+        padding: 12px;
+        border-radius: 9px;
+      }
+
+      .summary strong {
+        font-size: 21px;
+        display: block;
+        color: var(--accent);
+      }
+
+      .stagegrid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 20px 0;
+      }
+
+      .stage {
+        border: 1px solid var(--line);
+        border-top: 3px solid var(--stage);
+        border-radius: 9px;
+        background: var(--panel);
+        padding: 14px;
+        text-align: left;
+        color: var(--text);
+        min-height: 112px;
+      }
+
+      .stage:hover {
+        background: var(--panel2);
+      }
+
+      .stage strong {
+        display: block;
+        margin: 4px 0;
+        font-size: 15px;
+      }
+
+      .stage .small {
+        display: block;
+        line-height: 1.4;
+      }
+
+      .section {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--panel);
+        padding: 22px;
+        margin: 20px 0;
+      }
+
+      .section h2 {
+        font-size: 20px;
+        margin: 0 0 6px;
+        letter-spacing: -0.02em;
+      }
+
+      .section p {
+        margin: 6px 0;
+        color: var(--muted);
+      }
+
+      .arch {
+        margin-top: 16px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        align-items: stretch;
+      }
+
+      .archnode {
+        border: 1px solid var(--line);
+        background: #0c141d;
+        color: var(--text);
+        border-radius: 8px;
+        padding: 12px;
+        text-align: left;
+        min-height: 86px;
+        position: relative;
+      }
+
+      .archnode:hover {
+        border-color: var(--accent);
+      }
+
+      .archnode strong {
+        display: block;
+        font-size: 14px;
+        line-height: 1.3;
+      }
+
+      .archnode span {
+        font-size: 11px;
+        color: var(--muted);
+        display: block;
+        margin-top: 6px;
+      }
+
+      .archnode.flow {
+        border-color: #40715f;
+      }
+
+      .archnode.flow:after {
+        content: "→";
+        position: absolute;
+        right: -9px;
+        top: 36%;
+        z-index: 2;
+        color: var(--accent);
+        font-weight: 800;
+      }
+
+      .archnode.flow:nth-child(4):after {
+        display: none;
+      }
+
+      .archnode.support {
+        border-style: dashed;
+      }
+
+      .archlabel {
+        font-size: 11px;
+        color: var(--accent);
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        margin-top: 16px;
+      }
+
+      .stackline {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+
+      .chip {
+        border: 1px solid #34506a;
+        color: #c9dbf2;
+        background: #162637;
+        border-radius: 6px;
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 25px 0 12px;
+      }
+
+      .toolbar input,
+      .toolbar select {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 9px 12px;
+        min-width: 0;
+      }
+
+      .toolbar input {
+        flex: 1;
+        min-width: 150px;
+      }
+
+      .toolbar .btn.active {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .stagetitle {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin: 28px 0 12px;
+      }
+
+      .stageindex {
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--stage);
+        color: var(--stage);
+        font: 700 16px monospace;
+        border-radius: 9px;
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+      }
+
+      .stagetitle h2 {
+        margin: 0;
+        font-size: 22px;
+        letter-spacing: -0.02em;
+      }
+
+      .stagetitle p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .step {
+        position: relative;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+        margin: 0 0 12px;
+        overflow: hidden;
+        scroll-margin-top: 90px;
+      }
+
+      .step.completed {
+        border-left: 3px solid var(--accent);
+      }
+
+      .stephead {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        padding: 18px 20px;
+        cursor: pointer;
+        width: 100%;
+        background: transparent;
+        border: 0;
+        color: var(--text);
+        text-align: left;
+      }
+
+      .stephead:hover {
+        background: #ffffff04;
+      }
+
+      .stepnumber {
+        font: 700 18px monospace;
+        color: var(--stage);
+        min-width: 30px;
+      }
+
+      .headmain {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .headmain h3 {
+        font-size: 18px;
+        line-height: 1.3;
+        margin: 3px 0;
+        letter-spacing: -0.02em;
+      }
+
+      .tag {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .priority {
+        font-size: 11px;
+        color: var(--stage);
+        white-space: nowrap;
+      }
+
+      .chevron {
+        font-size: 18px;
+        color: var(--muted);
+      }
+
+      .stepbody {
+        padding: 0 20px 20px 64px;
+      }
+
+      .stepbody[hidden] {
+        display: none;
+      }
+
+      .whygrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .explain {
+        background: #0e1721;
+        border: 1px solid #223348;
+        border-radius: 9px;
+        padding: 13px;
+      }
+
+      .explain h4,
+      .stepbody h4 {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.075em;
+        margin: 0 0 6px;
+        color: var(--blue);
+      }
+
+      .explain p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--text);
+      }
+
+      .example {
+        border-left: 2px solid var(--accent);
+        margin: 14px 0;
+        padding: 5px 12px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .example strong {
+        color: var(--accent);
+      }
+
+      .options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+        gap: 8px;
+        margin: 8px 0 17px;
+      }
+
+      .option {
+        display: block;
+        position: relative;
+        background: #0d151f;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 11px;
+        cursor: pointer;
+      }
+
+      .option:has(input:checked) {
+        border-color: var(--accent);
+        background: #122b26;
+      }
+
+      .option input {
+        accent-color: var(--accent);
+        margin: 0 6px 0 0;
+      }
+
+      .option b {
+        font-size: 14px;
+      }
+
+      .option p {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 8px 0;
+        line-height: 1.5;
+      }
+
+      .option a {
+        font-size: 12px;
+      }
+
+      .recommend {
+        color: var(--accent);
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        display: block;
+        margin: 4px 0;
+      }
+
+      .topicgrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5px 14px;
+        margin: 8px 0 15px;
+      }
+
+      .topicgrid label {
+        font-size: 13px;
+        color: var(--text);
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+      }
+
+      .topicgrid input {
+        accent-color: var(--accent);
+        margin-top: 5px;
+      }
+
+      .topicgrid label:has(input:checked) {
+        color: var(--muted);
+        text-decoration: line-through;
+      }
+
+      .practice {
+        border: 1px solid #3e5146;
+        background: #14251f;
+        border-radius: 8px;
+        padding: 12px;
+        color: #cfecdc;
+        font-size: 13px;
+      }
+
+      .practice b {
+        color: var(--accent);
+      }
+
+      .foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+
+      .foot .donebutton {
+        background: transparent;
+        border: 1px solid #4c7d6a;
+        color: var(--accent);
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-weight: 650;
+        font-size: 12px;
+      }
+
+      .foot .donebutton.isdone {
+        background: var(--accent);
+        color: #09261d;
+      }
+
+      .callout {
+        border: 1px solid #685737;
+        background: #211d17;
+        border-radius: 10px;
+        padding: 14px;
+        color: #ebd6ae;
+        font-size: 13px;
+        margin: 18px 0;
+      }
+
+      .milestone {
+        border: 1px dashed #4d806a;
+        background: #14231f;
+        border-radius: 10px;
+        padding: 16px;
+        margin: 16px 0;
+        color: #c8e9d7;
+      }
+
+      .milestone strong {
+        color: var(--accent);
+      }
+
+      footer {
+        color: var(--muted);
+        font-size: 12px;
+        padding: 24px 0;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .light {
+        color-scheme: light;
+        --bg: #f3f6fa;
+        --panel: #fff;
+        --panel2: #e8eff7;
+        --line: #ccd8e5;
+        --text: #192a3d;
+        --muted: #516379;
+        --accent: #107653;
+        --blue: #225bb0;
+        --gold: #9a6108;
+        --violet: #7048a9;
+      }
+
+      .light header {
+        background: #f3f6faee;
+      }
+
+      .light .hero {
+        background: linear-gradient(120deg, #dff5eb, #e9eff8);
+        border-color: #a9d3bf;
+      }
+
+      .light .summary div,
+      .light .explain,
+      .light .archnode,
+      .light .option {
+        background: #f5f8fb;
+      }
+
+      .light .option:has(input:checked) {
+        background: #e1f4e9;
+      }
+
+      .light .chip {
+        background: #e8eff9;
+        color: #345275;
+      }
+
+      .light .practice,
+      .light .milestone {
+        background: #e6f5ec;
+        color: #264b3c;
+      }
+
+      .light .callout {
+        background: #fff4dc;
+        color: #6b4e1b;
+      }
+
+      .light .mark,
+      .light .btn.primary,
+      .light .donebutton.isdone {
+        color: white;
+      }
+
+      .light .progressbar {
+        background: #d8e1e8;
+      }
+
+      .light .stage {
+        border-top-color: var(--stage);
+      }
+
+      @media (max-width: 1050px) {
+        .layout {
+          grid-template-columns: 225px minmax(0, 1fr);
+          gap: 18px;
+          padding: 18px;
+        }
+
+        .stagegrid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .stepbody {
+          padding-left: 20px;
+        }
+      }
+
+      @media (max-width: 720px) {
+        header {
+          position: static;
+          padding: 12px 14px;
+          flex-wrap: wrap;
+        }
+
+        .layout {
+          display: block;
+          padding: 12px;
+        }
+
+        aside {
+          position: static;
+          max-height: none;
+          padding: 0;
+        }
+
+        .sidebar-nav {
+          display: none;
+        }
+
+        .sidebox {
+          margin: 0 0 12px;
+        }
+
+        .hero {
+          padding: 22px;
+        }
+
+        .summary {
+          gap: 6px;
+        }
+
+        .summary div {
+          padding: 9px;
+        }
+
+        .summary strong {
+          font-size: 18px;
+        }
+
+        .arch {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .archnode.flow:after {
+          display: none;
+        }
+
+        .stephead {
+          padding: 14px 12px;
+          gap: 8px;
+        }
+
+        .stepnumber {
+          min-width: 22px;
+          font-size: 15px;
+        }
+
+        .headmain h3 {
+          font-size: 16px;
+        }
+
+        .stepbody {
+          padding: 0 13px 15px;
+        }
+
+        .whygrid,
+        .topicgrid {
+          grid-template-columns: 1fr;
+        }
+
+        .section {
+          padding: 15px;
+        }
+
+        .priority {
+          display: none;
+        }
+
+        .options {
+          grid-template-columns: 1fr;
+        }
+
+        .tools .btn {
+          font-size: 11px;
+          padding: 7px 9px;
+        }
+
+        .stagegrid {
+          gap: 8px;
+        }
+
+        .stagetitle h2 {
+          font-size: 19px;
+        }
+      }
+
+      @media print {
+        header,
+        aside,
+        .tools,
+        .toolbar,
+        .foot,
+        .stagegrid {
+          display: none !important;
+        }
+
+        .layout {
+          display: block;
+          padding: 0;
+        }
+
+        .stepbody[hidden] {
+          display: block;
+        }
+
+        .step {
+          break-inside: avoid;
+          background: white;
+          color: black;
+        }
+
+        .section,
+        .hero {
+          background: white;
+          color: black;
+        }
+
+        .stepbody {
+          padding-left: 12px;
+        }
+
+        body {
+          background: white;
+          color: black;
+        }
+
+        .explain,
+        .option,
+        .practice {
+          background: white !important;
+          color: black !important;
+        }
+
+        .headmain h3,
+        .explain p,
+        .topicgrid label {
+          color: black;
+        }
+
+        .small,
+        .section p,
+        .hero p,
+        .option p {
+          color: #333;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="brand">
+        <div class="mark">&gt;_</div>
+        <div>
+          BACKEND ATLAS
+          <div class="small">Python engineering · learning system</div>
+        </div>
+      </div>
+      <div class="tools">
+        <button class="btn" id="theme">Light mode</button
+        ><button class="btn" id="export">Export progress</button
+        ><button class="btn" id="import">Import</button
+        ><button class="btn" id="reset">Reset</button
+        ><input type="file" id="importFile" accept="application/json" hidden />
+      </div>
+    </header>
+    <div class="layout">
+      <aside>
+        <div class="sidebox">
+          <div class="small">ROADMAP PROGRESS</div>
+          <div class="stat" id="percent">0%</div>
+          <div class="progressbar"><i id="bar"></i></div>
+          <div class="small" id="progressText">0 / 28 steps</div>
+          <div class="small" id="topicProgress"></div>
+          <button
+            class="btn primary"
+            id="continue"
+            style="width: 100%; margin-top: 12px"
+          >
+            Continue learning →
+          </button>
+          <div class="small" id="saveStatus" style="margin-top: 8px">
+            Progress saved locally
+          </div>
+        </div>
+        <nav class="sidebar-nav" id="nav" aria-label="Roadmap steps"></nav>
+      </aside>
+      <main>
+        <section class="hero">
+          <div class="eyebrow">The complete backend learning path</div>
+          <h1>Understand the stack.<br />Then build the system.</h1>
+          <p>
+            A sequential guide from Python to production-grade distributed
+            systems. Every step answers what a technology does, why it is
+            required, where it fits, which alternative to choose and what to
+            build.
+          </p>
+          <div class="summary">
+            <div>
+              <strong>04</strong><span class="small">Learning stages</span>
+            </div>
+            <div>
+              <strong>28</strong><span class="small">Technology layers</span>
+            </div>
+            <div>
+              <strong>01</strong><span class="small">Evolving project</span>
+            </div>
+          </div>
+        </section>
+        <div class="stagegrid" id="stagegrid"></div>
+        <section class="section">
+          <div class="eyebrow">Architecture map</div>
+          <h2>How your backend technologies work together</h2>
+          <p>
+            Follow the request path across the top, then explore supporting
+            components below. Select any component to jump to its learning step.
+            Supporting components are not all required for every request or
+            every project.
+          </p>
+          <div class="archlabel">Request path →</div>
+          <div class="arch" id="arch"></div>
+          <div class="archlabel">Your selected learning stack</div>
+          <div class="stackline" id="stack"></div>
+          <p class="small" id="compat"></p>
+        </section>
+        <div class="callout">
+          <b>Learning rule:</b> Choose one framework and one suitable option per
+          layer first. The alternatives are not a list of mandatory tools. DSA
+          can be studied in parallel; AI and AI automation are deliberately
+          outside this roadmap. Security, testing and Git should be practiced
+          from day one, even though they have their own steps later.
+        </div>
+        <div class="toolbar">
+          <input
+            id="search"
+            type="search"
+            placeholder="Search technology, concept or usage…"
+            aria-label="Search roadmap"
+          /><select id="filter" aria-label="Filter roadmap">
+            <option value="all">All steps</option>
+            <option value="unfinished">Unfinished</option>
+            <option value="Core">Core</option>
+            <option value="Professional">Professional</option>
+            <option value="Advanced">Advanced</option>
+            <option value="Optional">Optional</option></select
+          ><button id="expand" class="btn">Expand all</button
+          ><button id="collapse" class="btn">Collapse all</button>
+        </div>
+        <div id="resultCount" class="small" aria-live="polite"></div>
+        <div id="roadmap"></div>
+        <section class="section">
+          <h2>When are you ready?</h2>
+          <p>
+            <b>First API milestone (steps 1–12):</b> A database-backed API with
+            validation, auth, documented endpoints and automated tests. Start
+            applying for junior roles when you can explain and implement these
+            skills, especially once you have a live deployment.
+          </p>
+          <p>
+            <b>Production milestone (steps 13–21):</b> A deployed application
+            with a queue, cache where justified, monitoring, CI and a tested
+            recovery process.
+          </p>
+          <p>
+            <b>Advanced milestone (steps 22–28):</b> Demonstrate measurable
+            performance improvements and explain architectural trade-offs.
+            Kubernetes, specialized databases and infrastructure-as-code are
+            optional for most entry-level roles.
+          </p>
+          <p>
+            <b>Project throughout:</b> Build an order-management backend,
+            starting with a local Python app and evolving it into a tested,
+            deployed system. Do not introduce infrastructure until a real
+            feature or reliability requirement calls for it.
+          </p>
+        </section>
+        <footer>
+          Standalone HTML · No account, backend or external assets required.
+          Documentation links need internet access. Tool choices are educational
+          recommendations, not hiring guarantees. Progress is stored in this
+          browser when local storage is available; export a backup before moving
+          the file or changing browsers. <br />Framework comparison reference:
+          <a
+            href="https://blog.jetbrains.com/pycharm/2025/02/django-flask-fastapi/"
+            target="_blank"
+            rel="noopener"
+            >JetBrains: Django, Flask or FastAPI</a
+          >
+          · Additional official docs are linked at each step.
+        </footer>
+      </main>
+    </div>
+    <script>
+      const DATA = {
+        rows: [
+          {
+            id: 1,
+            title: "Python programming",
+            cat: "Language",
+            priority: "Core",
+            what: "The language that executes your backend business logic.",
+            why: "A framework cannot replace your understanding of functions, objects, errors and concurrency.",
+            example:
+              "Calculate an order total, validate input and handle failed operations.",
+            topics: [
+              "Functions",
+              "OOP",
+              "Exceptions",
+              "Typing",
+              "Decorators",
+              "Context managers",
+              "Async basics",
+              "Virtual environments",
+            ],
+            practice:
+              "Write a command-line order manager with validation and persistent JSON data.",
+            options: [
+              {
+                name: "Python",
+                why: "Your chosen backend language; learn it first.",
+                url: "https://docs.python.org/3/tutorial/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 2,
+            title: "Git & development environment",
+            cat: "Developer workflow",
+            priority: "Core",
+            what: "Version control and a repeatable local environment.",
+            why: "You need to track changes, collaborate and reproduce the same application on another machine.",
+            example:
+              "Create a feature branch, test your changes and merge them.",
+            topics: [
+              "Git commits and branches",
+              "Pull requests",
+              "Linux shell",
+              "venv",
+              "Dependency pinning",
+              "Environment variables",
+              "Debugging",
+            ],
+            practice:
+              "Create a repository, .gitignore, README and reproducible setup instructions.",
+            options: [
+              {
+                name: "Git + GitHub",
+                why: "Version control and collaboration.",
+                url: "https://git-scm.com/book/en/v2",
+              },
+              {
+                name: "Git + GitLab",
+                why: "Alternative repository host and collaboration platform.",
+                url: "https://docs.gitlab.com/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 3,
+            title: "HTTP & networking",
+            cat: "Web foundation",
+            priority: "Core",
+            what: "The rules by which clients and servers communicate.",
+            why: "You need to understand requests before building routes and responding to them.",
+            example:
+              "A mobile app sends GET /products and receives a JSON response.",
+            topics: [
+              "DNS",
+              "IP and ports",
+              "TCP",
+              "HTTP methods",
+              "Status codes",
+              "Headers",
+              "JSON",
+              "TLS",
+              "Cookies",
+              "CORS",
+            ],
+            practice:
+              "Use curl to inspect requests, headers and responses from a public test API.",
+            options: [
+              {
+                name: "HTTP + REST fundamentals",
+                why: "Required regardless of framework.",
+                url: "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 4,
+            title: "Choose a Python web framework",
+            cat: "Application framework",
+            priority: "Core",
+            what: "A framework connects HTTP requests to Python functions and helps structure web applications.",
+            why: "Without a framework you would have to implement routing, request parsing and response handling yourself.",
+            example: "POST /orders calls your create_order function.",
+            topics: [
+              "Routing",
+              "Request lifecycle",
+              "Middleware",
+              "Request and response handling",
+              "Dependency injection",
+              "Error handling",
+              "Framework project structure",
+            ],
+            practice:
+              "Build a notes API with GET, POST, PATCH and DELETE routes.",
+            options: [
+              {
+                name: "FastAPI",
+                why: "Recommended for an API-first path; type-based validation, OpenAPI and ASGI. Add your own data layer.",
+                url: "https://fastapi.tiangolo.com/tutorial/",
+              },
+              {
+                name: "Django + DRF",
+                why: "Choose for business applications needing integrated ORM, admin and authentication; DRF adds REST APIs.",
+                url: "https://www.django-rest-framework.org/",
+              },
+              {
+                name: "Flask",
+                why: "Choose for lightweight, flexible WSGI apps; you assemble extensions and validation yourself.",
+                url: "https://flask.palletsprojects.com/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 5,
+            title: "API design & validation",
+            cat: "API contract",
+            priority: "Core",
+            what: "Defines how clients interact with your application and which data is accepted or returned.",
+            why: "A predictable, validated API prevents malformed data and reduces integration errors.",
+            example:
+              "Reject orders with missing product IDs or negative quantities.",
+            topics: [
+              "REST resources",
+              "CRUD",
+              "Path/query/body parameters",
+              "Schemas",
+              "Serialization",
+              "Pagination",
+              "Filtering",
+              "Status codes",
+              "OpenAPI",
+              "Idempotency",
+              "API versioning",
+            ],
+            practice:
+              "Add pagination, error schemas and documented request/response examples to your notes API.",
+            options: [
+              {
+                name: "Pydantic + OpenAPI",
+                why: "Natural choice with FastAPI; validation and schemas.",
+                url: "https://docs.pydantic.dev/",
+              },
+              {
+                name: "DRF serializers",
+                why: "Natural choice with Django REST Framework.",
+                url: "https://www.django-rest-framework.org/api-guide/serializers/",
+              },
+              {
+                name: "Marshmallow",
+                why: "A common standalone serialization and validation option for Flask.",
+                url: "https://marshmallow.readthedocs.io/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 6,
+            title: "Relational database & SQL",
+            cat: "Persistent storage",
+            priority: "Core",
+            what: "A database stores durable, structured business data.",
+            why: "Memory is temporary; orders, users and payments must survive restarts and preserve relationships.",
+            example:
+              "Save an order with multiple line items linked to a customer.",
+            topics: [
+              "DDL and DML",
+              "Joins",
+              "Constraints",
+              "Normalization",
+              "Indexes",
+              "Transactions",
+              "ACID",
+              "Window functions",
+              "EXPLAIN",
+            ],
+            practice:
+              "Design an order database and write queries without an ORM.",
+            options: [
+              {
+                name: "PostgreSQL",
+                why: "Recommended: strong relational features, transactions, indexing and JSONB.",
+                url: "https://www.postgresql.org/docs/current/tutorial.html",
+              },
+              {
+                name: "MySQL",
+                why: "Valid relational alternative, common in business applications.",
+                url: "https://dev.mysql.com/doc/",
+              },
+              {
+                name: "SQLite",
+                why: "Excellent for learning and small local apps; not the default for concurrent production workloads.",
+                url: "https://www.sqlite.org/docs.html",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 7,
+            title: "ORM & migrations",
+            cat: "Data access",
+            priority: "Core",
+            what: "An ORM maps Python objects to database records; migrations version database schema changes.",
+            why: "You need maintainable data access and safe schema evolution across environments.",
+            example:
+              "Add an order status field without losing existing records.",
+            topics: [
+              "Models",
+              "Relationships",
+              "Sessions",
+              "Transactions",
+              "Lazy/eager loading",
+              "N+1 queries",
+              "Connection pooling",
+              "Migration rollback",
+            ],
+            practice:
+              "Connect your API to the database and add a column through a migration.",
+            options: [
+              {
+                name: "SQLAlchemy + Alembic",
+                why: "Recommended with FastAPI or Flask; flexible ORM plus migration tooling.",
+                url: "https://docs.sqlalchemy.org/",
+              },
+              {
+                name: "Django ORM + migrations",
+                why: "Use with Django; integrated models, queries and migration commands.",
+                url: "https://docs.djangoproject.com/en/stable/topics/db/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 8,
+            title: "Authentication & authorization",
+            cat: "Identity & permissions",
+            priority: "Core",
+            what: "Authentication verifies who a user is; authorization determines what they can access.",
+            why: "A public API must not expose private data or allow unauthorized changes.",
+            example:
+              "A customer may view their own order but not another customer’s order.",
+            topics: [
+              "Password hashing",
+              "Sessions and secure cookies",
+              "JWT access/refresh tokens",
+              "OAuth 2.0",
+              "OIDC",
+              "RBAC",
+              "Object-level permissions",
+              "Token expiry",
+              "Account recovery",
+            ],
+            practice:
+              "Implement signup, login and owner-only access; test forbidden requests.",
+            options: [
+              {
+                name: "Framework auth + vetted libraries",
+                why: "Use built-in Django auth or established libraries for FastAPI/Flask. Never invent cryptography.",
+                url: "https://cheatsheetseries.owasp.org/",
+              },
+              {
+                name: "Managed identity provider",
+                why: "Consider when SSO or external identity management is required.",
+                url: "https://openid.net/developers/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 9,
+            title: "Backend application structure",
+            cat: "Maintainability",
+            priority: "Core",
+            what: "Separates routing, business logic, storage and configuration into understandable modules.",
+            why: "As features grow, a single file becomes difficult to test and change.",
+            example:
+              "Order routes call a service that checks stock and saves an order in a transaction.",
+            topics: [
+              "Separation of concerns",
+              "Services",
+              "Repositories when useful",
+              "Dependency injection",
+              "Configuration",
+              "Domain models",
+              "SOLID",
+              "Modular monolith",
+            ],
+            practice:
+              "Refactor the order API into modules with explicit boundaries.",
+            options: [
+              {
+                name: "Modular monolith",
+                why: "Recommended first; one deployable app with clear modules.",
+                url: "https://martinfowler.com/bliki/MonolithFirst.html",
+              },
+              {
+                name: "Layered architecture",
+                why: "A common internal organization, compatible with a modular monolith.",
+                url: "https://www.cosmicpython.com/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 10,
+            title: "Testing & debugging",
+            cat: "Quality assurance",
+            priority: "Core",
+            what: "Automated tests check that behavior remains correct as code changes.",
+            why: "A working happy-path demo does not prove reliability or security.",
+            example:
+              "Confirm that an invalid token returns 401 and stock cannot become negative.",
+            topics: [
+              "Unit tests",
+              "Integration tests",
+              "API tests",
+              "Fixtures",
+              "Mocking",
+              "Test database",
+              "Coverage",
+              "Regression tests",
+              "Debugging",
+              "Linting",
+            ],
+            practice:
+              "Test success, invalid input, authorization and database rollback cases.",
+            options: [
+              {
+                name: "pytest",
+                why: "Recommended general Python testing framework; works with all three web frameworks.",
+                url: "https://docs.pytest.org/",
+              },
+              {
+                name: "unittest",
+                why: "Built into Python; useful for existing codebases.",
+                url: "https://docs.python.org/3/library/unittest.html",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 11,
+            title: "API clients & integration",
+            cat: "External communication",
+            priority: "Core",
+            what: "An HTTP client lets your backend call other services; webhooks receive their events.",
+            why: "Real applications interact with payment, email, storage and other systems.",
+            example:
+              "A payment provider notifies the order service after a successful transaction.",
+            topics: [
+              "HTTP clients",
+              "Timeouts",
+              "Retries with jitter",
+              "Webhook signatures",
+              "Idempotency",
+              "Rate limits",
+              "Mock external APIs",
+            ],
+            practice:
+              "Integrate a simulated payment service and verify webhook signatures.",
+            options: [
+              {
+                name: "HTTPX",
+                why: "Supports sync and async clients; good with ASGI applications.",
+                url: "https://www.python-httpx.org/",
+              },
+              {
+                name: "Requests",
+                why: "Simple synchronous HTTP client for conventional apps.",
+                url: "https://requests.readthedocs.io/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 12,
+            title: "API & web security",
+            cat: "Security",
+            priority: "Core",
+            what: "Defensive engineering for user data, credentials and service boundaries.",
+            why: "Public systems face malicious requests, accidental exposure and abuse.",
+            example:
+              "Prevent a user from changing an order belonging to someone else.",
+            topics: [
+              "OWASP API risks",
+              "SQL injection",
+              "XSS and CSRF",
+              "SSRF",
+              "Rate limiting",
+              "Secrets",
+              "CORS",
+              "TLS",
+              "Dependency scanning",
+              "Audit logging",
+            ],
+            practice:
+              "Threat-model the order API and add tests for broken access control and malicious input.",
+            options: [
+              {
+                name: "OWASP guidance",
+                why: "Security concepts and checklists, not a framework replacement.",
+                url: "https://owasp.org/API-Security/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 13,
+            title: "Caching & Redis",
+            cat: "Performance",
+            priority: "Professional",
+            what: "A cache stores frequently used or expensive-to-compute data temporarily.",
+            why: "It can reduce database load and latency when access patterns justify it.",
+            example: "Cache popular product listings for a short period.",
+            topics: [
+              "TTL",
+              "Cache-aside",
+              "Invalidation",
+              "Eviction",
+              "Cache stampede",
+              "Rate limiting",
+              "Cache metrics",
+            ],
+            practice:
+              "Measure a product endpoint before and after caching; invalidate after updates.",
+            options: [
+              {
+                name: "Redis",
+                why: "Recommended shared cache; also supports counters and other data structures.",
+                url: "https://redis.io/docs/latest/",
+              },
+              {
+                name: "Memcached",
+                why: "Simple distributed key-value cache when advanced structures are unnecessary.",
+                url: "https://docs.memcached.org/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 14,
+            title: "Background jobs & queues",
+            cat: "Asynchronous work",
+            priority: "Professional",
+            what: "Workers process jobs outside the request-response cycle; a broker transports jobs.",
+            why: "Slow or retryable work should not keep the client waiting or disappear on server restart.",
+            example:
+              "An order returns immediately while a worker sends a receipt.",
+            topics: [
+              "Producer/consumer",
+              "Task queues",
+              "Workers",
+              "Retries",
+              "Acknowledgments",
+              "Idempotency",
+              "Scheduling",
+              "Failed jobs",
+              "Result storage",
+            ],
+            practice:
+              "Queue receipt generation with retries and duplicate protection.",
+            options: [
+              {
+                name: "Celery + Redis broker",
+                why: "Good starting combination; understand delivery and durability settings.",
+                url: "https://docs.celeryq.dev/",
+              },
+              {
+                name: "Celery + RabbitMQ",
+                why: "Dedicated broker with routing and acknowledgment features.",
+                url: "https://www.rabbitmq.com/docs",
+              },
+              {
+                name: "RQ + Redis",
+                why: "Simpler Python task queue for less complex jobs.",
+                url: "https://python-rq.org/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 15,
+            title: "File & object storage",
+            cat: "Durable files",
+            priority: "Professional",
+            what: "Object storage keeps uploads separate from application processes and database rows.",
+            why: "Local disk may be ephemeral or inaccessible to other instances; large files need controlled access.",
+            example:
+              "Store invoice PDFs privately and return expiring download links.",
+            topics: [
+              "Upload validation",
+              "Object keys",
+              "Metadata",
+              "Signed URLs",
+              "Content types",
+              "Access policies",
+              "Lifecycle",
+              "Backups",
+            ],
+            practice: "Add private invoice uploads and authorized downloads.",
+            options: [
+              {
+                name: "S3-compatible storage",
+                why: "Common object storage model; use local emulation for learning or cloud storage later.",
+                url: "https://docs.aws.amazon.com/s3/",
+              },
+              {
+                name: "Local filesystem",
+                why: "Suitable for a first local prototype; plan for shared durable storage in production.",
+                url: "https://docs.python.org/3/library/pathlib.html",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 16,
+            title: "Real-time communication",
+            cat: "Live updates",
+            priority: "Professional",
+            what: "Push mechanisms deliver events to clients without constant manual refresh.",
+            why: "Some apps need live notifications, job progress or chat updates.",
+            example: "Notify an admin when a new order is placed.",
+            topics: [
+              "Polling",
+              "SSE",
+              "WebSockets",
+              "Connection lifecycle",
+              "Reconnection",
+              "Heartbeats",
+              "Pub/Sub",
+              "Backpressure",
+            ],
+            practice:
+              "Implement live order status or background job progress updates.",
+            options: [
+              {
+                name: "SSE",
+                why: "Choose for one-way server-to-client updates.",
+                url: "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events",
+              },
+              {
+                name: "WebSockets",
+                why: "Choose for two-way live communication.",
+                url: "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API",
+              },
+              {
+                name: "Polling",
+                why: "Simple option for low-frequency updates.",
+                url: "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 17,
+            title: "Docker & containers",
+            cat: "Packaging",
+            priority: "Professional",
+            what: "Packages your application and runtime dependencies in a reproducible image.",
+            why: "It reduces environment differences between development, tests and deployment.",
+            example:
+              "Run API, database, cache and worker with one Compose command.",
+            topics: [
+              "Images",
+              "Dockerfile",
+              "Layers",
+              "Volumes",
+              "Networks",
+              "Compose",
+              "Non-root user",
+              "Health checks",
+              "Resource limits",
+            ],
+            practice:
+              "Containerize the project with persistent database storage and health checks.",
+            options: [
+              {
+                name: "Docker + Compose",
+                why: "Recommended first for local multi-service development.",
+                url: "https://docs.docker.com/get-started/",
+              },
+              {
+                name: "Podman",
+                why: "Alternative container tooling, especially for rootless workflows.",
+                url: "https://podman.io/docs",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 18,
+            title: "Application server & reverse proxy",
+            cat: "Serving traffic",
+            priority: "Professional",
+            what: "An application server runs Python web apps; a reverse proxy receives and forwards network traffic.",
+            why: "Production traffic needs managed workers, TLS, routing and safe timeouts.",
+            example:
+              "HTTPS requests arrive at Caddy or Nginx and reach Uvicorn.",
+            topics: [
+              "ASGI vs WSGI",
+              "Workers",
+              "Graceful shutdown",
+              "Proxy headers",
+              "TLS termination",
+              "Timeouts",
+              "Request size limits",
+            ],
+            practice:
+              "Run your backend behind a reverse proxy with controlled headers and health checks.",
+            options: [
+              {
+                name: "Uvicorn + Nginx",
+                why: "Recommended for FastAPI or ASGI Django deployment.",
+                url: "https://www.uvicorn.org/",
+              },
+              {
+                name: "Gunicorn + Nginx",
+                why: "Common WSGI deployment for Flask or Django.",
+                url: "https://gunicorn.org/",
+              },
+              {
+                name: "Application server + Caddy",
+                why: "Alternative proxy with automatic HTTPS when configured appropriately.",
+                url: "https://caddyserver.com/docs/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 19,
+            title: "CI/CD",
+            cat: "Release engineering",
+            priority: "Professional",
+            what: "Automatically tests, builds and releases software when code changes.",
+            why: "Manual releases are error-prone and difficult to reproduce.",
+            example:
+              "A pull request triggers tests; an approved main-branch release builds a container.",
+            topics: [
+              "Pipeline jobs",
+              "Linting",
+              "Testing",
+              "Image builds",
+              "Secrets",
+              "Staging",
+              "Migration strategy",
+              "Rollback",
+              "Release approvals",
+            ],
+            practice:
+              "Create a pipeline that tests and builds your API, then deploys to staging.",
+            options: [
+              {
+                name: "GitHub Actions",
+                why: "Recommended if your repository is on GitHub.",
+                url: "https://docs.github.com/en/actions",
+              },
+              {
+                name: "GitLab CI/CD",
+                why: "Use if your project is hosted on GitLab.",
+                url: "https://docs.gitlab.com/ci/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 20,
+            title: "Cloud deployment",
+            cat: "Infrastructure",
+            priority: "Professional",
+            what: "Hosts your application on accessible infrastructure with managed or self-managed services.",
+            why: "A local API is not a publicly usable service; deployment adds networking, access control and operations.",
+            example:
+              "Deploy the order API with managed PostgreSQL and private credentials.",
+            topics: [
+              "Linux server",
+              "IAM",
+              "Networking",
+              "DNS",
+              "TLS",
+              "Managed databases",
+              "Object storage",
+              "Secrets",
+              "Backups",
+              "Billing alerts",
+            ],
+            practice:
+              "Deploy a working HTTPS API, test backups, document costs and cleanup.",
+            options: [
+              {
+                name: "Managed PaaS",
+                why: "Simpler first deployment; platform handles much of the infrastructure.",
+                url: "https://render.com/docs",
+              },
+              {
+                name: "AWS",
+                why: "Recommended deeper cloud study: IAM, EC2/ECS, RDS, S3, VPC.",
+                url: "https://docs.aws.amazon.com/",
+              },
+              {
+                name: "Azure",
+                why: "Alternative cloud ecosystem; pick one cloud first.",
+                url: "https://learn.microsoft.com/en-us/azure/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 21,
+            title: "Observability & operations",
+            cat: "Reliability",
+            priority: "Professional",
+            what: "Logs, metrics and traces reveal what is happening inside a running service.",
+            why: "You cannot fix slow or failing production requests without evidence.",
+            example: "Trace a checkout request to a slow database query.",
+            topics: [
+              "Structured logs",
+              "Request IDs",
+              "Latency percentiles",
+              "Error rates",
+              "Metrics",
+              "Tracing",
+              "Alerts",
+              "SLI/SLO",
+              "Runbooks",
+            ],
+            practice:
+              "Add request IDs, metrics and error tracking; simulate a database outage.",
+            options: [
+              {
+                name: "OpenTelemetry + Prometheus + Grafana",
+                why: "Open instrumentation, metrics and visualization ecosystem.",
+                url: "https://opentelemetry.io/docs/",
+              },
+              {
+                name: "Managed monitoring",
+                why: "Convenient hosted monitoring when cost and privacy requirements permit.",
+                url: "https://docs.sentry.io/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 22,
+            title: "Advanced SQL & database scaling",
+            cat: "Data engineering for backend",
+            priority: "Advanced",
+            what: "Makes persistent storage reliable under larger workloads.",
+            why: "The database frequently becomes the bottleneck; scaling must preserve data integrity.",
+            example:
+              "Optimize slow checkout queries and prevent concurrent overselling.",
+            topics: [
+              "EXPLAIN ANALYZE",
+              "Composite indexes",
+              "MVCC",
+              "Isolation",
+              "Locks",
+              "Deadlocks",
+              "Pooling",
+              "Replication",
+              "Partitioning",
+              "Backup restore drills",
+            ],
+            practice:
+              "Benchmark queries, fix indexing and write a concurrent inventory test.",
+            options: [
+              {
+                name: "PostgreSQL native tools",
+                why: "Deepen the database you already chose; use equivalent features if using MySQL.",
+                url: "https://www.postgresql.org/docs/current/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 23,
+            title: "System design & performance",
+            cat: "Architecture",
+            priority: "Advanced",
+            what: "Designs systems to meet capacity, latency, reliability and cost requirements.",
+            why: "A feature working on one machine does not ensure it can serve real traffic.",
+            example:
+              "Estimate order traffic and design a scalable checkout service.",
+            topics: [
+              "Capacity estimation",
+              "Load testing",
+              "Vertical/horizontal scaling",
+              "Load balancing",
+              "Caching",
+              "CDN",
+              "Consistency",
+              "Rate limiting",
+              "Resilience",
+              "Trade-offs",
+            ],
+            practice:
+              "Design and load-test an order system with clear throughput and latency targets.",
+            options: [
+              {
+                name: "System Design Primer",
+                why: "Study design concepts and trade-offs, not a runtime dependency.",
+                url: "https://github.com/donnemartin/system-design-primer",
+              },
+              {
+                name: "Locust",
+                why: "Python load-testing tool for practical experiments.",
+                url: "https://docs.locust.io/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 24,
+            title: "Messaging & event-driven systems",
+            cat: "Distributed communication",
+            priority: "Advanced",
+            what: "Events communicate business changes between services asynchronously.",
+            why: "Independent services need reliable coordination without tight request-time coupling.",
+            example:
+              "OrderCreated triggers inventory, receipt and analytics consumers.",
+            topics: [
+              "Queues vs streams",
+              "Pub/sub",
+              "Delivery guarantees",
+              "Ordering",
+              "Consumer groups",
+              "Outbox",
+              "Deduplication",
+              "Dead letters",
+              "Schema evolution",
+            ],
+            practice:
+              "Publish order events with an outbox and idempotent consumers.",
+            options: [
+              {
+                name: "RabbitMQ",
+                why: "Choose for flexible queue-based messaging and work distribution.",
+                url: "https://www.rabbitmq.com/docs",
+              },
+              {
+                name: "Apache Kafka",
+                why: "Choose for replayable streams, high-throughput events and consumer groups.",
+                url: "https://kafka.apache.org/documentation/",
+              },
+              {
+                name: "Managed cloud queue",
+                why: "Choose to reduce broker operations, e.g. SQS.",
+                url: "https://docs.aws.amazon.com/sqs/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 25,
+            title: "Distributed systems & microservices",
+            cat: "Architecture",
+            priority: "Advanced",
+            what: "Splits independently deployable services when domain or operational boundaries justify them.",
+            why: "Independent scaling and deployments can help, but network failures and consistency become harder.",
+            example:
+              "Separate order and inventory services only after the monolith has clear boundaries.",
+            topics: [
+              "Service boundaries",
+              "REST/gRPC",
+              "Eventual consistency",
+              "Saga",
+              "Outbox",
+              "Circuit breakers",
+              "Service discovery",
+              "Distributed tracing",
+              "Contract testing",
+            ],
+            practice:
+              "Extract one service; document why the split is worthwhile and how failures are handled.",
+            options: [
+              {
+                name: "Modular monolith first",
+                why: "Recommended default until real requirements justify distribution.",
+                url: "https://martinfowler.com/bliki/MonolithFirst.html",
+              },
+              {
+                name: "Microservices",
+                why: "Choose for demonstrable independent deployment or scaling needs, not as a default.",
+                url: "https://microservices.io/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 26,
+            title: "Advanced data storage & search",
+            cat: "Specialized storage",
+            priority: "Optional",
+            what: "Different databases and indexes are optimized for different access patterns.",
+            why: "A relational database is often sufficient; specialized tools help only when requirements justify them.",
+            example:
+              "Full-text product search or flexible event document storage.",
+            topics: [
+              "Document modeling",
+              "Full-text search",
+              "Indexing",
+              "Consistency",
+              "Data duplication",
+              "Search relevance",
+              "Operational complexity",
+            ],
+            practice:
+              "Compare PostgreSQL search with a dedicated search engine on realistic data.",
+            options: [
+              {
+                name: "PostgreSQL full-text + JSONB",
+                why: "Try existing database features before introducing new infrastructure.",
+                url: "https://www.postgresql.org/docs/current/textsearch.html",
+              },
+              {
+                name: "MongoDB",
+                why: "Choose document storage when document-shaped access patterns justify it.",
+                url: "https://www.mongodb.com/docs/",
+              },
+              {
+                name: "OpenSearch",
+                why: "Choose dedicated search and relevance features at suitable scale.",
+                url: "https://docs.opensearch.org/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 27,
+            title: "Container orchestration",
+            cat: "Infrastructure",
+            priority: "Optional",
+            what: "Manages deployment, health and scaling of containers across machines.",
+            why: "Multiple hosts and services may need automated scheduling and rolling releases; small apps often do not.",
+            example:
+              "Run multiple API replicas and roll out a new image without downtime.",
+            topics: [
+              "Pods",
+              "Deployments",
+              "Services",
+              "Ingress",
+              "ConfigMaps",
+              "Secrets",
+              "Readiness",
+              "Autoscaling",
+              "Resource requests",
+              "Helm",
+            ],
+            practice:
+              "Deploy a small API to a local cluster and perform a rolling update.",
+            options: [
+              {
+                name: "Kubernetes",
+                why: "Learn after Docker, networking and basic cloud operations.",
+                url: "https://kubernetes.io/docs/tutorials/",
+              },
+              {
+                name: "Managed container service",
+                why: "Often simpler than operating Kubernetes for smaller systems.",
+                url: "https://docs.aws.amazon.com/ecs/",
+              },
+            ],
+            default: 0,
+          },
+          {
+            id: 28,
+            title: "Infrastructure as code & resilience",
+            cat: "Infrastructure",
+            priority: "Optional",
+            what: "Describes infrastructure declaratively and practices recovery from failures.",
+            why: "Manual cloud setup drifts; reproducible environments and recovery plans reduce operational risk.",
+            example:
+              "Recreate staging infrastructure and restore a database backup.",
+            topics: [
+              "Terraform state",
+              "Modules",
+              "Plans",
+              "Secret handling",
+              "Least privilege",
+              "RPO/RTO",
+              "Disaster recovery",
+              "Canary and blue-green deployments",
+            ],
+            practice:
+              "Provision a sandbox environment and document a tested rollback and restore.",
+            options: [
+              {
+                name: "Terraform",
+                why: "Widely used declarative infrastructure tool.",
+                url: "https://developer.hashicorp.com/terraform/docs",
+              },
+              {
+                name: "OpenTofu",
+                why: "Open-source alternative with similar declarative workflows.",
+                url: "https://opentofu.org/docs/",
+              },
+            ],
+            default: 0,
+          },
+        ],
+        stages: [
+          {
+            name: "Foundations",
+            desc: "Understand the language and web before frameworks.",
+            ids: [1, 2, 3],
+          },
+          {
+            name: "Core backend",
+            desc: "Build a real database-backed API.",
+            ids: [4, 5, 6, 7, 8, 9, 10, 11, 12],
+          },
+          {
+            name: "Production engineering",
+            desc: "Make the application reliable, secure and deployable.",
+            ids: [13, 14, 15, 16, 17, 18, 19, 20, 21],
+          },
+          {
+            name: "Advanced backend",
+            desc: "Scale, distribute and operate systems only when needed.",
+            ids: [22, 23, 24, 25, 26, 27, 28],
+          },
+        ],
+      };
+      const rows = DATA.rows,
+        stages = DATA.stages;
+      const colors = [
+        "var(--accent)",
+        "var(--blue)",
+        "var(--gold)",
+        "var(--violet)",
+      ];
+      const key = "backend-atlas-v1";
+      const $ = (s) => document.querySelector(s);
+      let state = { done: {}, topics: {}, choices: {}, theme: "dark" };
+      let storageOK = true;
+      try {
+        const old = JSON.parse(localStorage.getItem(key) || "null");
+        if (old) state = { ...state, ...old };
+      } catch (e) {
+        storageOK = false;
+      }
+      let opened = new Set([1, 4]),
+        active = 1;
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            }[c]),
+        );
+      const stageFor = (id) => stages.findIndex((s) => s.ids.includes(id));
+      const row = (id) => rows.find((r) => r.id === id);
+      function suggested(id) {
+        const f = Number(state.choices[4] ?? 0);
+        if (id === 5) return f === 1 ? 1 : f === 2 ? 2 : 0;
+        if (id === 7) return f === 1 ? 1 : 0;
+        if (id === 18) return f === 2 || f === 1 ? 1 : 0;
+        if (id === 19) return Number(state.choices[2] ?? 0) === 1 ? 1 : 0;
+        return 0;
+      }
+      function selected(id) {
+        let r = row(id);
+        const n = Number(state.choices[id] ?? suggested(id));
+        return Number.isInteger(n) && n >= 0 && n < r.options.length
+          ? n
+          : suggested(id);
+      }
+      function choiceName(id) {
+        return row(id).options[selected(id)].name;
+      }
+      function save() {
+        try {
+          localStorage.setItem(key, JSON.stringify(state));
+          storageOK = true;
+        } catch (e) {
+          storageOK = false;
+        }
+        $("#saveStatus").textContent = storageOK
+          ? "Progress saved locally"
+          : "Local storage unavailable — export a backup";
+      }
+      function setTheme() {
+        document.body.classList.toggle("light", state.theme === "light");
+        $("#theme").textContent =
+          state.theme === "light" ? "Dark mode" : "Light mode";
+      }
+      function updateProgress() {
+        const d = rows.filter((r) => state.done[r.id]).length;
+        const t = rows.reduce((a, r) => a + r.topics.length, 0);
+        const checked = rows.reduce(
+          (a, r) =>
+            a + r.topics.filter((_, i) => state.topics[r.id + "-" + i]).length,
+          0,
+        );
+        $("#percent").textContent = Math.round((d / rows.length) * 100) + "%";
+        $("#bar").style.width = (d / rows.length) * 100 + "%";
+        $(
+          "#progressText",
+        ).textContent = `${d} / ${rows.length} steps completed`;
+        $("#topicProgress").textContent = `${checked} / ${t} concepts checked`;
+        $("#saveStatus").textContent = storageOK
+          ? "Progress saved locally"
+          : "Local storage unavailable — export a backup";
+        document
+          .querySelectorAll(".navitem")
+          .forEach((b) =>
+            b.classList.toggle("done", !!state.done[b.dataset.jump]),
+          );
+        document.querySelectorAll(".step").forEach((el) => {
+          const id = el.dataset.id;
+          el.classList.toggle("completed", !!state.done[id]);
+          const b = el.querySelector(".donebutton");
+          b.classList.toggle("isdone", !!state.done[id]);
+          b.textContent = state.done[id]
+            ? "✓ Completed — undo"
+            : "Mark step complete";
+          const r = row(+id);
+          el.querySelector(".topiccount").textContent =
+            r.topics.filter((_, i) => state.topics[id + "-" + i]).length +
+            " / " +
+            r.topics.length +
+            " concepts";
+        });
+        document.querySelectorAll("[data-stage-progress]").forEach((el) => {
+          const s = stages[+el.dataset.stageProgress];
+          el.textContent =
+            s.ids.filter((id) => state.done[id]).length +
+            " / " +
+            s.ids.length +
+            " complete";
+        });
+      }
+      function renderNav() {
+        $("#nav").innerHTML = stages
+          .map(
+            (s, i) =>
+              `<div class="navstage" style="color:${colors[i]}">${i + 1}. ${esc(
+                s.name,
+              )}</div>` +
+              s.ids
+                .map(
+                  (id) =>
+                    `<button class="navitem ${
+                      id === active ? "active" : ""
+                    }" data-jump="${id}"><span class="num">${String(
+                      id,
+                    ).padStart(2, "0")}</span><span>${esc(
+                      row(id).title,
+                    )}</span></button>`,
+                )
+                .join(""),
+          )
+          .join("");
+        $("#stagegrid").innerHTML = stages
+          .map(
+            (s, i) =>
+              `<button class="stage" style="--stage:${colors[i]}" data-jump="${
+                s.ids[0]
+              }"><span class="tag">STAGE 0${i + 1}</span><strong>${esc(
+                s.name,
+              )}</strong><span class="small">${esc(
+                s.desc,
+              )}</span><span class="small" data-stage-progress="${i}" style="margin-top:7px;color:${
+                colors[i]
+              }"></span></button>`,
+          )
+          .join("");
+      }
+      function renderArch() {
+        const nodes = [
+          { id: 3, n: "Client / HTTP", d: "Browser or mobile app", flow: 1 },
+          { id: 18, n: "Proxy + app server", d: choiceName(18), flow: 1 },
+          { id: 4, n: "Application framework", d: choiceName(4), flow: 1 },
+          { id: 6, n: "Persistent database", d: choiceName(6), flow: 1 },
+          { id: 7, n: "Data access", d: choiceName(7) },
+          { id: 8, n: "Identity & access", d: "Authentication / permissions" },
+          { id: 13, n: "Cache", d: choiceName(13) },
+          { id: 14, n: "Background worker", d: choiceName(14) },
+          { id: 15, n: "Object storage", d: choiceName(15) },
+          { id: 17, n: "Containers", d: choiceName(17) },
+          { id: 19, n: "Release pipeline", d: choiceName(19) },
+          { id: 21, n: "Observability", d: "Logs, metrics, traces" },
+        ];
+        $("#arch").innerHTML = nodes
+          .map(
+            (n) =>
+              `<button class="archnode ${
+                n.flow ? "flow" : "support"
+              }" data-jump="${n.id}"><strong>${esc(n.n)}</strong><span>${esc(
+                n.d,
+              )}</span></button>`,
+          )
+          .join("");
+        $("#stack").innerHTML = [1, 4, 5, 6, 7, 10, 13, 14, 17, 18, 19, 20]
+          .map((id) => `<span class="chip">${esc(choiceName(id))}</span>`)
+          .join("");
+        const mismatches = [5, 7, 18, 19].filter(
+          (id) => selected(id) !== suggested(id),
+        );
+        $("#compat").textContent = mismatches.length
+          ? "Custom selections differ from the suggested combination in steps " +
+            mismatches.join(", ") +
+            ". Check compatibility; alternatives may work with additional configuration."
+          : "Framework-aware suggestions are active. Changing the framework updates dependent defaults automatically unless you manually override them.";
+      }
+      function card(r) {
+        const i = stageFor(r.id),
+          open = opened.has(r.id),
+          rec = suggested(r.id);
+        return `<article class="step" id="step-${r.id}" data-id="${
+          r.id
+        }" style="--stage:${colors[i]}"><button class="stephead" data-toggle="${
+          r.id
+        }" aria-expanded="${open}" aria-controls="body-${
+          r.id
+        }"><span class="stepnumber">${String(r.id).padStart(
+          2,
+          "0",
+        )}</span><div class="headmain"><div class="tag">${esc(r.cat)} · ${esc(
+          r.priority,
+        )}</div><h3>${esc(r.title)}</h3><div class="small">${esc(
+          choiceName(r.id),
+        )}</div></div><span class="priority">${esc(
+          r.priority,
+        )}</span><span class="chevron">${
+          open ? "−" : "+"
+        }</span></button><div class="stepbody" id="body-${r.id}" ${
+          open ? "" : "hidden"
+        }><div class="whygrid"><div class="explain"><h4>What it does</h4><p>${esc(
+          r.what,
+        )}</p></div><div class="explain"><h4>Why you need it</h4><p>${esc(
+          r.why,
+        )}</p></div></div><div class="example"><strong>In your project:</strong> ${esc(
+          r.example,
+        )}</div><h4>${
+          r.options.length > 1
+            ? "Choose your technology"
+            : "Technology / reference"
+        }</h4><div class="options">${r.options
+          .map(
+            (o, j) =>
+              `<label class="option"><input type="radio" name="choice-${
+                r.id
+              }" data-choice="${r.id}" value="${j}" ${
+                selected(r.id) === j ? "checked" : ""
+              }><b>${esc(o.name)}</b>${
+                r.options.length > 1 && j === rec
+                  ? '<span class="recommend">Suggested path</span>'
+                  : ""
+              }<p>${esc(o.why)}</p><a href="${esc(
+                o.url,
+              )}" target="_blank" rel="noopener noreferrer">Learning resource ↗</a></label>`,
+          )
+          .join("")}</div>${
+          [5, 7, 18, 19].includes(r.id)
+            ? `<button class="btn" data-auto="${r.id}" style="margin-bottom:14px">Use suggested option</button>`
+            : ""
+        }<h4>What to learn <span class="small topiccount"></span></h4><div class="topicgrid">${r.topics
+          .map(
+            (t, j) =>
+              `<label><input type="checkbox" data-topic="${r.id}-${j}" ${
+                state.topics[r.id + "-" + j] ? "checked" : ""
+              }><span>${esc(t)}</span></label>`,
+          )
+          .join(
+            "",
+          )}</div><div class="practice"><b>Build before moving on:</b> ${esc(
+          r.practice,
+        )}</div><div class="foot"><span class="small">${
+          r.id === 1
+            ? "Starting point"
+            : "Previous step: " + esc(row(r.id - 1).title)
+        }</span><button class="donebutton" data-done="${
+          r.id
+        }">Mark step complete</button>${
+          r.id < rows.length
+            ? `<button class="btn" data-jump="${r.id + 1}">Next step →</button>`
+            : ""
+        }</div></div></article>`;
+      }
+      function render() {
+        const q = $("#search").value.toLowerCase().trim(),
+          f = $("#filter").value;
+        let visible = 0;
+        $("#roadmap").innerHTML =
+          stages
+            .map((s, i) => {
+              const rr = s.ids
+                .map(row)
+                .filter(
+                  (r) =>
+                    (f === "all" ||
+                      (f === "unfinished" && !state.done[r.id]) ||
+                      r.priority === f) &&
+                    (!q ||
+                      [
+                        r.title,
+                        r.cat,
+                        r.what,
+                        r.why,
+                        r.example,
+                        r.practice,
+                        ...r.topics,
+                        ...r.options.map((o) => o.name + " " + o.why),
+                      ]
+                        .join(" ")
+                        .toLowerCase()
+                        .includes(q)),
+                );
+              visible += rr.length;
+              if (!rr.length) return "";
+              return (
+                `<div class="stagetitle" style="--stage:${
+                  colors[i]
+                }"><div class="stageindex">0${i + 1}</div><div><h2>${esc(
+                  s.name,
+                )}</h2><p>${esc(s.desc)}</p></div></div>` +
+                rr.map(card).join("") +
+                (i === 1 && f === "all" && !q
+                  ? '<div class="milestone"><strong>Milestone: core backend complete.</strong> Build, test and document a real API. Start deployment practice and junior job preparation; do not wait to master advanced infrastructure.</div>'
+                  : "")
+              );
+            })
+            .join("") ||
+          '<div class="section">No matching steps. Try a different search or filter.</div>';
+        $(
+          "#resultCount",
+        ).textContent = `Showing ${visible} of ${rows.length} steps`;
+        updateProgress();
+      }
+      function jump(id) {
+        id = Number(id);
+        if (!row(id)) return;
+        $("#search").value = "";
+        $("#filter").value = "all";
+        opened.add(id);
+        active = id;
+        render();
+        document
+          .querySelectorAll(".navitem")
+          .forEach((b) => b.classList.toggle("active", +b.dataset.jump === id));
+        requestAnimationFrame(() =>
+          document
+            .getElementById("step-" + id)
+            ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+        );
+      }
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.jump) {
+          jump(b.dataset.jump);
+        }
+        else if (b.dataset.toggle) {
+          const id = +b.dataset.toggle;
+          const panel = document.getElementById("body-" + id);
+          if (opened.has(id)) {
+            opened.delete(id);
+            panel.hidden = true;
+          }
+          else {
+            opened.add(id);
+            panel.hidden = false;
+          }
+          b.setAttribute("aria-expanded", String(opened.has(id)));
+          b.querySelector(".chevron").textContent = opened.has(id) ? "−" : "+";
+        }
+        else if (b.dataset.done) {
+          const id = +b.dataset.done;
+          state.done[id] = !state.done[id];
+          save();
+          if ($("#filter").value === "unfinished") render();
+          else updateProgress();
+        }
+        else if (b.dataset.auto) {
+          delete state.choices[b.dataset.auto];
+          save();
+          renderArch();
+          render();
+        }
+      });
+      document.addEventListener("change", (e) => {
+        const t = e.target;
+        if (t.dataset.topic) {
+          state.topics[t.dataset.topic] = t.checked;
+          save();
+          updateProgress();
+        }
+        else if (t.dataset.choice) {
+          state.choices[t.dataset.choice] = +t.value;
+          save();
+          renderArch();
+          render();
+        }
+      });
+      $("#search").addEventListener("input", () => render());
+      $("#filter").addEventListener("change", render);
+      $("#expand").onclick = () => {
+        opened = new Set(rows.map((r) => r.id));
+        render();
+      };
+      $("#collapse").onclick = () => {
+        opened.clear();
+        render();
+      };
+      $("#continue").onclick = () =>
+        jump(rows.find((r) => !state.done[r.id])?.id || 28);
+      $("#theme").onclick = () => {
+        state.theme = state.theme === "light" ? "dark" : "light";
+        setTheme();
+        save();
+      };
+      $("#reset").onclick = () => {
+        if (confirm("Reset all progress, concepts and technology choices?")) {
+          state = { done: {}, topics: {}, choices: {}, theme: state.theme };
+          save();
+          renderArch();
+          render();
+        }
+      };
+      $("#export").onclick = () => {
+        const a = document.createElement("a");
+        const url = URL.createObjectURL(
+          new Blob([JSON.stringify({ version: 1, ...state }, null, 2)], {
+            type: "application/json",
+          }),
+        );
+        a.href = url;
+        a.download = "backend-atlas-progress.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+      $("#import").onclick = () => $("#importFile").click();
+      $("#importFile").onchange = async (e) => {
+        try {
+          const file = e.target.files[0];
+          if (!file) return;
+          const obj = JSON.parse(await file.text());
+          if (obj.version !== 1 || !obj.done || !obj.topics || !obj.choices)
+            throw Error();
+          const next = {
+            done: {},
+            topics: {},
+            choices: {},
+            theme: obj.theme === "light" ? "light" : "dark",
+          };
+          rows.forEach((r) => {
+            if (obj.done[r.id] === true) next.done[r.id] = true;
+            r.topics.forEach((_, i) => {
+              const k = r.id + "-" + i;
+              if (obj.topics[k] === true) next.topics[k] = true;
+            });
+            if (
+              Number.isInteger(obj.choices[r.id]) &&
+              obj.choices[r.id] >= 0 &&
+              obj.choices[r.id] < r.options.length
+            )
+              next.choices[r.id] = obj.choices[r.id];
+          });
+          state = next;
+          setTheme();
+          save();
+          renderArch();
+          render();
+          alert("Progress imported.");
+        } catch (err) {
+          alert(
+            "Invalid progress file. Select an exported Backend Atlas JSON file.",
+          );
+        } finally {
+          e.target.value = "";
+        }
+      };
+      setTheme();
+      renderNav();
+      renderArch();
+      render();
+    </script>
+  </body>
+</html>

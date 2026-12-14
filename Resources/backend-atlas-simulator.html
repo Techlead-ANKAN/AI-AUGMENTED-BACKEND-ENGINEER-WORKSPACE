@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Backend Atlas / Behind the Screen</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0b1017;
+            --panel: #111a25;
+            --panel2: #172331;
+            --line: #2a3a4c;
+            --text: #e8eef7;
+            --muted: #a9b9ca;
+            --accent: #76e5bd;
+            --blue: #8bb8ff;
+            --gold: #f6cf83;
+            --violet: #c4aaff
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font: 14px/1.55 system-ui, -apple-system, Segoe UI, sans-serif
+        }
+
+        button,
+        input,
+        select {
+            font: inherit
+        }
+
+        button {
+            cursor: pointer;
+            color: inherit
+        }
+
+        button:focus-visible,
+        a:focus-visible,
+        input:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px
+        }
+
+        button {
+            border: 1px solid var(--line);
+            background: var(--panel2);
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-weight: 650
+        }
+
+        button:hover {
+            border-color: var(--accent)
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: default
+        }
+
+        button.active,
+        button.primary {
+            color: #09291f;
+            background: var(--accent);
+            border-color: var(--accent)
+        }
+
+        a {
+            color: var(--blue)
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 28px;
+            border-bottom: 1px solid var(--line);
+            background: var(--panel);
+            position: sticky;
+            top: 0;
+            z-index: 8
+        }
+
+        .brand {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            font-weight: 800;
+            letter-spacing: .04em
+        }
+
+        .mark {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: var(--accent);
+            color: #09291f;
+            font: 800 18px monospace
+        }
+
+        .muted,
+        small {
+            color: var(--muted)
+        }
+
+        small {
+            font-size: 12px
+        }
+
+        .tag {
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .12em
+        }
+
+        .shell {
+            max-width: 1550px;
+            margin: auto;
+            padding: 24px 28px 45px
+        }
+
+        .hero {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 26px 0 24px;
+            border-bottom: 1px solid var(--line)
+        }
+
+        h1 {
+            font-size: clamp(29px, 4vw, 48px);
+            line-height: 1.08;
+            letter-spacing: -.05em;
+            margin: 8px 0 10px
+        }
+
+        h2 {
+            font-size: 21px;
+            letter-spacing: -.025em;
+            margin: 0 0 8px
+        }
+
+        h3 {
+            font-size: 15px;
+            margin: 0 0 6px
+        }
+
+        p {
+            margin: 6px 0
+        }
+
+        .hero p {
+            max-width: 700px;
+            color: var(--muted)
+        }
+
+        .stats {
+            display: flex;
+            gap: 24px;
+            white-space: nowrap
+        }
+
+        .stats b {
+            display: block;
+            font-size: 26px;
+            color: var(--accent);
+            line-height: 1.2
+        }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin: 20px 0;
+            flex-wrap: wrap
+        }
+
+        .tabs button {
+            background: transparent
+        }
+
+        .tabs button.active {
+            background: var(--accent)
+        }
+
+        .workbench {
+            display: grid;
+            grid-template-columns: minmax(280px, .86fr) minmax(400px, 1.4fr);
+            gap: 18px;
+            align-items: start
+        }
+
+        .panel {
+            border: 1px solid var(--line);
+            background: var(--panel);
+            border-radius: 14px;
+            overflow: hidden
+        }
+
+        .panelhead {
+            padding: 15px 18px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px
+        }
+
+        .panelbody {
+            padding: 18px
+        }
+
+        .site {
+            background: #f6f8fb;
+            color: #182635;
+            color-scheme: light
+        }
+
+        .site .muted,
+        .site small {
+            color: #536479
+        }
+
+        .site button {
+            color: #223348;
+            background: #fff;
+            border-color: #d2dce7;
+            text-align: left;
+            width: 100%;
+            font-size: 13px
+        }
+
+        .site button:hover,
+        .site button.selected {
+            border-color: #137c5d;
+            background: #e4f5ed;
+            color: #07513c
+        }
+
+        .site .logo {
+            color: #12694e;
+            font-weight: 900;
+            letter-spacing: -.04em;
+            font-size: 22px
+        }
+
+        .sitehead {
+            padding: 14px 18px;
+            border-bottom: 1px solid #dfe6ed;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px
+        }
+
+        .sitebody {
+            padding: 18px
+        }
+
+        .banner {
+            border-radius: 12px;
+            padding: 20px;
+            background: #143b32;
+            color: white;
+            margin-bottom: 14px
+        }
+
+        .banner p {
+            color: #c4e0d5;
+            font-size: 13px
+        }
+
+        .banner h2 {
+            font-size: 23px
+        }
+
+        .course {
+            padding: 14px;
+            background: white;
+            border: 1px solid #dce4ed;
+            border-radius: 10px;
+            margin-bottom: 12px
+        }
+
+        .course .visual {
+            height: 76px;
+            border-radius: 8px;
+            background: #d8ebe3;
+            color: #156d51;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font: 800 28px monospace;
+            margin-bottom: 10px
+        }
+
+        .course.premium .visual {
+            background: #e6e8fb;
+            color: #5558ac
+        }
+
+        .actions {
+            display: grid;
+            gap: 7px;
+            margin-top: 10px
+        }
+
+        .action {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center
+        }
+
+        .action span:first-child {
+            display: block
+        }
+
+        .action small {
+            display: block;
+            font-weight: 400;
+            line-height: 1.4;
+            margin-top: 2px
+        }
+
+        .group {
+            margin-top: 19px
+        }
+
+        .group h3 {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .09em;
+            color: #536479
+        }
+
+        .console {
+            min-width: 0
+        }
+
+        .console .panelbody {
+            padding: 18px
+        }
+
+        .status {
+            font: 650 11px monospace;
+            color: var(--accent);
+            border: 1px solid var(--line);
+            padding: 5px 8px;
+            border-radius: 6px;
+            white-space: nowrap
+        }
+
+        .control {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin: 15px 0
+        }
+
+        .control button {
+            font-size: 12px
+        }
+
+        .progress {
+            height: 5px;
+            background: var(--line);
+            border-radius: 5px;
+            overflow: hidden
+        }
+
+        .progress i {
+            height: 100%;
+            display: block;
+            background: var(--accent);
+            transition: width .22s
+        }
+
+        .trace {
+            margin: 16px 0;
+            display: grid;
+            gap: 0
+        }
+
+        .traceitem {
+            display: grid;
+            grid-template-columns: 31px 1fr;
+            gap: 10px;
+            text-align: left;
+            position: relative;
+            border: 0;
+            padding: 0;
+            background: transparent;
+            width: 100%;
+            font-weight: 400;
+            border-radius: 0
+        }
+
+        .traceitem:before {
+            content: '';
+            position: absolute;
+            left: 14px;
+            top: 28px;
+            bottom: -1px;
+            width: 1px;
+            background: var(--line)
+        }
+
+        .traceitem:last-child:before {
+            display: none
+        }
+
+        .dot {
+            width: 29px;
+            height: 29px;
+            background: var(--panel2);
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font: 650 12px monospace;
+            color: var(--muted);
+            z-index: 1
+        }
+
+        .tracecard {
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 11px 12px;
+            margin-bottom: 8px;
+            background: var(--bg);
+            opacity: .65
+        }
+
+        .traceitem.past .tracecard {
+            opacity: 1
+        }
+
+        .traceitem.past .dot {
+            color: var(--accent);
+            border-color: var(--accent)
+        }
+
+        .traceitem.current .tracecard {
+            opacity: 1;
+            border-color: var(--accent);
+            box-shadow: inset 3px 0 var(--accent);
+            background: var(--panel2)
+        }
+
+        .traceitem.current .dot {
+            background: var(--accent);
+            color: #09291f;
+            border-color: var(--accent)
+        }
+
+        .tracecard strong {
+            font-size: 14px
+        }
+
+        .tracecard p {
+            font-size: 13px;
+            color: var(--muted)
+        }
+
+        .techline {
+            font-size: 11px;
+            color: var(--blue);
+            font-weight: 750;
+            margin-bottom: 3px
+        }
+
+        .packetgrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px
+        }
+
+        .packet {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 11px;
+            background: var(--bg);
+            min-width: 0
+        }
+
+        .packet pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+            margin: 8px 0 0;
+            color: var(--text)
+        }
+
+        .note {
+            border-left: 2px solid var(--gold);
+            padding: 4px 12px;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 15px
+        }
+
+        .section {
+            margin-top: 24px
+        }
+
+        .map {
+            display: grid;
+            gap: 12px
+        }
+
+        .maprow {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 15px;
+            background: var(--panel)
+        }
+
+        .nodes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 8px;
+            margin-top: 10px
+        }
+
+        .nodes button {
+            text-align: left;
+            min-height: 70px;
+            font-size: 13px;
+            position: relative
+        }
+
+        .nodes button.lit {
+            border-color: var(--accent);
+            box-shadow: inset 0 2px var(--accent)
+        }
+
+        .nodes small {
+            display: block;
+            font-weight: 400
+        }
+
+        .maprow h3 {
+            color: var(--muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .09em
+        }
+
+        .catalog {
+            display: grid;
+            grid-template-columns: minmax(270px, .9fr) minmax(300px, 1.1fr);
+            gap: 16px;
+            align-items: start
+        }
+
+        .cataloglist {
+            max-height: 680px;
+            overflow: auto;
+            padding: 12px
+        }
+
+        .cataloglist input {
+            width: 100%;
+            padding: 10px;
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            margin-bottom: 10px
+        }
+
+        .techbtn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border-color: transparent;
+            padding: 9px 10px;
+            font-size: 13px
+        }
+
+        .techbtn small {
+            display: block;
+            font-weight: 400
+        }
+
+        .techbtn.active {
+            background: var(--panel2);
+            border-color: var(--accent);
+            color: var(--text)
+        }
+
+        .detail {
+            padding: 20px
+        }
+
+        .detail h2 {
+            font-size: 26px
+        }
+
+        .detail h3 {
+            margin-top: 18px;
+            color: var(--blue);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .06em
+        }
+
+        .chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin: 8px 0
+        }
+
+        .chip {
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px
+        }
+
+        .links button {
+            font-size: 12px
+        }
+
+        .divider {
+            border-top: 1px solid var(--line);
+            margin: 16px 0
+        }
+
+        .light {
+            color-scheme: light;
+            --bg: #f4f7fa;
+            --panel: #fff;
+            --panel2: #e7eef5;
+            --line: #cbd7e4;
+            --text: #172635;
+            --muted: #536479;
+            --accent: #087653;
+            --blue: #245b9c;
+            --gold: #985c04;
+            --violet: #6642a4
+        }
+
+        .light button.active,
+        .light button.primary,
+        .light .mark,
+        .light .traceitem.current .dot {
+            color: white
+        }
+
+        .light .status {
+            color: #087653
+        }
+
+        .hide {
+            display: none !important
+        }
+
+        footer {
+            margin-top: 28px;
+            border-top: 1px solid var(--line);
+            padding-top: 15px;
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        @media(max-width:900px) {
+
+            .workbench,
+            .catalog {
+                grid-template-columns: 1fr
+            }
+
+            .hero {
+                align-items: start;
+                flex-direction: column
+            }
+
+            .stats {
+                gap: 20px
+            }
+
+            .cataloglist {
+                max-height: 360px
+            }
+        }
+
+        @media(max-width:520px) {
+            header {
+                position: static;
+                padding: 12px
+            }
+
+            .shell {
+                padding: 12px
+            }
+
+            .brand {
+                font-size: 12px
+            }
+
+            .mark {
+                width: 32px;
+                height: 32px
+            }
+
+            .panelbody,
+            .console .panelbody,
+            .sitebody {
+                padding: 12px
+            }
+
+            .packetgrid {
+                grid-template-columns: 1fr
+            }
+
+            .stats b {
+                font-size: 23px
+            }
+
+            .stats {
+                gap: 14px
+            }
+
+            .panelhead {
+                padding: 12px
+            }
+
+            .hero {
+                padding: 16px 0
+            }
+
+            .nodes {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .sitehead {
+                padding: 12px
+            }
+
+            .detail {
+                padding: 14px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="brand"><span class="mark">&gt;_</span>
+            <div>BACKEND ATLAS / LAB<small style="display:block;font-weight:400;letter-spacing:0">Behind the screen ·
+                    FastAPI edition</small></div>
+        </div><button id="theme">Light mode</button>
+    </header>
+    <main class="shell">
+        <section class="hero">
+            <div>
+                <div class="tag">Interactive systems simulator</div>
+                <h1>See what happens<br>behind every click.</h1>
+                <p>Explore a realistic learning platform, trace each request through the backend, and discover why every
+                    technology in your original roadmap exists.</p>
+            </div>
+            <div class="stats">
+                <div><b id="count">28</b><small>Roadmap layers</small></div>
+                <div><b id="scenarioCount">20</b><small>Scenarios</small></div>
+                <div><b id="visitedCount">0</b><small>Explored</small></div>
+            </div>
+        </section>
+        <div class="tabs" role="group" aria-label="Main views"><button class="active" data-view="sim">01 /
+                Simulator</button><button data-view="map">02 / Architecture</button><button data-view="catalog">03 /
+                Technology explorer</button></div>
+        <section id="sim">
+            <div class="workbench">
+                <div class="panel site">
+                    <div class="sitehead"><span class="logo">learn<span style="color:#182635">.lab</span></span><span
+                            id="learnerState" class="muted" style="font-size:12px">Guest · demo</span></div>
+                    <div class="sitebody">
+                        <div class="banner">
+                            <div style="font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#a7e3c9">Your
+                                learning workspace</div>
+                            <h2>Build real skills.</h2>
+                            <p>Click a feature below to run its backend simulation.</p>
+                        </div>
+                        <div class="course">
+                            <div class="visual">&lt;PY /&gt;</div>
+                            <h3>Python Backend Engineering</h3><small id="courseState">Free course · 1 demo
+                                lesson</small>
+                            <div class="actions" id="courseActions"></div>
+                        </div>
+                        <div class="course premium">
+                            <div class="visual">{ API }</div>
+                            <h3>Production Backend Systems</h3><small id="paymentState">Premium · simulated
+                                checkout</small>
+                            <div class="actions" id="premiumActions"></div>
+                        </div>
+                        <div class="group">
+                            <h3>Account & discovery</h3>
+                            <div class="actions" id="accountActions"></div>
+                        </div>
+                        <div class="group">
+                            <h3>Instructor portal</h3>
+                            <div class="actions" id="adminActions"></div>
+                        </div>
+                        <div class="group">
+                            <h3>Developer & operations console</h3>
+                            <p class="muted" style="font-size:12px">These actions happen during development, releases or
+                                operations, not on every user click.</p>
+                            <div class="actions" id="engActions"></div>
+                        </div><button id="reset" style="margin-top:16px;text-align:center">Reset demo state</button>
+                    </div>
+                </div>
+                <div class="panel console">
+                    <div class="panelhead">
+                        <div>
+                            <div class="tag">Backend inspector</div><small>Illustrative trace · not a live
+                                server</small>
+                        </div><span class="status" id="status" aria-live="polite">READY</span>
+                    </div>
+                    <div class="panelbody">
+                        <div class="tag" id="scenarioGroup"></div>
+                        <h2 id="scenarioTitle"></h2>
+                        <p id="scenarioSub" class="muted"></p>
+                        <div class="control"><button class="primary" id="play">▶ Play trace</button><button id="prev">←
+                                Previous</button><button id="next">Next →</button><button id="restart">↺ Restart
+                                trace</button><label
+                                style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">Speed
+                                <select id="speed"
+                                    style="background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:6px">
+                                    <option value="1500">Normal</option>
+                                    <option value="750">Fast</option>
+                                    <option value="2500">Slow</option>
+                                </select></label></div>
+                        <div class="progress"><i id="bar"></i></div><small id="stepCount"></small>
+                        <div class="trace" id="trace"></div>
+                        <div class="packetgrid">
+                            <div class="packet">
+                                <div class="tag">Request / trigger</div>
+                                <pre id="request"></pre>
+                            </div>
+                            <div class="packet">
+                                <div class="tag">Expected result</div>
+                                <pre id="response"></pre>
+                            </div>
+                        </div>
+                        <div class="note" id="note"></div>
+                        <div class="divider"></div>
+                        <h3>Technologies in this scenario</h3>
+                        <div class="links" id="scenarioTech"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="map" class="hide">
+            <div class="panel panelbody">
+                <div class="tag">Architecture view</div>
+                <h2>One application, many responsibilities</h2>
+                <p class="muted">Each node is clickable. Highlighted nodes participate in the selected simulator
+                    scenario. Arrows below show logical connections, not a mandatory linear pipeline.</p>
+                <div class="chips" id="mapScenario"></div>
+                <div class="map" id="mapRows"></div>
+                <div class="note">The modular monolith is the starting design: one deployable FastAPI application with
+                    separate auth, courses, enrollment and payment modules. Additional systems are introduced only when
+                    justified.</div>
+            </div>
+        </section>
+        <section id="catalog" class="hide">
+            <div class="catalog">
+                <div class="panel cataloglist"><input id="search" placeholder="Find a technology, concept or layer…"
+                        aria-label="Search technologies">
+                    <div id="techList"></div>
+                </div>
+                <div class="panel detail" id="techDetail"></div>
+            </div>
+        </section>
+        <footer>Based on the uploaded Backend Atlas roadmap: all 28 layers, four stages, default FastAPI-oriented
+            selections. Scenario traces and sample data are illustrative additions; no real authentication, payments,
+            databases, tests or deployments run. No external assets or server required. Official documentation links
+            require internet.</footer>
+    </main>
+    <script>const DATA = { "atlas": { "rows": [{ "id": 1, "title": "Python programming", "cat": "Language", "priority": "Core", "what": "The language that executes your backend business logic.", "why": "A framework cannot replace your understanding of functions, objects, errors and concurrency.", "example": "Calculate an order total, validate input and handle failed operations.", "topics": ["Functions", "OOP", "Exceptions", "Typing", "Decorators", "Context managers", "Async basics", "Virtual environments"], "practice": "Write a command-line order manager with validation and persistent JSON data.", "options": [{ "name": "Python", "why": "Your chosen backend language; learn it first.", "url": "https://docs.python.org/3/tutorial/" }], "default": 0 }, { "id": 2, "title": "Git & development environment", "cat": "Developer workflow", "priority": "Core", "what": "Version control and a repeatable local environment.", "why": "You need to track changes, collaborate and reproduce the same application on another machine.", "example": "Create a feature branch, test your changes and merge them.", "topics": ["Git commits and branches", "Pull requests", "Linux shell", "venv", "Dependency pinning", "Environment variables", "Debugging"], "practice": "Create a repository, .gitignore, README and reproducible setup instructions.", "options": [{ "name": "Git + GitHub", "why": "Version control and collaboration.", "url": "https://git-scm.com/book/en/v2" }, { "name": "Git + GitLab", "why": "Alternative repository host and collaboration platform.", "url": "https://docs.gitlab.com/" }], "default": 0 }, { "id": 3, "title": "HTTP & networking", "cat": "Web foundation", "priority": "Core", "what": "The rules by which clients and servers communicate.", "why": "You need to understand requests before building routes and responding to them.", "example": "A mobile app sends GET /products and receives a JSON response.", "topics": ["DNS", "IP and ports", "TCP", "HTTP methods", "Status codes", "Headers", "JSON", "TLS", "Cookies", "CORS"], "practice": "Use curl to inspect requests, headers and responses from a public test API.", "options": [{ "name": "HTTP + REST fundamentals", "why": "Required regardless of framework.", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP" }], "default": 0 }, { "id": 4, "title": "Choose a Python web framework", "cat": "Application framework", "priority": "Core", "what": "A framework connects HTTP requests to Python functions and helps structure web applications.", "why": "Without a framework you would have to implement routing, request parsing and response handling yourself.", "example": "POST /orders calls your create_order function.", "topics": ["Routing", "Request lifecycle", "Middleware", "Request and response handling", "Dependency injection", "Error handling", "Framework project structure"], "practice": "Build a notes API with GET, POST, PATCH and DELETE routes.", "options": [{ "name": "FastAPI", "why": "Recommended for an API-first path; type-based validation, OpenAPI and ASGI. Add your own data layer.", "url": "https://fastapi.tiangolo.com/tutorial/" }, { "name": "Django + DRF", "why": "Choose for business applications needing integrated ORM, admin and authentication; DRF adds REST APIs.", "url": "https://www.django-rest-framework.org/" }, { "name": "Flask", "why": "Choose for lightweight, flexible WSGI apps; you assemble extensions and validation yourself.", "url": "https://flask.palletsprojects.com/" }], "default": 0 }, { "id": 5, "title": "API design & validation", "cat": "API contract", "priority": "Core", "what": "Defines how clients interact with your application and which data is accepted or returned.", "why": "A predictable, validated API prevents malformed data and reduces integration errors.", "example": "Reject orders with missing product IDs or negative quantities.", "topics": ["REST resources", "CRUD", "Path/query/body parameters", "Schemas", "Serialization", "Pagination", "Filtering", "Status codes", "OpenAPI", "Idempotency", "API versioning"], "practice": "Add pagination, error schemas and documented request/response examples to your notes API.", "options": [{ "name": "Pydantic + OpenAPI", "why": "Natural choice with FastAPI; validation and schemas.", "url": "https://docs.pydantic.dev/" }, { "name": "DRF serializers", "why": "Natural choice with Django REST Framework.", "url": "https://www.django-rest-framework.org/api-guide/serializers/" }, { "name": "Marshmallow", "why": "A common standalone serialization and validation option for Flask.", "url": "https://marshmallow.readthedocs.io/" }], "default": 0 }, { "id": 6, "title": "Relational database & SQL", "cat": "Persistent storage", "priority": "Core", "what": "A database stores durable, structured business data.", "why": "Memory is temporary; orders, users and payments must survive restarts and preserve relationships.", "example": "Save an order with multiple line items linked to a customer.", "topics": ["DDL and DML", "Joins", "Constraints", "Normalization", "Indexes", "Transactions", "ACID", "Window functions", "EXPLAIN"], "practice": "Design an order database and write queries without an ORM.", "options": [{ "name": "PostgreSQL", "why": "Recommended: strong relational features, transactions, indexing and JSONB.", "url": "https://www.postgresql.org/docs/current/tutorial.html" }, { "name": "MySQL", "why": "Valid relational alternative, common in business applications.", "url": "https://dev.mysql.com/doc/" }, { "name": "SQLite", "why": "Excellent for learning and small local apps; not the default for concurrent production workloads.", "url": "https://www.sqlite.org/docs.html" }], "default": 0 }, { "id": 7, "title": "ORM & migrations", "cat": "Data access", "priority": "Core", "what": "An ORM maps Python objects to database records; migrations version database schema changes.", "why": "You need maintainable data access and safe schema evolution across environments.", "example": "Add an order status field without losing existing records.", "topics": ["Models", "Relationships", "Sessions", "Transactions", "Lazy/eager loading", "N+1 queries", "Connection pooling", "Migration rollback"], "practice": "Connect your API to the database and add a column through a migration.", "options": [{ "name": "SQLAlchemy + Alembic", "why": "Recommended with FastAPI or Flask; flexible ORM plus migration tooling.", "url": "https://docs.sqlalchemy.org/" }, { "name": "Django ORM + migrations", "why": "Use with Django; integrated models, queries and migration commands.", "url": "https://docs.djangoproject.com/en/stable/topics/db/" }], "default": 0 }, { "id": 8, "title": "Authentication & authorization", "cat": "Identity & permissions", "priority": "Core", "what": "Authentication verifies who a user is; authorization determines what they can access.", "why": "A public API must not expose private data or allow unauthorized changes.", "example": "A customer may view their own order but not another customer’s order.", "topics": ["Password hashing", "Sessions and secure cookies", "JWT access/refresh tokens", "OAuth 2.0", "OIDC", "RBAC", "Object-level permissions", "Token expiry", "Account recovery"], "practice": "Implement signup, login and owner-only access; test forbidden requests.", "options": [{ "name": "Framework auth + vetted libraries", "why": "Use built-in Django auth or established libraries for FastAPI/Flask. Never invent cryptography.", "url": "https://cheatsheetseries.owasp.org/" }, { "name": "Managed identity provider", "why": "Consider when SSO or external identity management is required.", "url": "https://openid.net/developers/" }], "default": 0 }, { "id": 9, "title": "Backend application structure", "cat": "Maintainability", "priority": "Core", "what": "Separates routing, business logic, storage and configuration into understandable modules.", "why": "As features grow, a single file becomes difficult to test and change.", "example": "Order routes call a service that checks stock and saves an order in a transaction.", "topics": ["Separation of concerns", "Services", "Repositories when useful", "Dependency injection", "Configuration", "Domain models", "SOLID", "Modular monolith"], "practice": "Refactor the order API into modules with explicit boundaries.", "options": [{ "name": "Modular monolith", "why": "Recommended first; one deployable app with clear modules.", "url": "https://martinfowler.com/bliki/MonolithFirst.html" }, { "name": "Layered architecture", "why": "A common internal organization, compatible with a modular monolith.", "url": "https://www.cosmicpython.com/" }], "default": 0 }, { "id": 10, "title": "Testing & debugging", "cat": "Quality assurance", "priority": "Core", "what": "Automated tests check that behavior remains correct as code changes.", "why": "A working happy-path demo does not prove reliability or security.", "example": "Confirm that an invalid token returns 401 and stock cannot become negative.", "topics": ["Unit tests", "Integration tests", "API tests", "Fixtures", "Mocking", "Test database", "Coverage", "Regression tests", "Debugging", "Linting"], "practice": "Test success, invalid input, authorization and database rollback cases.", "options": [{ "name": "pytest", "why": "Recommended general Python testing framework; works with all three web frameworks.", "url": "https://docs.pytest.org/" }, { "name": "unittest", "why": "Built into Python; useful for existing codebases.", "url": "https://docs.python.org/3/library/unittest.html" }], "default": 0 }, { "id": 11, "title": "API clients & integration", "cat": "External communication", "priority": "Core", "what": "An HTTP client lets your backend call other services; webhooks receive their events.", "why": "Real applications interact with payment, email, storage and other systems.", "example": "A payment provider notifies the order service after a successful transaction.", "topics": ["HTTP clients", "Timeouts", "Retries with jitter", "Webhook signatures", "Idempotency", "Rate limits", "Mock external APIs"], "practice": "Integrate a simulated payment service and verify webhook signatures.", "options": [{ "name": "HTTPX", "why": "Supports sync and async clients; good with ASGI applications.", "url": "https://www.python-httpx.org/" }, { "name": "Requests", "why": "Simple synchronous HTTP client for conventional apps.", "url": "https://requests.readthedocs.io/" }], "default": 0 }, { "id": 12, "title": "API & web security", "cat": "Security", "priority": "Core", "what": "Defensive engineering for user data, credentials and service boundaries.", "why": "Public systems face malicious requests, accidental exposure and abuse.", "example": "Prevent a user from changing an order belonging to someone else.", "topics": ["OWASP API risks", "SQL injection", "XSS and CSRF", "SSRF", "Rate limiting", "Secrets", "CORS", "TLS", "Dependency scanning", "Audit logging"], "practice": "Threat-model the order API and add tests for broken access control and malicious input.", "options": [{ "name": "OWASP guidance", "why": "Security concepts and checklists, not a framework replacement.", "url": "https://owasp.org/API-Security/" }], "default": 0 }, { "id": 13, "title": "Caching & Redis", "cat": "Performance", "priority": "Professional", "what": "A cache stores frequently used or expensive-to-compute data temporarily.", "why": "It can reduce database load and latency when access patterns justify it.", "example": "Cache popular product listings for a short period.", "topics": ["TTL", "Cache-aside", "Invalidation", "Eviction", "Cache stampede", "Rate limiting", "Cache metrics"], "practice": "Measure a product endpoint before and after caching; invalidate after updates.", "options": [{ "name": "Redis", "why": "Recommended shared cache; also supports counters and other data structures.", "url": "https://redis.io/docs/latest/" }, { "name": "Memcached", "why": "Simple distributed key-value cache when advanced structures are unnecessary.", "url": "https://docs.memcached.org/" }], "default": 0 }, { "id": 14, "title": "Background jobs & queues", "cat": "Asynchronous work", "priority": "Professional", "what": "Workers process jobs outside the request-response cycle; a broker transports jobs.", "why": "Slow or retryable work should not keep the client waiting or disappear on server restart.", "example": "An order returns immediately while a worker sends a receipt.", "topics": ["Producer/consumer", "Task queues", "Workers", "Retries", "Acknowledgments", "Idempotency", "Scheduling", "Failed jobs", "Result storage"], "practice": "Queue receipt generation with retries and duplicate protection.", "options": [{ "name": "Celery + Redis broker", "why": "Good starting combination; understand delivery and durability settings.", "url": "https://docs.celeryq.dev/" }, { "name": "Celery + RabbitMQ", "why": "Dedicated broker with routing and acknowledgment features.", "url": "https://www.rabbitmq.com/docs" }, { "name": "RQ + Redis", "why": "Simpler Python task queue for less complex jobs.", "url": "https://python-rq.org/" }], "default": 0 }, { "id": 15, "title": "File & object storage", "cat": "Durable files", "priority": "Professional", "what": "Object storage keeps uploads separate from application processes and database rows.", "why": "Local disk may be ephemeral or inaccessible to other instances; large files need controlled access.", "example": "Store invoice PDFs privately and return expiring download links.", "topics": ["Upload validation", "Object keys", "Metadata", "Signed URLs", "Content types", "Access policies", "Lifecycle", "Backups"], "practice": "Add private invoice uploads and authorized downloads.", "options": [{ "name": "S3-compatible storage", "why": "Common object storage model; use local emulation for learning or cloud storage later.", "url": "https://docs.aws.amazon.com/s3/" }, { "name": "Local filesystem", "why": "Suitable for a first local prototype; plan for shared durable storage in production.", "url": "https://docs.python.org/3/library/pathlib.html" }], "default": 0 }, { "id": 16, "title": "Real-time communication", "cat": "Live updates", "priority": "Professional", "what": "Push mechanisms deliver events to clients without constant manual refresh.", "why": "Some apps need live notifications, job progress or chat updates.", "example": "Notify an admin when a new order is placed.", "topics": ["Polling", "SSE", "WebSockets", "Connection lifecycle", "Reconnection", "Heartbeats", "Pub/Sub", "Backpressure"], "practice": "Implement live order status or background job progress updates.", "options": [{ "name": "SSE", "why": "Choose for one-way server-to-client updates.", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events" }, { "name": "WebSockets", "why": "Choose for two-way live communication.", "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API" }, { "name": "Polling", "why": "Simple option for low-frequency updates.", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API" }], "default": 0 }, { "id": 17, "title": "Docker & containers", "cat": "Packaging", "priority": "Professional", "what": "Packages your application and runtime dependencies in a reproducible image.", "why": "It reduces environment differences between development, tests and deployment.", "example": "Run API, database, cache and worker with one Compose command.", "topics": ["Images", "Dockerfile", "Layers", "Volumes", "Networks", "Compose", "Non-root user", "Health checks", "Resource limits"], "practice": "Containerize the project with persistent database storage and health checks.", "options": [{ "name": "Docker + Compose", "why": "Recommended first for local multi-service development.", "url": "https://docs.docker.com/get-started/" }, { "name": "Podman", "why": "Alternative container tooling, especially for rootless workflows.", "url": "https://podman.io/docs" }], "default": 0 }, { "id": 18, "title": "Application server & reverse proxy", "cat": "Serving traffic", "priority": "Professional", "what": "An application server runs Python web apps; a reverse proxy receives and forwards network traffic.", "why": "Production traffic needs managed workers, TLS, routing and safe timeouts.", "example": "HTTPS requests arrive at Caddy or Nginx and reach Uvicorn.", "topics": ["ASGI vs WSGI", "Workers", "Graceful shutdown", "Proxy headers", "TLS termination", "Timeouts", "Request size limits"], "practice": "Run your backend behind a reverse proxy with controlled headers and health checks.", "options": [{ "name": "Uvicorn + Nginx", "why": "Recommended for FastAPI or ASGI Django deployment.", "url": "https://www.uvicorn.org/" }, { "name": "Gunicorn + Nginx", "why": "Common WSGI deployment for Flask or Django.", "url": "https://gunicorn.org/" }, { "name": "Application server + Caddy", "why": "Alternative proxy with automatic HTTPS when configured appropriately.", "url": "https://caddyserver.com/docs/" }], "default": 0 }, { "id": 19, "title": "CI/CD", "cat": "Release engineering", "priority": "Professional", "what": "Automatically tests, builds and releases software when code changes.", "why": "Manual releases are error-prone and difficult to reproduce.", "example": "A pull request triggers tests; an approved main-branch release builds a container.", "topics": ["Pipeline jobs", "Linting", "Testing", "Image builds", "Secrets", "Staging", "Migration strategy", "Rollback", "Release approvals"], "practice": "Create a pipeline that tests and builds your API, then deploys to staging.", "options": [{ "name": "GitHub Actions", "why": "Recommended if your repository is on GitHub.", "url": "https://docs.github.com/en/actions" }, { "name": "GitLab CI/CD", "why": "Use if your project is hosted on GitLab.", "url": "https://docs.gitlab.com/ci/" }], "default": 0 }, { "id": 20, "title": "Cloud deployment", "cat": "Infrastructure", "priority": "Professional", "what": "Hosts your application on accessible infrastructure with managed or self-managed services.", "why": "A local API is not a publicly usable service; deployment adds networking, access control and operations.", "example": "Deploy the order API with managed PostgreSQL and private credentials.", "topics": ["Linux server", "IAM", "Networking", "DNS", "TLS", "Managed databases", "Object storage", "Secrets", "Backups", "Billing alerts"], "practice": "Deploy a working HTTPS API, test backups, document costs and cleanup.", "options": [{ "name": "Managed PaaS", "why": "Simpler first deployment; platform handles much of the infrastructure.", "url": "https://render.com/docs" }, { "name": "AWS", "why": "Recommended deeper cloud study: IAM, EC2/ECS, RDS, S3, VPC.", "url": "https://docs.aws.amazon.com/" }, { "name": "Azure", "why": "Alternative cloud ecosystem; pick one cloud first.", "url": "https://learn.microsoft.com/en-us/azure/" }], "default": 0 }, { "id": 21, "title": "Observability & operations", "cat": "Reliability", "priority": "Professional", "what": "Logs, metrics and traces reveal what is happening inside a running service.", "why": "You cannot fix slow or failing production requests without evidence.", "example": "Trace a checkout request to a slow database query.", "topics": ["Structured logs", "Request IDs", "Latency percentiles", "Error rates", "Metrics", "Tracing", "Alerts", "SLI/SLO", "Runbooks"], "practice": "Add request IDs, metrics and error tracking; simulate a database outage.", "options": [{ "name": "OpenTelemetry + Prometheus + Grafana", "why": "Open instrumentation, metrics and visualization ecosystem.", "url": "https://opentelemetry.io/docs/" }, { "name": "Managed monitoring", "why": "Convenient hosted monitoring when cost and privacy requirements permit.", "url": "https://docs.sentry.io/" }], "default": 0 }, { "id": 22, "title": "Advanced SQL & database scaling", "cat": "Data engineering for backend", "priority": "Advanced", "what": "Makes persistent storage reliable under larger workloads.", "why": "The database frequently becomes the bottleneck; scaling must preserve data integrity.", "example": "Optimize slow checkout queries and prevent concurrent overselling.", "topics": ["EXPLAIN ANALYZE", "Composite indexes", "MVCC", "Isolation", "Locks", "Deadlocks", "Pooling", "Replication", "Partitioning", "Backup restore drills"], "practice": "Benchmark queries, fix indexing and write a concurrent inventory test.", "options": [{ "name": "PostgreSQL native tools", "why": "Deepen the database you already chose; use equivalent features if using MySQL.", "url": "https://www.postgresql.org/docs/current/" }], "default": 0 }, { "id": 23, "title": "System design & performance", "cat": "Architecture", "priority": "Advanced", "what": "Designs systems to meet capacity, latency, reliability and cost requirements.", "why": "A feature working on one machine does not ensure it can serve real traffic.", "example": "Estimate order traffic and design a scalable checkout service.", "topics": ["Capacity estimation", "Load testing", "Vertical/horizontal scaling", "Load balancing", "Caching", "CDN", "Consistency", "Rate limiting", "Resilience", "Trade-offs"], "practice": "Design and load-test an order system with clear throughput and latency targets.", "options": [{ "name": "System Design Primer", "why": "Study design concepts and trade-offs, not a runtime dependency.", "url": "https://github.com/donnemartin/system-design-primer" }, { "name": "Locust", "why": "Python load-testing tool for practical experiments.", "url": "https://docs.locust.io/" }], "default": 0 }, { "id": 24, "title": "Messaging & event-driven systems", "cat": "Distributed communication", "priority": "Advanced", "what": "Events communicate business changes between services asynchronously.", "why": "Independent services need reliable coordination without tight request-time coupling.", "example": "OrderCreated triggers inventory, receipt and analytics consumers.", "topics": ["Queues vs streams", "Pub/sub", "Delivery guarantees", "Ordering", "Consumer groups", "Outbox", "Deduplication", "Dead letters", "Schema evolution"], "practice": "Publish order events with an outbox and idempotent consumers.", "options": [{ "name": "RabbitMQ", "why": "Choose for flexible queue-based messaging and work distribution.", "url": "https://www.rabbitmq.com/docs" }, { "name": "Apache Kafka", "why": "Choose for replayable streams, high-throughput events and consumer groups.", "url": "https://kafka.apache.org/documentation/" }, { "name": "Managed cloud queue", "why": "Choose to reduce broker operations, e.g. SQS.", "url": "https://docs.aws.amazon.com/sqs/" }], "default": 0 }, { "id": 25, "title": "Distributed systems & microservices", "cat": "Architecture", "priority": "Advanced", "what": "Splits independently deployable services when domain or operational boundaries justify them.", "why": "Independent scaling and deployments can help, but network failures and consistency become harder.", "example": "Separate order and inventory services only after the monolith has clear boundaries.", "topics": ["Service boundaries", "REST/gRPC", "Eventual consistency", "Saga", "Outbox", "Circuit breakers", "Service discovery", "Distributed tracing", "Contract testing"], "practice": "Extract one service; document why the split is worthwhile and how failures are handled.", "options": [{ "name": "Modular monolith first", "why": "Recommended default until real requirements justify distribution.", "url": "https://martinfowler.com/bliki/MonolithFirst.html" }, { "name": "Microservices", "why": "Choose for demonstrable independent deployment or scaling needs, not as a default.", "url": "https://microservices.io/" }], "default": 0 }, { "id": 26, "title": "Advanced data storage & search", "cat": "Specialized storage", "priority": "Optional", "what": "Different databases and indexes are optimized for different access patterns.", "why": "A relational database is often sufficient; specialized tools help only when requirements justify them.", "example": "Full-text product search or flexible event document storage.", "topics": ["Document modeling", "Full-text search", "Indexing", "Consistency", "Data duplication", "Search relevance", "Operational complexity"], "practice": "Compare PostgreSQL search with a dedicated search engine on realistic data.", "options": [{ "name": "PostgreSQL full-text + JSONB", "why": "Try existing database features before introducing new infrastructure.", "url": "https://www.postgresql.org/docs/current/textsearch.html" }, { "name": "MongoDB", "why": "Choose document storage when document-shaped access patterns justify it.", "url": "https://www.mongodb.com/docs/" }, { "name": "OpenSearch", "why": "Choose dedicated search and relevance features at suitable scale.", "url": "https://docs.opensearch.org/" }], "default": 0 }, { "id": 27, "title": "Container orchestration", "cat": "Infrastructure", "priority": "Optional", "what": "Manages deployment, health and scaling of containers across machines.", "why": "Multiple hosts and services may need automated scheduling and rolling releases; small apps often do not.", "example": "Run multiple API replicas and roll out a new image without downtime.", "topics": ["Pods", "Deployments", "Services", "Ingress", "ConfigMaps", "Secrets", "Readiness", "Autoscaling", "Resource requests", "Helm"], "practice": "Deploy a small API to a local cluster and perform a rolling update.", "options": [{ "name": "Kubernetes", "why": "Learn after Docker, networking and basic cloud operations.", "url": "https://kubernetes.io/docs/tutorials/" }, { "name": "Managed container service", "why": "Often simpler than operating Kubernetes for smaller systems.", "url": "https://docs.aws.amazon.com/ecs/" }], "default": 0 }, { "id": 28, "title": "Infrastructure as code & resilience", "cat": "Infrastructure", "priority": "Optional", "what": "Describes infrastructure declaratively and practices recovery from failures.", "why": "Manual cloud setup drifts; reproducible environments and recovery plans reduce operational risk.", "example": "Recreate staging infrastructure and restore a database backup.", "topics": ["Terraform state", "Modules", "Plans", "Secret handling", "Least privilege", "RPO/RTO", "Disaster recovery", "Canary and blue-green deployments"], "practice": "Provision a sandbox environment and document a tested rollback and restore.", "options": [{ "name": "Terraform", "why": "Widely used declarative infrastructure tool.", "url": "https://developer.hashicorp.com/terraform/docs" }, { "name": "OpenTofu", "why": "Open-source alternative with similar declarative workflows.", "url": "https://opentofu.org/docs/" }], "default": 0 }], "stages": [{ "name": "Foundations", "desc": "Understand the language and web before frameworks.", "ids": [1, 2, 3] }, { "name": "Core backend", "desc": "Build a real database-backed API.", "ids": [4, 5, 6, 7, 8, 9, 10, 11, 12] }, { "name": "Production engineering", "desc": "Make the application reliable, secure and deployable.", "ids": [13, 14, 15, 16, 17, 18, 19, 20, 21] }, { "name": "Advanced backend", "desc": "Scale, distribute and operate systems only when needed.", "ids": [22, 23, 24, 25, 26, 27, 28] }] }, "scenarios": [{ "key": "login", "group": "Learner", "title": "Sign in", "sub": "Verify identity and issue a secure session.", "request": "POST /api/auth/login\n{\"email\":\"learner@example.test\",\"password\":\"[demo password]\"}", "response": "200 OK\nSet-Cookie: session=<opaque-id>; HttpOnly; Secure; SameSite=Lax\n{\"user_id\":42,\"role\":\"student\"}", "steps": [{ "id": 3, "label": "Browser submits credentials", "detail": "HTTPS protects credentials in transit. The browser sends JSON to the API." }, { "id": 18, "label": "Accept and forward", "detail": "Nginx terminates TLS and proxies to Uvicorn, which runs the ASGI application." }, { "id": 4, "label": "Route the request", "detail": "FastAPI selects the login endpoint and resolves dependencies." }, { "id": 5, "label": "Validate login data", "detail": "Pydantic checks the email/password input shape; never log the password." }, { "id": 7, "label": "Load account", "detail": "SQLAlchemy opens a session and queries the account by email." }, { "id": 6, "label": "Read stored account", "detail": "PostgreSQL returns the user record and password hash, not a plaintext password." }, { "id": 8, "label": "Verify and establish identity", "detail": "Application uses a vetted Argon2 password-hashing library; on success it creates an opaque session with expiry." }, { "id": 12, "label": "Apply security policy", "detail": "Rate-limit failed attempts; issue secure cookie and enforce CSRF protection for cookie-authenticated writes." }, { "id": 21, "label": "Record safe telemetry", "detail": "Record request ID, duration and outcome, without credentials." }, { "id": 4, "label": "Respond", "detail": "Return user summary and session cookie. The frontend updates the signed-in view." }], "extra": "FastAPI provides security primitives and dependencies, not a complete built-in account system. The example chooses cookie sessions; JWT/OIDC are alternatives." }, { "key": "browse", "group": "Learner", "title": "Browse courses", "sub": "See the cache-hit path for a public catalogue.", "request": "GET /api/courses?category=backend&limit=10", "response": "200 OK\n{\"items\":[{\"id\":101,\"title\":\"Python Backend Engineering\"}],\"next_cursor\":null}", "steps": [{ "id": 3, "label": "Send a GET request", "detail": "Browser sends query parameters and accepts JSON." }, { "id": 18, "label": "Proxy request", "detail": "Nginx forwards to Uvicorn." }, { "id": 4, "label": "Select catalogue route", "detail": "FastAPI extracts query parameters." }, { "id": 5, "label": "Validate filters", "detail": "Pydantic-compatible types constrain category and page size." }, { "id": 13, "label": "Read Redis cache", "detail": "A cached public catalogue page is found. On this hit, no SQL query is needed." }, { "id": 5, "label": "Serialize response", "detail": "Return a public course schema, not internal database fields." }, { "id": 21, "label": "Observe cache and latency", "detail": "Track hit rate and duration using metrics and traces." }, { "id": 4, "label": "Return catalogue", "detail": "Browser renders course cards." }], "extra": "Use cache-aside with a TTL and invalidate on updates. Cache keys must include filters and any relevant access context." }, { "key": "miss", "group": "Learner", "title": "Refresh catalogue (cache miss)", "sub": "See what changes when Redis does not contain the data.", "request": "GET /api/courses?category=backend&limit=10", "response": "200 OK\n{\"items\":[{\"id\":101,\"title\":\"Python Backend Engineering\"}]}", "steps": [{ "id": 3, "label": "Request catalogue", "detail": "Browser sends HTTPS GET." }, { "id": 4, "label": "Route request", "detail": "FastAPI validates query parameters." }, { "id": 13, "label": "Cache miss", "detail": "Redis returns no value for this filter key." }, { "id": 7, "label": "Build SQL query", "detail": "SQLAlchemy selects published courses with bounded pagination." }, { "id": 6, "label": "Read source of truth", "detail": "PostgreSQL reads course rows using suitable indexes." }, { "id": 13, "label": "Populate cache", "detail": "Store the public result with a short TTL." }, { "id": 5, "label": "Serialize response", "detail": "Pydantic shapes public JSON." }, { "id": 4, "label": "Return data", "detail": "Frontend displays courses." }], "extra": "" }, { "key": "search", "group": "Learner", "title": "Search courses", "sub": "Find relevant courses using indexed search.", "request": "GET /api/courses/search?q=fastapi", "response": "200 OK\n{\"items\":[{\"id\":101,\"title\":\"Python Backend Engineering\"}]}", "steps": [{ "id": 3, "label": "Send search query", "detail": "Client sends URL-encoded search term." }, { "id": 4, "label": "Route search", "detail": "FastAPI routes to search handler." }, { "id": 5, "label": "Constrain query", "detail": "Validate input length and pagination." }, { "id": 26, "label": "Build search expression", "detail": "Use PostgreSQL full-text search for indexed course descriptions; JSONB can hold flexible metadata." }, { "id": 7, "label": "Execute parameterized query", "detail": "SQLAlchemy binds the search term rather than interpolating SQL." }, { "id": 22, "label": "Optimize access", "detail": "Use a suitable GIN index; verify plan during engineering with EXPLAIN ANALYZE." }, { "id": 6, "label": "Return ranked results", "detail": "PostgreSQL returns matching courses." }, { "id": 4, "label": "Respond", "detail": "Frontend renders search matches." }], "extra": "OpenSearch or MongoDB are optional alternatives when requirements justify them." }, { "key": "enroll", "group": "Learner", "title": "Enroll in free course", "sub": "Persist an enrollment without duplicates.", "request": "POST /api/enrollments\n{\"course_id\":101}", "response": "201 Created\n{\"enrollment_id\":501,\"course_id\":101,\"status\":\"active\"}", "steps": [{ "id": 3, "label": "Send enrollment", "detail": "HTTPS POST with session cookie." }, { "id": 4, "label": "Resolve route", "detail": "FastAPI resolves authenticated dependency." }, { "id": 8, "label": "Check access", "detail": "Require valid session and permission to enroll." }, { "id": 5, "label": "Validate input", "detail": "Validate course ID and request schema." }, { "id": 9, "label": "Call enrollment module", "detail": "Route delegates to enrollment service, which owns rules." }, { "id": 1, "label": "Apply business logic", "detail": "Python checks course availability and eligibility." }, { "id": 7, "label": "Begin transaction", "detail": "SQLAlchemy writes enrollment and commits only on success." }, { "id": 6, "label": "Enforce uniqueness", "detail": "PostgreSQL unique(user_id, course_id) prevents duplicate enrollments." }, { "id": 13, "label": "Invalidate related cache", "detail": "Expire learner dashboard data after commit." }, { "id": 4, "label": "Return enrollment", "detail": "Frontend unlocks course." }], "extra": "The demo treats this as a free course. Paid access is granted only after verified payment." }, { "key": "payment", "group": "Learner", "title": "Buy premium course", "sub": "Create a payment order with an external service.", "request": "POST /api/checkout\nIdempotency-Key: demo-checkout-001\n{\"course_id\":202}", "response": "201 Created\n{\"order_id\":701,\"status\":\"pending\",\"checkout_url\":\"[provider-hosted checkout]\"}", "steps": [{ "id": 3, "label": "Submit checkout", "detail": "Browser submits course ID and idempotency key." }, { "id": 4, "label": "Route checkout", "detail": "FastAPI resolves dependencies." }, { "id": 8, "label": "Authenticate", "detail": "Require signed-in learner." }, { "id": 5, "label": "Validate request", "detail": "Validate course ID. Never accept a client-supplied authoritative price." }, { "id": 9, "label": "Call payment module", "detail": "Python service obtains price from catalogue and creates pending order." }, { "id": 6, "label": "Persist pending order", "detail": "Database commits order with unique idempotency key." }, { "id": 11, "label": "Call payment provider", "detail": "HTTPX sends a server-to-server HTTPS request with timeout and provider idempotency support." }, { "id": 12, "label": "Protect secrets", "detail": "Payment credentials stay server-side; hosted checkout collects card details." }, { "id": 7, "label": "Persist provider reference", "detail": "SQLAlchemy saves provider order ID in a separate transaction." }, { "id": 4, "label": "Return checkout URL", "detail": "Frontend opens provider checkout. This is not proof of payment." }], "extra": "No database transaction is held open across a remote payment call. Retries and reconciliation handle uncertain outcomes." }, { "key": "webhook", "group": "Learner", "title": "Confirm payment (webhook)", "sub": "Simulate provider callback and asynchronous receipt.", "request": "POST /api/webhooks/payments\nX-Signature: [simulated]\n{\"event_id\":\"evt_701\",\"order_id\":701,\"status\":\"paid\"}", "response": "200 OK\n{\"received\":true}", "steps": [{ "id": 3, "label": "Provider calls backend", "detail": "Payment provider sends webhook independently of browser." }, { "id": 4, "label": "Accept webhook", "detail": "FastAPI reads the raw request body." }, { "id": 12, "label": "Verify signature", "detail": "Verify provider signature and replay protection before trusting data." }, { "id": 5, "label": "Validate event", "detail": "Parse verified payload and validate identifiers." }, { "id": 11, "label": "Reconcile if required", "detail": "HTTPX can verify payment details with provider when necessary." }, { "id": 7, "label": "Start transaction", "detail": "Load order and create enrollment plus outbox record atomically." }, { "id": 6, "label": "Commit verified payment", "detail": "PostgreSQL checks event ID uniqueness and order amount/currency, then commits." }, { "id": 4, "label": "Acknowledge webhook", "detail": "Return success once durable processing is recorded; later retries are safe." }, { "id": 24, "label": "Publish committed event", "detail": "Outbox relay sends PaymentConfirmed to RabbitMQ; duplicate delivery is possible." }, { "id": 14, "label": "Queue receipt job", "detail": "Consumer enqueues Celery task using Redis broker; worker generates email idempotently." }, { "id": 16, "label": "Notify connected learner", "detail": "SSE can send status update after commit; client can refetch authoritative state." }], "extra": "The webhook acknowledges after durable processing is recorded. Later outbox publication, worker execution and SSE delivery are separate asynchronous stages. RabbitMQ event messaging and Redis-backed Celery are separate optional components." }, { "key": "lesson", "group": "Learner", "title": "Complete a lesson", "sub": "Persist progress, update dashboard, trigger certificate if eligible.", "request": "POST /api/lessons/9001/complete\n{}", "response": "200 OK\n{\"lesson_id\":9001,\"progress\":100,\"certificate\":\"queued\"}", "steps": [{ "id": 3, "label": "Send completion", "detail": "Browser sends POST." }, { "id": 4, "label": "Route lesson action", "detail": "FastAPI selects lesson endpoint." }, { "id": 8, "label": "Check enrollment", "detail": "Verify user owns enrollment and is entitled to this lesson." }, { "id": 9, "label": "Invoke learning module", "detail": "Service coordinates completion logic." }, { "id": 1, "label": "Calculate progress", "detail": "Python computes percentage from required lessons; checks certificate eligibility." }, { "id": 7, "label": "Persist progress", "detail": "SQLAlchemy records completion with a transaction." }, { "id": 6, "label": "Commit once", "detail": "PostgreSQL constraints prevent duplicate lesson completion." }, { "id": 13, "label": "Invalidate progress cache", "detail": "Redis entries are refreshed after commit." }, { "id": 14, "label": "Enqueue certificate", "detail": "Eligible completion creates a durable job; Celery worker generates certificate asynchronously." }, { "id": 4, "label": "Return progress", "detail": "Frontend shows progress and pending certificate." }], "extra": "" }, { "key": "certificate", "group": "Learner", "title": "Generate & download certificate", "sub": "Worker stores PDF; learner obtains an authorized download.", "request": "GET /api/certificates/501/download", "response": "200 OK\n{\"download_url\":\"[short-lived signed URL]\"}", "steps": [{ "id": 14, "label": "Worker receives job", "detail": "Celery worker builds the certificate from committed enrollment data; retry safely." }, { "id": 1, "label": "Render certificate", "detail": "Python generates the PDF using an appropriate document library." }, { "id": 15, "label": "Store object", "detail": "Worker writes PDF to private S3-compatible object storage with metadata." }, { "id": 7, "label": "Record object reference", "detail": "SQLAlchemy updates certificate status and object key." }, { "id": 6, "label": "Persist readiness", "detail": "PostgreSQL holds certificate ownership and status." }, { "id": 16, "label": "Deliver readiness event", "detail": "SSE notifies connected learner; reconnecting client can refetch status." }, { "id": 4, "label": "Handle download request", "detail": "FastAPI receives later GET request." }, { "id": 8, "label": "Authorize download", "detail": "Check certificate belongs to the user." }, { "id": 15, "label": "Issue signed URL", "detail": "Generate short-lived URL; browser downloads directly from object storage." }], "extra": "Worker and later download are separate operations, combined here as an end-to-end story." }, { "key": "invalid", "group": "Learner", "title": "Submit invalid enrollment", "sub": "Watch request validation stop an invalid action.", "request": "POST /api/enrollments\n{\"course_id\":\"not-a-number\"}", "response": "422 Unprocessable Content\n{\"detail\":[{\"loc\":[\"body\",\"course_id\"],\"type\":\"int_parsing\"}]}", "steps": [{ "id": 3, "label": "Send malformed JSON field", "detail": "Client sends an invalid course ID." }, { "id": 4, "label": "Match route", "detail": "FastAPI matches route and parses request." }, { "id": 8, "label": "Check session", "detail": "Authenticated dependency can run before body validation completes." }, { "id": 5, "label": "Reject invalid field", "detail": "Pydantic cannot parse course_id as an integer; FastAPI returns a validation error before endpoint business logic." }, { "id": 21, "label": "Record outcome", "detail": "Track 4xx response; avoid logging sensitive body fields." }, { "id": 4, "label": "Return 422", "detail": "Frontend displays a field-level error. No enrollment write occurs." }], "extra": "" }, { "key": "upload", "group": "Admin", "title": "Upload a course resource", "sub": "Send a file to private object storage.", "request": "POST /api/admin/courses/101/resources\nContent-Type: multipart/form-data\nfile=lesson-notes.pdf", "response": "201 Created\n{\"resource_id\":801,\"status\":\"ready\"}", "steps": [{ "id": 18, "label": "Apply size limits", "detail": "Nginx checks request size before proxying." }, { "id": 4, "label": "Parse multipart upload", "detail": "FastAPI handles upload stream." }, { "id": 8, "label": "Authorize instructor", "detail": "Verify instructor owns course or has admin role." }, { "id": 12, "label": "Validate upload safety", "detail": "Limit size, verify file type, use generated object key, and scan when appropriate." }, { "id": 15, "label": "Write private object", "detail": "Stream file to S3-compatible storage; avoid public unrestricted URLs." }, { "id": 7, "label": "Save resource metadata", "detail": "SQLAlchemy stores object key and owner." }, { "id": 6, "label": "Commit metadata", "detail": "Database commits resource; cleanup orphaned objects if metadata write fails." }, { "id": 4, "label": "Return success", "detail": "Admin sees resource ready." }], "extra": "" }, { "key": "live", "group": "Learner", "title": "Watch live notifications", "sub": "Open a persistent server-to-client channel.", "request": "GET /api/events\nAccept: text/event-stream", "response": "200 OK\nContent-Type: text/event-stream\n\nevent: certificate_ready\ndata: {\"id\":501}", "steps": [{ "id": 3, "label": "Open streaming request", "detail": "Browser uses EventSource over HTTPS." }, { "id": 18, "label": "Configure streaming proxy", "detail": "Nginx disables inappropriate buffering and allows streaming timeouts." }, { "id": 4, "label": "Open async endpoint", "detail": "FastAPI creates StreamingResponse with a generator." }, { "id": 8, "label": "Check session", "detail": "Authorize connection and filter events by user." }, { "id": 16, "label": "Keep SSE stream open", "detail": "Send events and heartbeats; support reconnection and recovery." }, { "id": 13, "label": "Fan out transient events", "detail": "Redis Pub/Sub can wake connected processes; durable state remains in database." }, { "id": 4, "label": "Yield event", "detail": "Browser updates notification badge without polling." }], "extra": "SSE is one-way. Use WebSockets if both client and server require ongoing bidirectional messages." }, { "key": "test", "group": "Engineering", "title": "Run automated tests", "sub": "Developers verify checkout behavior before release.", "request": "pytest -q\n# local/CI command, not a learner request", "response": "SIMULATED TEST RESULT\n4 passed: auth, invalid input, enrollment, duplicate request", "steps": [{ "id": 2, "label": "Create feature branch", "detail": "Git tracks code changes and isolates work." }, { "id": 10, "label": "Run pytest", "detail": "Fixtures initialize test application and separate database. TestClient/HTTPX issues test requests." }, { "id": 11, "label": "Mock external payment", "detail": "Stub provider response; no real charges occur." }, { "id": 4, "label": "Exercise routes", "detail": "Test FastAPI status codes and response body." }, { "id": 7, "label": "Verify persistence", "detail": "Test transactions and rollback using test database." }, { "id": 10, "label": "Assert regressions", "detail": "Verify duplicate requests do not create duplicate enrollments; tests fail if behavior changes." }], "extra": "pytest is a development/CI tool, not something invoked by every live click." }, { "key": "docs", "group": "Engineering", "title": "Inspect API contract", "sub": "Frontend developer discovers available endpoints.", "request": "GET /openapi.json\nGET /docs", "response": "200 OK\n{\"openapi\":\"3.1.0\",\"paths\":{\"/api/enrollments\":{\"post\":{...}}}}", "steps": [{ "id": 4, "label": "Generate API schema", "detail": "FastAPI builds OpenAPI metadata from routes and declared types." }, { "id": 5, "label": "Describe data contract", "detail": "Pydantic models contribute JSON Schema for requests and responses." }, { "id": 3, "label": "Serve API documentation", "detail": "Swagger UI reads the OpenAPI document; developer tries requests." }, { "id": 10, "label": "Check contract", "detail": "Automated tests can verify expected schema and behavior." }], "extra": "OpenAPI describes the interface. Pydantic validates/serializes data; OpenAPI itself is not a runtime validator." }, { "key": "migration", "group": "Engineering", "title": "Add a course rating column", "sub": "Change database schema safely.", "request": "alembic revision --autogenerate -m \"add rating\"\nalembic upgrade head", "response": "SIMULATED\nMigration applied; rating column exists", "steps": [{ "id": 2, "label": "Commit model change", "detail": "Developer modifies SQLAlchemy model on a branch." }, { "id": 7, "label": "Generate Alembic revision", "detail": "Review generated migration; use compatible expansion before removing old fields." }, { "id": 10, "label": "Test migration", "detail": "Verify upgrade and rollback where appropriate against test data." }, { "id": 19, "label": "Run approved migration job", "detail": "CI/CD executes migration in controlled deployment process." }, { "id": 6, "label": "Apply schema change", "detail": "PostgreSQL adds nullable column or safe default; consider locks and table size." }, { "id": 4, "label": "Deploy compatible API", "detail": "New FastAPI version can read/write rating." }], "extra": "Alembic is a schema evolution tool, not a query engine on every user request." }, { "key": "deploy", "group": "Engineering", "title": "Build & release application", "sub": "Ship a tested version to managed hosting.", "request": "git push origin main\n# CI pipeline starts", "response": "SIMULATED RELEASE\nBuild → test → migrate → deploy → health check", "steps": [{ "id": 2, "label": "Push commit", "detail": "GitHub receives reviewed changes." }, { "id": 19, "label": "Trigger CI/CD", "detail": "GitHub Actions runs lint, tests and image build." }, { "id": 10, "label": "Execute test suite", "detail": "pytest must pass before release proceeds." }, { "id": 17, "label": "Build Docker image", "detail": "Package app and dependencies. Compose can run app, DB and Redis locally." }, { "id": 20, "label": "Deploy to managed PaaS", "detail": "Host runs container, configures secrets/networking and managed DB connections." }, { "id": 7, "label": "Migrate safely", "detail": "Run Alembic migration once as a controlled release job." }, { "id": 18, "label": "Serve requests", "detail": "Uvicorn serves ASGI; Nginx or provider ingress proxies traffic." }, { "id": 21, "label": "Verify health", "detail": "Watch metrics, errors and logs; rollback app if needed, respecting schema compatibility." }], "extra": "Managed PaaS may supply the proxy and TLS; self-hosting Nginx is not always necessary." }, { "key": "incident", "group": "Engineering", "title": "Investigate a slow endpoint", "sub": "Trace latency to an expensive database query.", "request": "GET /api/courses/search?q=python\n# synthetic slow request", "response": "SIMULATED DIAGNOSIS\nSlow SQL plan → index improvement → verify again", "steps": [{ "id": 21, "label": "Detect high latency", "detail": "Prometheus collects metrics; Grafana visualizes; OpenTelemetry correlates traces with requests." }, { "id": 4, "label": "Trace handler", "detail": "Identify search route with slow DB span." }, { "id": 7, "label": "Locate SQL", "detail": "Inspect parameterized query and N+1 behavior." }, { "id": 22, "label": "Analyze query plan", "detail": "EXPLAIN ANALYZE in safe environment shows scan; test suitable composite or text index." }, { "id": 6, "label": "Apply measured optimization", "detail": "Use migration to create index safely and validate query result." }, { "id": 23, "label": "Load-test change", "detail": "Measure throughput, latency percentiles and error rate with representative load." }, { "id": 21, "label": "Confirm recovery", "detail": "Compare before/after metrics; alert if SLO remains breached." }], "extra": "All metrics here are illustrative; no performance benchmark is being run." }, { "key": "scale", "group": "Engineering", "title": "Handle enrollment traffic spike", "sub": "Scale only the measured bottlenecks.", "request": "Scenario: many concurrent learners at course launch", "response": "SIMULATED ARCHITECTURE\nLoad balancing + cache + bounded DB connections", "steps": [{ "id": 23, "label": "Estimate and test demand", "detail": "Use load tests to identify bottleneck; scale based on evidence." }, { "id": 18, "label": "Distribute traffic", "detail": "Proxy or load balancer distributes incoming requests to app replicas." }, { "id": 27, "label": "Scale app replicas", "detail": "Optional Kubernetes Deployment scales stateless FastAPI pods; readiness gates traffic." }, { "id": 13, "label": "Cache catalogue", "detail": "Redis reduces repeat reads; use TTL and stampede protection." }, { "id": 22, "label": "Protect DB capacity", "detail": "Bound connection pools, optimize indexes; read replicas only for suitable stale-tolerant reads." }, { "id": 14, "label": "Queue costly work", "detail": "Workers handle certificates; queue depth guides scaling." }, { "id": 21, "label": "Watch SLO", "detail": "Monitor latency, error rate, saturation and queue depth." }], "extra": "Kubernetes is optional; managed hosting autoscaling may be simpler. Replicas do not magically fix a saturated database." }, { "key": "events", "group": "Engineering", "title": "Split a notification service", "sub": "Understand event-driven architecture and distributed failure.", "request": "Event: EnrollmentCreated\n{\"event_id\":\"e-501\",\"enrollment_id\":501}", "response": "SIMULATED\nEvent delivered; consumer deduplicates; eventual consistency", "steps": [{ "id": 9, "label": "Start modular monolith", "detail": "Enrollment and notification modules share a deployable but have boundaries." }, { "id": 25, "label": "Evaluate service split", "detail": "Only extract a notification service if independent scaling or team ownership justifies added complexity." }, { "id": 6, "label": "Commit enrollment and outbox", "detail": "PostgreSQL stores business change and event in one transaction." }, { "id": 24, "label": "Relay to RabbitMQ", "detail": "Outbox relay publishes event with acknowledgement; retry if needed." }, { "id": 25, "label": "Consumer processes independently", "detail": "Notification service owns its state; deduplicate event, use retries/dead letters and tolerate eventual consistency." }, { "id": 14, "label": "Send notification job", "detail": "Worker sends receipt idempotently." }, { "id": 21, "label": "Trace across boundary", "detail": "Correlate request/event IDs and monitor failures." }], "extra": "RabbitMQ is the roadmap default; Kafka is an alternative for replayable streams, not a mandatory addition." }, { "key": "recovery", "group": "Engineering", "title": "Provision & recover infrastructure", "sub": "Rebuild environment and verify restore.", "request": "terraform plan\nterraform apply  # after review\n# restore drill", "response": "SIMULATED RECOVERY\nInfrastructure configured; backup restored and verified", "steps": [{ "id": 28, "label": "Describe infrastructure", "detail": "Terraform declares networks, hosting, database and storage; protect state and review plan." }, { "id": 20, "label": "Provision environment", "detail": "Cloud provider creates resources with least-privilege IAM and secrets management." }, { "id": 17, "label": "Deploy known image", "detail": "Use versioned Docker image for repeatable app deployment." }, { "id": 27, "label": "Orchestrate if justified", "detail": "Optional Kubernetes reconciles deployments and health/readiness." }, { "id": 22, "label": "Restore database", "detail": "Restore tested PostgreSQL backup to isolated environment; verify integrity and recovery point." }, { "id": 15, "label": "Recover files", "detail": "Restore/version private objects as required and verify metadata links." }, { "id": 21, "label": "Validate recovery", "detail": "Check health, metrics and application flows; compare achieved RPO/RTO against targets." }], "extra": "Terraform provisions infrastructure; backups, restore drills and application recovery require explicit procedures." }] };</script>
+    <script>
+        const { atlas, scenarios } = DATA, rows = atlas.rows, byId = id => rows.find(r => r.id === id), byKey = k => scenarios.find(s => s.key === k), $ = id => document.getElementById(id); let current = scenarios[0], idx = 0, timer = null, chosen = 4, state = { login: false, enrolled: false, paid: false, order: false, complete: false, certificate: false }, visited = new Set(), view = 'sim', finished = false;
+        const name = id => byId(id).options[byId(id).default].name; const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const lists = { courseActions: ['enroll', 'lesson', 'certificate'], premiumActions: ['payment', 'webhook'], accountActions: ['login', 'browse', 'miss', 'search', 'live', 'invalid'], adminActions: ['upload'], engActions: scenarios.filter(x => x.group === 'Engineering').map(x => x.key) };
+        function updateState() { $('learnerState').textContent = state.login ? 'Ankan · student (demo)' : 'Guest · demo'; $('courseState').textContent = state.certificate ? 'Certificate available · demo' : state.complete ? '100% complete · certificate queued' : state.enrolled ? 'Enrolled · 0% complete' : 'Free course · 1 demo lesson'; $('paymentState').textContent = state.paid ? 'Paid · access granted' : state.order ? 'Order pending · awaiting webhook' : 'Premium · simulated checkout'; $('visitedCount').textContent = visited.size; }
+        function stop() { if (timer !== null) { clearInterval(timer); timer = null; } $('play').textContent = finished ? '▶ Replay trace' : '▶ Play trace'; }
+        function finish() { if (finished) return; finished = true; visited.add(current.key); if (current.key === 'login') state.login = true; if (current.key === 'enroll') { state.login = true; state.enrolled = true } if (current.key === 'payment') { state.login = true; state.order = true } if (current.key === 'webhook') { state.order = true; state.paid = true } if (current.key === 'lesson') { state.login = true; state.enrolled = true; state.complete = true } if (current.key === 'certificate') { state.login = true; state.enrolled = true; state.complete = true; state.certificate = true } stop(); updateState(); }
+        function renderActions() { for (const [id, keys] of Object.entries(lists)) { $(id).innerHTML = keys.map(k => { let s = byKey(k); return `<button class="action ${k === current.key ? 'selected' : ''}" data-scenario="${k}"><span><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></span><span aria-hidden="true">→</span></button>` }).join('') } }
+        function selectScenario(k) { stop(); current = byKey(k); idx = 0; finished = false; renderActions(); renderTrace(); renderMap(); show('sim'); }
+        function renderTrace() { $('scenarioGroup').textContent = current.group === 'Engineering' ? 'Engineering operation' : current.group === 'Admin' ? 'Instructor action' : 'Learner action'; $('scenarioTitle').textContent = current.title; $('scenarioSub').textContent = current.sub; $('request').textContent = current.request; $('response').textContent = current.response; $('note').textContent = (current.extra ? current.extra + ' ' : '') + 'Each scenario has its own demo preconditions; protected actions assume a valid authorized session. Results are illustrative.'; $('stepCount').textContent = `Step ${idx + 1} of ${current.steps.length}${finished ? ' · complete' : ''}`; $('status').textContent = finished ? 'COMPLETE' : timer !== null ? 'RUNNING' : 'READY'; $('play').textContent = timer !== null ? 'Ⅱ Pause' : finished ? '▶ Replay trace' : '▶ Play trace'; $('bar').style.width = (finished ? 100 : (idx + 1) / current.steps.length * 100) + '%'; $('prev').disabled = idx === 0; $('next').disabled = finished; $('trace').innerHTML = current.steps.map((x, i) => `<button class="traceitem ${i === idx ? 'current' : i < idx ? 'past' : ''}" data-step="${i}" aria-current="${i === idx ? 'step' : 'false'}"><span class="dot">${i < idx ? '✓' : i + 1}</span><span class="tracecard"><span class="techline">${esc(name(x.id))} · Atlas ${String(x.id).padStart(2, '0')}</span><br><strong>${esc(x.label)}</strong><p>${esc(x.detail)}</p></span></button>`).join(''); $('scenarioTech').innerHTML = [...new Set(current.steps.map(x => x.id))].map(id => `<button data-tech="${id}">${esc(name(id))} ↗</button>`).join(''); }
+        function advance() { if (idx < current.steps.length - 1) { idx++; renderTrace() } else { finish(); renderTrace() } }
+        function play() { if (timer !== null) { stop(); renderTrace(); return } if (finished) { idx = 0; finished = false } timer = setInterval(advance, Number($('speed').value)); $('play').textContent = 'Ⅱ Pause'; renderTrace() }
+        $('play').onclick = play; $('prev').onclick = () => { stop(); finished = false; idx = Math.max(0, idx - 1); renderTrace() }; $('next').onclick = () => { stop(); advance() }; $('restart').onclick = () => { stop(); idx = 0; finished = false; renderTrace() }; $('speed').onchange = () => { if (timer !== null) { stop(); play() } }; $('reset').onclick = () => { stop(); state = { login: false, enrolled: false, paid: false, order: false, complete: false, certificate: false }; visited.clear(); updateState(); selectScenario('login') };
+        const bands = [['Request path · client → gateway → application → data', [3, 18, 4, 5, 9, 1, 7, 6]], ['Application support · called where needed', [8, 12, 13, 11, 14, 15, 16, 26]], ['Development & delivery · outside the request path', [2, 10, 17, 19, 20, 28]], ['Operations & scaling · cross-cutting / optional', [21, 22, 23, 24, 25, 27]]];
+        function renderMap() { const active = new Set(current.steps.map(x => x.id)); $('mapScenario').innerHTML = `<span class="chip">Selected scenario: ${esc(current.title)}</span>`; $('mapRows').innerHTML = bands.map(([label, ids]) => `<div class="maprow"><h3>${esc(label)}</h3><div class="nodes">${ids.map(id => `<button data-tech="${id}" class="${active.has(id) ? 'lit' : ''}">${esc(name(id))}<small>${esc(byId(id).title)}</small></button>`).join('')}</div></div>`).join('') }
+        function renderCatalog() { let q = $('search').value.trim().toLowerCase(); $('techList').innerHTML = atlas.stages.map(stage => { let filtered = stage.ids.map(byId).filter(r => [r.title, r.what, r.why, ...r.topics, ...r.options.map(o => o.name)].join(' ').toLowerCase().includes(q)); return filtered.length ? `<div class="tag" style="padding:12px 8px 5px">${esc(stage.name)}</div>${filtered.map(r => `<button class="techbtn ${r.id === chosen ? 'active' : ''}" data-tech="${r.id}">${String(r.id).padStart(2, '0')} · ${esc(r.title)}<small>${esc(name(r.id))}</small></button>`).join('')}` : '' }).join('') || '<p class="muted">No matching layers.</p>'; let r = byId(chosen), matches = scenarios.filter(s => s.steps.some(x => x.id === chosen)); $('techDetail').innerHTML = `<div class="tag">Atlas layer ${String(r.id).padStart(2, '0')} · ${esc(r.priority)}</div><h2>${esc(name(r.id))}</h2><p class="muted">${esc(r.title)}</p><h3>What it does</h3><p>${esc(r.what)}</p><h3>Why you need it</h3><p>${esc(r.why)}</p><h3>See it in the LMS</h3>${matches.map(s => `<div style="border-top:1px solid var(--line);padding:10px 0"><button data-scenario="${s.key}" style="font-size:12px">${esc(s.title)} ↗</button>${s.steps.filter(x => x.id === r.id).map(x => `<p class="muted" style="font-size:13px"><b>${esc(x.label)}:</b> ${esc(x.detail)}</p>`).join('')}</div>`).join('')}<h3>Original roadmap topics</h3><div class="chips">${r.topics.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div><h3>Technology choices in your roadmap</h3>${r.options.map((o, i) => `<p><b>${esc(o.name)}</b>${i === r.default ? ' · selected path' : ''}<br><span class="muted">${esc(o.why)}</span> · <a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">Documentation</a></p>`).join('')}<h3>Original practice milestone</h3><p>${esc(r.practice)}</p>`; }
+        function show(v) { view = v; for (let id of ['sim', 'map', 'catalog']) $(id).classList.toggle('hide', id !== v); document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === v)); if (v === 'map') renderMap(); if (v === 'catalog') renderCatalog(); }
+        document.addEventListener('click', e => { let b = e.target.closest('button'); if (!b) return; if (b.dataset.view) { stop(); renderTrace(); show(b.dataset.view) } else if (b.dataset.scenario) { selectScenario(b.dataset.scenario); if (!b.closest('.site')) window.scrollTo({ top: 0, behavior: 'smooth' }) } else if (b.dataset.tech) { stop(); renderTrace(); chosen = Number(b.dataset.tech); show('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }) } else if (b.dataset.step !== undefined) { stop(); finished = false; idx = Number(b.dataset.step); renderTrace() } }); $('search').oninput = renderCatalog; $('theme').onclick = () => { let light = document.documentElement.classList.toggle('light'); $('theme').textContent = light ? 'Dark mode' : 'Light mode' }; $('scenarioCount').textContent = scenarios.length; $('count').textContent = rows.length; renderActions(); renderTrace(); renderMap(); updateState();
+    </script>
+</body>
+
+</html>
