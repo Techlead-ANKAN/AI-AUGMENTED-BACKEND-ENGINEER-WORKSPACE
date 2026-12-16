@@ -1,14 +1,21 @@
 # Import FastAPI to create our backend application
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
 # Import the Products Pydantic model from models.py
 # This model defines the structure, fields and data types of a product
 from models import Products
 
+from database import session, engine
+
+import database_models
+
+from sqlalchemy.orm import Session 
 
 # Create an instance of the FastAPI application
 # All our API endpoints will be registered using this app object
 app = FastAPI()
+
+database_models.Base.metadata.create_all(bind=engine)
 
 
 # ============================================================
@@ -42,6 +49,26 @@ products = [
     Products(id=4011, name="Table", description="A wooden table", price=199.99, qty=20)
 ]
 
+def get_db():
+    db = session()
+    try:
+        yield db
+    finally:
+        db.close()
+
+def init_db():
+    db = session()
+
+    count = db.query(database_models.Product).count
+
+    if count == 0:
+        for product in products:
+            db.add(database_models.Product(**product.model_dump()))
+
+            db.commit()
+
+init_db()
+
 
 # ============================================================
 # 3. GET ALL PRODUCTS — READ OPERATION
@@ -52,11 +79,14 @@ products = [
 # Purpose: Retrieve all products from our temporary database
 
 @app.get("/products")
-def get_all_products():
+def get_all_products(db: Session = Depends(get_db)):
 
     # Return the entire products list
     # FastAPI automatically converts the Python objects into JSON
-    return (products)
+    
+    db_products = db.query(database_models.Product).all()
+    
+    return (db_products)
 
 
 # ============================================================
