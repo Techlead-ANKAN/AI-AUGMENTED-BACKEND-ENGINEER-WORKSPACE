@@ -2,7 +2,7 @@ from fastapi import FastAPI, Depends
 from sqlalchemy.orm import Session
 from app.database import Base, engine, get_db
 from app.models.product import Product
-from app.routers import product as product_router
+from app.router import product as product_router
 
 app = FastAPI()
 
