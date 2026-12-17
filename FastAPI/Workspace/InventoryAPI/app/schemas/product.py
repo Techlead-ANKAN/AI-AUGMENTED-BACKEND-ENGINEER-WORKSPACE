@@ -30,3 +30,8 @@ class ProductResponse(ProductBase):
     # Allows Pydantic to read attributes directly from SQLAlchemy ORM objects
     # and convert them into API response data.
     model_config = ConfigDict(from_attributes=True)
+
+
+
+class ProductUpdate(ProductBase):
+    pass

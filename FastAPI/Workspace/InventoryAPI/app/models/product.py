@@ -11,6 +11,3 @@ class Product(Base):
     quantity=Column(Integer, nullable=False, default=0)
     category=Column(String(50), nullable=False)
     is_available=Column(Boolean, nullable=False, default=True)
-
-
-

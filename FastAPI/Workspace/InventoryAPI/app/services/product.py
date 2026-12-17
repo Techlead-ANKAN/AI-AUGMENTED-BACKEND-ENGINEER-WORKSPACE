@@ -1,8 +1,11 @@
-from sqlalchemy.orm import session
-from app.models.product import Product
-from app.schemas.product import ProductCreate
+from sqlalchemy.orm import Session
+from typing import Optional
+from decimal import Decimal
 
-def create_product(db: session, product: ProductCreate):
+from app.models.product import Product
+from app.schemas.product import ProductCreate, ProductUpdate
+
+def create_product(db: Session, product: ProductCreate):
 
     # Convert pydantic object into a python dictionary
     product_data = product.model_dump()
@@ -20,3 +23,88 @@ def create_product(db: session, product: ProductCreate):
     db.refresh(db_product)
 
     return db_product
+
+
+def get_all_products(
+    db: Session,
+    search: Optional[str] = None,
+    category: Optional[str] = None,
+    min_price: Optional[Decimal] = None,
+    max_price: Optional[Decimal] = None,
+    is_available: Optional[bool] = None
+):
+
+    # Initialize the query without executing it
+    query = db.query(Product)
+
+    # Search by product name
+    if search is not None:
+        query = query.filter(
+            Product.name.ilike(f"%{search}%")
+        )
+
+    # Filter by category
+    if category is not None:
+        query = query.filter(Product.category == category)
+
+    # Filter by minimum price
+    if min_price is not None:
+        query = query.filter(Product.price >= min_price)
+
+    # Filter by maximum price
+    if max_price is not None:
+        query = query.filter(Product.price <= max_price)
+
+    # Filter by availability
+    if is_available is not None:
+        query = query.filter(Product.is_available == is_available)
+
+    # Execute the final query
+    return query.all()
+
+
+def get_product_byID(db:Session, product_id: int):
+    
+    db_result = db.query(Product).filter(Product.id == product_id).first()
+
+    return db_result
+
+def update_product(db:Session, product_id: int, product: ProductUpdate):
+    
+    result = get_product_byID(db, product_id)
+
+    if result == None:
+        return None
+    else:
+        
+        # Return pydantic data into a dictionary
+        product_data = product.model_dump()
+
+        # Update each attribute of the searched product
+        for key, value in product_data.items():
+            setattr(result, key, value)
+
+        # Save the updated product to PostgreSQL Database
+        db.commit()
+
+        # Reload the updated values from the database
+        db.refresh(result)
+
+        # return the updated ORM object to the router
+        return result
+    
+
+def delete_product(db:Session, product_id: int):
+
+    result = get_product_byID(db, product_id)
+
+    if result == None:
+        return False
+    else:
+        db.delete(result)
+
+        db.commit()
+
+        return True
+
+
