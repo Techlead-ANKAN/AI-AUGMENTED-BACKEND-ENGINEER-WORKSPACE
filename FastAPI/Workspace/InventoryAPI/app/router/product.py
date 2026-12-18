@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, status, HTTPException, Query
 from sqlalchemy.orm import Session
-from typing import Optional
+from typing import Optional, Literal
 from decimal import Decimal
 
 from app.database import get_db
@@ -37,8 +37,23 @@ def get_all_products(
     min_price: Optional[Decimal] = Query(default=None, ge=0),
     max_price: Optional[Decimal] = Query(default=None, ge=0),
     is_available: Optional[bool] = Query(default=None),
+    sort_by: Literal["id", "name", "price", "quantity"] = Query(default="id"),
+    sort_order: Literal["asc", "desc"] = Query(default="asc"),
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=10, ge=1, le=100)
     ):
-    return product_service.get_all_products(db, search, category, min_price, max_price, is_available)
+    return product_service.get_all_products(    
+    db=db,
+    search=search,
+    category=category,
+    min_price=min_price,
+    max_price=max_price,
+    is_available=is_available,
+    sort_by=sort_by,
+    sort_order=sort_order,
+    page=page,
+    limit=limit
+)
 
 
 # GET endpoint to get product by it's ID

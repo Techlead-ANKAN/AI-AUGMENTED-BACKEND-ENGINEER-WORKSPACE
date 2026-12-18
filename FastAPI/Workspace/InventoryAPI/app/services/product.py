@@ -27,11 +27,19 @@ def create_product(db: Session, product: ProductCreate):
 
 def get_all_products(
     db: Session,
+
+    # Search parameters
     search: Optional[str] = None,
     category: Optional[str] = None,
     min_price: Optional[Decimal] = None,
     max_price: Optional[Decimal] = None,
-    is_available: Optional[bool] = None
+    is_available: Optional[bool] = None,
+
+    # Sort parameters
+    sort_by: str = "id",
+    sort_order: str = "asc",
+    page: int = 1,
+    limit: int = 10
 ):
 
     # Initialize the query without executing it
@@ -59,8 +67,31 @@ def get_all_products(
     if is_available is not None:
         query = query.filter(Product.is_available == is_available)
 
-    # Execute the final query
-    return query.all()
+
+
+    # ------------------Sorting------------------ 
+    sort_columns = {
+        "id": Product.id,
+        "name": Product.name,
+        "price": Product.price,
+        "quantity": Product.quantity
+    }
+
+    # select the request column for sorting and use ID as fallback
+    sel_sort_column = sort_columns.get(sort_by, Product.id)
+
+    # applying order of sorting
+    if sort_order == "desc":
+        query = query.order_by(sel_sort_column.desc(), Product.id.desc())
+    else:
+        query = query.order_by(sel_sort_column.asc(), Product.id.asc())
+
+
+    # ----------------Pagination----------------------
+    offset = (page - 1) * limit
+
+    # Executing the final query and returning the requested page
+    return query.offset(offset).limit(limit).all()
 
 
 def get_product_byID(db:Session, product_id: int):
