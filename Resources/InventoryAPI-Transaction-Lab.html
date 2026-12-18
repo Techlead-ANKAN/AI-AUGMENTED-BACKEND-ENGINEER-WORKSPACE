@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InventoryAPI · Transaction Lab</title>
+<style>
+:root{color-scheme:light;--bg:#f6f7fb;--panel:#fff;--sub:#f1f3f8;--line:#e0e4ed;--text:#19243a;--muted:#54647d;--primary:#4b50b9;--primary-soft:#ececff;--green:#137655;--green-bg:#e8f7ef;--red:#b53946;--red-bg:#fff0f1;--amber:#975b13;--amber-bg:#fff5e2;--blue:#2862a4;--blue-bg:#eaf3ff;--code:#171f32;--code-text:#e8edf8;--shadow:0 6px 24px #283d6810;--radius:13px}
+[data-theme=dark]{color-scheme:dark;--bg:#111827;--panel:#192235;--sub:#222d41;--line:#36425a;--text:#e8edf8;--muted:#a9b6ce;--primary:#a6a6ff;--primary-soft:#353761;--green:#7ce0b0;--green-bg:#1d3d36;--red:#ffa4ad;--red-bg:#472c38;--amber:#f5c981;--amber-bg:#44382b;--blue:#93c5ff;--blue-bg:#243b55;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,select,input{font:inherit;color:inherit}button,select{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:9px 12px}button{cursor:pointer;font-weight:650;transition:background .18s,border .18s,transform .18s}button:hover:not(:disabled){border-color:var(--primary);transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.primary{background:var(--primary);color:white;border-color:var(--primary)}[data-theme=dark] .primary{color:#161b35}.danger{color:var(--red);background:var(--red-bg)}a{color:inherit;text-decoration:none}code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}code{font-size:.91em}p{margin:7px 0 13px}h1,h2,h3,h4{margin:0;line-height:1.22;letter-spacing:-.025em}h1{font-size:clamp(32px,4.4vw,50px);font-weight:740}h2{font-size:27px}h3{font-size:17px}h4{font-size:15px}.muted{color:var(--muted)}.small{font-size:13px}.eyebrow{font:700 11px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.115em;color:var(--primary)}.layout{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);background:var(--panel);padding:28px 16px;display:flex;flex-direction:column;gap:22px;overflow-y:auto}.brand{display:flex;gap:11px;align-items:center}.brandmark{width:40px;height:40px;border-radius:11px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font:bold 20px ui-monospace,monospace}.brand strong{font-size:16px}.brand span{display:block;font-size:12px;color:var(--muted)}nav{display:grid;gap:4px}nav a{padding:10px 12px;border-radius:8px;color:var(--muted);font-size:14px;display:flex;gap:9px;align-items:center}nav a:hover,nav a[aria-current=true]{background:var(--primary-soft);color:var(--primary);font-weight:650}.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:16px;font-size:12px;color:var(--muted)}main{min-width:0;max-width:1420px;width:100%;padding:34px 42px 64px;margin:auto}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.hero{padding:22px 0 24px;border-bottom:1px solid var(--line);margin-bottom:24px}.hero p{max-width:750px;font-size:16px;margin:11px 0;color:var(--muted)}.stack{display:flex;gap:8px;flex-wrap:wrap}.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font:600 12px ui-monospace,monospace;background:var(--panel)}.pill.good{color:var(--green);background:var(--green-bg);border:0}.pill.bad{color:var(--red);background:var(--red-bg);border:0}.pill.wait{color:var(--amber);background:var(--amber-bg);border:0}.pill.info{color:var(--blue);background:var(--blue-bg);border:0}.section{margin:32px 0 40px}.heading{display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}.heading p{margin:5px 0 0}.panel{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}.pad{padding:20px}.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.flow{display:flex;align-items:stretch;gap:8px;margin:10px 0 0}.flowbox{flex:1;min-width:0;padding:14px 9px;border:1px solid var(--line);border-radius:9px;text-align:center;background:var(--panel);display:flex;flex-direction:column;justify-content:center;gap:4px}.flowbox strong{font-size:14px}.flowbox span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.arrow{align-self:center;color:var(--muted);font-size:19px;flex:none}.flowbox.hot{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}.lab{overflow:hidden}.lab-top{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:end;gap:12px;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 210px}.field label{font-size:12px;font-weight:650;color:var(--muted)}select{width:100%;min-height:42px}.controls{display:flex;gap:8px;flex-wrap:wrap}.lab-grid{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:550px}.timeline{padding:15px 10px;background:var(--sub);border-right:1px solid var(--line)}.stage{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;border:1px solid transparent;font-weight:500;margin-bottom:5px;padding:9px 8px;font-size:12px;line-height:1.3}.stage:hover{transform:none!important}.stage[aria-current=step]{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);font-weight:700}.stage-num{width:22px;height:22px;border:1px solid var(--line);display:grid;place-items:center;border-radius:50%;flex:none;font-size:11px}.stage.done .stage-num{background:var(--green-bg);color:var(--green);border:0}.stage[aria-current=step] .stage-num{background:var(--primary);color:var(--panel);border:0}.lab-content{padding:18px;min-width:0}.statusline{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.step-title{font-size:22px;margin:8px 0}.step-desc{min-height:47px;color:var(--muted);margin:0 0 15px}.db-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.db-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}.db-head{padding:11px;background:var(--sub);min-height:62px;display:flex;gap:9px;align-items:center}.db-icon{width:27px;height:27px;border:1px solid var(--line);border-radius:7px;display:grid;place-items:center;font-size:17px;background:var(--panel)}.db-head strong{font-size:13px;display:block}.db-head small{display:block;color:var(--muted);font-size:11px;line-height:1.3}.db-card table{font-size:12px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}th,td{padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:650;font-size:11px}tr:last-child td{border-bottom:0}tr.change td{background:var(--amber-bg);color:var(--amber)}tr.saved td{background:var(--green-bg);color:var(--green)}tr.deleted td{background:var(--red-bg);color:var(--red);text-decoration:line-through}td.num,th.num{text-align:right}.statebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.statebox{padding:10px 12px;background:var(--sub);border:1px solid var(--line);border-radius:8px;min-width:0}.statebox span{display:block;color:var(--muted);font-size:11px}.statebox strong{font-size:13px;overflow-wrap:anywhere}.console{background:var(--code);color:var(--code-text);border-radius:9px;padding:14px;font:12px/1.6 ui-monospace,monospace;min-width:0;margin-top:12px}.console .label{font-size:10px;letter-spacing:.12em;color:#a5b7d5;text-transform:uppercase;margin-bottom:6px}.console .current{color:#b5e9b9;white-space:pre-wrap;overflow-wrap:anywhere}.console .old{color:#a5b7d5;white-space:pre-wrap;overflow-wrap:anywhere}.console .error{color:#ffb6bc}.lab-footer{padding:13px 18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.progress{width:min(200px,100%);height:5px;background:var(--line);border-radius:8px;overflow:hidden}.progress>div{height:100%;background:var(--primary);transition:width .25s}.callout{border-left:3px solid var(--blue);background:var(--blue-bg);border-radius:0 9px 9px 0;padding:12px 15px;margin-top:14px;font-size:14px}.callout.warn{background:var(--amber-bg);border-color:var(--amber)}.callout.good{background:var(--green-bg);border-color:var(--green)}.callout strong{display:block;margin-bottom:3px}.concept{padding:15px}.concept .letter{width:37px;height:37px;border-radius:8px;background:var(--primary-soft);color:var(--primary);font:bold 22px ui-monospace,monospace;display:grid;place-items:center;margin-bottom:8px}.concept p{font-size:13px;margin:6px 0 0;color:var(--muted)}.mini-flow{display:grid;gap:8px;margin-top:10px}.mini-step{display:flex;gap:10px;align-items:center;padding:9px;background:var(--sub);border-radius:8px;font-size:13px}.mini-step b{color:var(--primary);font-family:ui-monospace,monospace;flex:none}.compare th{font-size:12px}.compare td{font-size:13px;vertical-align:top}.tabs{display:flex;flex-wrap:wrap;gap:5px;padding:10px;border-bottom:1px solid var(--line)}.tabs button{font-size:13px;box-shadow:none;border-color:transparent;color:var(--muted);font-weight:500}.tabs button[aria-selected=true]{background:var(--primary-soft);color:var(--primary);font-weight:700;border-color:var(--line)}.code-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.code-pane{background:var(--code);color:var(--code-text);min-width:0}.code-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid #ffffff22;font:12px ui-monospace,monospace;color:#bac9e1;flex-wrap:wrap}.code-heading button{background:#26344d;color:#e8edf8;border-color:#42536f;font-size:12px;padding:5px 10px}.code-lines{padding:10px 0;overflow-x:auto;max-height:530px;overflow-y:auto}.code-line{display:flex;border:0;border-left:3px solid transparent;border-radius:0;width:max-content;min-width:100%;background:transparent;color:#e8edf8;padding:2px 12px 2px 6px;gap:12px;text-align:left;font:12px/1.65 ui-monospace,monospace;white-space:pre;font-weight:400}.code-line:hover,.code-line:focus{background:#2c3b56;transform:none!important;border-color:#7484ba}.code-line.active{background:#333e61;border-left-color:#b0b5ff}.ln{color:#8293b3;text-align:right;width:24px;flex:none;user-select:none}.tok-keyword{color:#cdb3ff}.tok-string{color:#b2e7b2}.tok-comment{color:#9baac2}.tok-number{color:#f3c58b}.code-detail{padding:20px;min-width:0}.code-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sub);border-radius:8px;padding:10px;font-size:12px}.code-detail p{color:var(--muted)}.filetree{font:13px/1.8 ui-monospace,monospace;white-space:pre-wrap;margin:0;background:var(--sub);padding:14px;border-radius:9px;overflow-wrap:anywhere}.filetree b{color:var(--primary)}.quiz-question{padding:18px;border-bottom:1px solid var(--line)}.quiz-question:last-child{border-bottom:0}.options{margin-top:10px;display:grid;gap:6px}.option{display:flex;text-align:left;align-items:center;gap:9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:9px 10px;font-weight:500;font-size:13px}.option:hover{transform:none!important}.option.correct{background:var(--green-bg);color:var(--green);border-color:var(--green)}.option.wrong{background:var(--red-bg);color:var(--red);border-color:var(--red)}.feedback{font-size:13px;margin-top:8px;color:var(--muted)}.footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:13px}.checklist{display:grid;gap:9px}.checklist label{display:flex;align-items:start;gap:8px;font-size:14px;cursor:pointer}.checklist input{accent-color:var(--primary);margin-top:4px;width:16px;height:16px;flex:none}.checklist label:has(input:checked){color:var(--muted);text-decoration:line-through}.kbd{font:11px ui-monospace,monospace;padding:2px 5px;border:1px solid var(--line);border-radius:5px;color:var(--muted)}@media(max-width:1100px){main{padding:25px 25px 40px}.layout{grid-template-columns:190px minmax(0,1fr)}.lab-grid{grid-template-columns:160px minmax(0,1fr)}.lab-content{padding:13px}.db-card td,.db-card th{padding:8px 6px}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:850px){.layout{display:block}.sidebar{height:auto;position:relative;overflow:visible;border-right:0;border-bottom:1px solid var(--line);padding:13px 18px;gap:10px}.sidebar nav{display:flex;flex-wrap:wrap;gap:3px}.sidebar nav a{padding:6px 8px;font-size:12px}.sidebar-bottom{display:none}main{padding:18px 18px 40px}.lab-grid{grid-template-columns:160px minmax(0,1fr)}.code-layout{grid-template-columns:1fr}.code-detail{border-top:1px solid var(--line)}.flowbox{padding:11px 5px}.flowbox strong{font-size:12px}}@media(max-width:590px){main{padding:14px 12px 30px}.sidebar{padding:12px}.grid2,.grid3,.db-grid{grid-template-columns:1fr}.grid4{grid-template-columns:1fr 1fr}.lab-grid{display:block;min-height:0}.timeline{display:flex;gap:5px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}.stage{flex:0 0 122px;margin:0;padding:6px;font-size:11px}.stage-num{width:19px;height:19px}.lab-top{padding:12px}.lab-content{padding:12px}.lab-footer{padding:12px}.flow{flex-wrap:wrap;gap:5px}.flowbox{flex:1 1 38%}.flow .arrow:nth-child(4){display:none}.arrow{font-size:16px}.step-desc{min-height:0}.code-line{font-size:11.5px}.pad{padding:15px}.section{margin:26px 0}.hero{margin-bottom:16px}.topline button{font-size:12px}.hero p{font-size:14px}th,td{padding:8px 6px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+<div class="brand"><div class="brandmark" aria-hidden="true">TX</div><div><strong>InventoryAPI</strong><span>Transaction reference</span></div></div>
+<nav aria-label="Reference sections">
+<a href="#overview" aria-current="true">Overview</a><a href="#lab">Transaction lab</a><a href="#lifecycle">Session &amp; ACID</a><a href="#code">Code walkthrough</a><a href="#errors">Error handling</a><a href="#practice">Practice &amp; quiz</a></nav>
+<div class="sidebar-bottom"><strong>Task 17 / 18</strong><br>FastAPI · SQLAlchemy · PostgreSQL<br><br>Offline reference. All data and outcomes in this page are simulated.</div>
+</aside>
+<main>
+<div class="topline"><div class="eyebrow">Python backend / InventoryAPI / Task 17</div><button id="theme" type="button" aria-label="Toggle color theme">Dark theme</button></div>
+<header class="hero" id="overview">
+<h1>Transactions &amp; rollback.</h1>
+<p>Follow a database change from the API request to the moment it becomes permanent. Learn what happens when SQLAlchemy fails, how to recover a session, and where error handling belongs in your project.</p>
+<div class="stack"><span class="pill">SessionLocal()</span><span class="pill">db.flush()</span><span class="pill">db.commit()</span><span class="pill">db.rollback()</span></div>
+</header>
+<section class="panel pad" aria-labelledby="mental">
+<h3 id="mental">The mental model</h3>
+<div class="flow" aria-label="Request moves through router and service to a database session and PostgreSQL">
+<div class="flowbox"><strong>Router</strong><span>Receives request</span></div><span class="arrow" aria-hidden="true">→</span>
+<div class="flowbox"><strong>Service</strong><span>Changes ORM objects</span></div><span class="arrow" aria-hidden="true">→</span>
+<div class="flowbox hot"><strong>Transaction</strong><span>All changes together</span></div><span class="arrow" aria-hidden="true">→</span>
+<div class="flowbox"><strong>PostgreSQL</strong><span>Committed records</span></div>
+</div>
+<div class="grid2" style="margin-top:13px"><div class="callout good" style="margin:0"><strong>Commit = save the unit of work</strong>Changes become committed together; other transactions can see them according to their isolation settings.</div><div class="callout warn" style="margin:0"><strong>Rollback = abandon uncommitted work</strong>It does not undo a transaction that has already committed successfully.</div></div>
+</section>
+<section class="section" id="lab">
+<div class="heading"><div><h2>Transaction lab</h2><p class="muted small">Choose an operation and failure scenario. Advance through the request one step at a time.</p></div><span class="pill info">Simulation · no database connection</span></div>
+<div class="panel lab">
+<div class="lab-top"><div class="field"><label for="operation">Database operation</label><select id="operation"><option value="update" selected>PUT · Update product stock</option><option value="create">POST · Create product</option><option value="delete">DELETE · Remove product</option><option value="multi">Bonus · Update two products</option></select></div>
+<div class="field"><label for="scenario">Outcome to simulate</label><select id="scenario"><option value="success">Success — commit</option><option value="rollback">Failure before commit — rollback</option><option value="response">Failure after commit — HTTP 500</option></select></div><button id="reset">Reset lab</button></div>
+<div class="lab-grid"><div class="timeline" id="timeline" aria-label="Request lifecycle stages"></div><div class="lab-content">
+<div class="statusline"><span class="eyebrow" id="step-label"></span><span class="pill" id="status"></span></div>
+<h3 class="step-title" id="step-title"></h3><p class="step-desc" id="step-desc" aria-live="polite"></p>
+<div class="db-grid">
+<div class="db-card"><div class="db-head"><div class="db-icon" aria-hidden="true">◉</div><div><strong>Current session view</strong><small id="local-caption">Pending work / own transaction</small></div></div><div class="table-wrap" id="local-table"></div></div>
+<div class="db-card"><div class="db-head"><div class="db-icon" aria-hidden="true">▤</div><div><strong>Committed database</strong><small>Visible to a new read transaction</small></div></div><div class="table-wrap" id="db-table"></div></div>
+</div>
+<div class="statebar"><div class="statebox"><span>SESSION STATE</span><strong id="session-state"></strong></div><div class="statebox"><span>HTTP RESPONSE</span><strong id="http-state"></strong></div></div>
+<div class="console" aria-label="Simulated execution log"><div class="label">Execution log · conceptual</div><div id="log"></div></div>
+</div></div>
+<div class="lab-footer"><div><div class="small muted" id="progress-label"></div><div class="progress"><div id="progress-fill"></div></div></div><div class="controls"><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button></div></div>
+</div>
+<div class="callout"><strong>Try these comparisons</strong>Run the successful update, then the failure before commit, then the failure after commit. Watch the committed database column: only the third scenario returns an error while retaining the new values.</div>
+</section>
+<section class="section" id="lifecycle">
+<div class="heading"><div><h2>Session, transaction &amp; ACID</h2><p class="muted small">Understand the objects and guarantees behind the simulation.</p></div></div>
+<div class="grid2"><article class="panel pad"><h3>One engine, separate sessions</h3><div class="mini-flow"><div class="mini-step"><b>engine</b> Manages database connections and pooling</div><div class="mini-step"><b>SessionLocal</b> Factory bound to the engine</div><div class="mini-step"><b>SessionLocal()</b> Creates a session per request</div><div class="mini-step"><b>yield db</b> Injects it into the route</div><div class="mini-step"><b>db.close()</b> Releases resources; abandons unfinished transactions</div></div><p class="small muted">A Session is not a connection. It acquires a connection when database work requires one.</p></article>
+<article class="panel pad"><h3>Session method reference</h3><div class="table-wrap"><table class="compare"><thead><tr><th>Method</th><th>Purpose</th></tr></thead><tbody><tr><td><code>add()</code></td><td>Stage a new object</td></tr><tr><td><code>flush()</code></td><td>Send pending SQL without committing</td></tr><tr><td><code>commit()</code></td><td>Flush and commit the transaction</td></tr><tr><td><code>refresh()</code></td><td>Reload values from the database</td></tr><tr><td><code>rollback()</code></td><td>End a failed or uncommitted transaction</td></tr><tr><td><code>close()</code></td><td>Release resources, not save changes</td></tr></tbody></table></div></article></div>
+<div class="grid4" style="margin-top:14px"><article class="panel concept"><div class="letter">A</div><h3>Atomicity</h3><p>Two stock updates succeed together or neither is committed.</p></article><article class="panel concept"><div class="letter">C</div><h3>Consistency</h3><p>Database constraints and application rules protect valid inventory state. Application validation alone is not a DB constraint.</p></article><article class="panel concept"><div class="letter">I</div><h3>Isolation</h3><p>Concurrent transactions do not read another transaction's uncommitted changes in PostgreSQL. Visibility depends on isolation level.</p></article><article class="panel concept"><div class="letter">D</div><h3>Durability</h3><p>A successfully committed change is retained subject to the database's durability configuration.</p></article></div>
+<div class="callout warn"><strong>After a failed flush</strong>SQLAlchemy may have already rolled back the database transaction internally, yet the Session still needs an explicit <code>rollback()</code> before reuse. Otherwise a later call can raise <code>PendingRollbackError</code>.</div>
+</section>
+<section class="section" id="code"><div class="heading"><div><h2>Code walkthrough</h2><p class="muted small">Select a file or operation, then hover or click a code line for its purpose.</p></div></div>
+<div class="panel">
+<div class="tabs" role="tablist" aria-label="Code examples" id="code-tabs"></div>
+<div class="code-layout"><div class="code-pane"><div class="code-heading"><span id="file-label"></span><button id="copy">Copy code</button></div><div class="code-lines" id="code-lines" role="region" aria-label="Python code lines"></div></div><aside class="code-detail" id="code-detail" aria-live="polite"><div class="eyebrow">Line explanation</div><h3 id="line-title" style="margin-top:9px"></h3><pre id="line-current"></pre><p id="line-desc"></p><div class="callout" id="line-connection"></div></aside></div>
+</div>
+<div class="grid2" style="margin-top:14px"><div class="panel pad"><h3>Where to work in InventoryAPI</h3><pre class="filetree">app/
+├── database.py        # dependency / cleanup
+├── models/product.py  # ORM mapping (unchanged)
+├── schemas/product.py # validation (Task 16)
+├── <b>services/product.py</b> # commit and rollback
+└── <b>router/product.py</b>   # HTTP error handling</pre></div><div class="panel pad"><h3>Transaction boundary</h3><p class="muted small">Keep the commit and rollback responsibility in one layer. For this practice project, the service owns the write transaction; the router translates errors to HTTP and the dependency closes the session.</p><div class="flow"><div class="flowbox"><strong>Router</strong><span>HTTP error</span></div><span class="arrow">→</span><div class="flowbox hot"><strong>Service</strong><span>Transaction</span></div><span class="arrow">→</span><div class="flowbox"><strong>get_db</strong><span>Cleanup</span></div></div></div></div>
+<div class="callout warn"><strong>Commit vs refresh</strong><code>db.refresh()</code> after commit begins database work again. If it fails, rollback can clear the new failed transaction, but the preceding commit stays permanent. A commit can also have an uncertain outcome if the connection drops while the server is committing; do not blindly retry a write.</div>
+</section>
+<section class="section" id="errors"><div class="heading"><div><h2>When something fails</h2><p class="muted small">Match the failure to the appropriate layer and behavior.</p></div></div>
+<div class="panel table-wrap"><table class="compare"><thead><tr><th>Situation</th><th>Layer / exception</th><th>Response</th><th>What happens to data?</th></tr></thead><tbody>
+<tr><td>Invalid request fields</td><td>Pydantic / Task 16</td><td><span class="pill bad">422</span></td><td>Request does not reach service write logic.</td></tr>
+<tr><td>Invalid price range</td><td>Router / HTTPException</td><td><span class="pill bad">400</span></td><td>No write performed.</td></tr>
+<tr><td>Product does not exist</td><td>Service returns None or False; router raises 404</td><td><span class="pill bad">404</span></td><td>No product changed.</td></tr>
+<tr><td>Recognized uniqueness or state conflict</td><td>IntegrityError / specific known constraint</td><td><span class="pill wait">409 if appropriate</span></td><td>Roll back uncommitted work.</td></tr>
+<tr><td>Unexpected database failure before commit</td><td>SQLAlchemyError</td><td><span class="pill bad">500</span></td><td>Roll back, log server-side and return safe message.</td></tr>
+<tr><td>Missing return after commit (your earlier POST error)</td><td>FastAPI response validation</td><td><span class="pill bad">500</span></td><td><strong>Already committed record stays saved.</strong></td></tr>
+</tbody></table></div><div class="callout"><strong>Do not return raw database exceptions to users.</strong> Log exception details on the server. Only map an IntegrityError to 409 if you know which constraint represents a conflict; otherwise treat it as an unexpected database error.</div>
+</section>
+<section class="section" id="practice"><div class="heading"><div><h2>Practice &amp; review</h2><p class="muted small">Use this checklist before moving on to final testing.</p></div></div>
+<div class="grid2"><article class="panel pad"><h3>Implementation checklist</h3><div class="checklist" id="checklist" style="margin-top:14px"></div><p class="small muted" id="check-progress"></p></article><article class="panel pad"><h3>Safe failure test</h3><p class="small muted">Use a separate development test database/session. This example exercises rollback without modifying your normal seeded inventory.</p><pre class="filetree"># Inside a disposable test session:
+product = Product(name="Rollback Test",
+                  price=100,
+                  quantity=1,
+                  category="Test",
+                  is_available=True)
+db.add(product)
+db.flush()
+db.rollback()
+
+# Query by the test name in a new session:
+# Expected: no record</pre><p class="small muted">Use a unique test name in your test database. A real failure-path pytest can inject a controlled exception before commit and then check that the service rolled back. Do not deliberately corrupt the live PostgreSQL database.</p></article></div>
+<div class="heading" style="margin-top:22px"><div><h3>Quick knowledge check</h3><p class="muted small">Choose an answer to reveal the explanation.</p></div><span class="pill" id="score">0 / 4 correct</span><button id="quiz-reset">Reset quiz</button></div><div class="panel" id="quiz"></div>
+</section>
+<footer class="footer">InventoryAPI · Task 17 reference. Python examples follow your synchronous SQLAlchemy and Pydantic architecture. Simulations are educational, not actual server or database execution. Your original project remains untouched.</footer>
+</main></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const baseRows=[{id:2,name:"Gaming Laptop",qty:20},{id:3,name:"Gaming Mouse",qty:50},{id:4,name:"Monitor",qty:8}];
+const operations={
+ update:{request:"PUT /products/2",label:"Update existing stock",stage:"result.quantity = 15",next:rows=>rows.map(r=>r.id===2?{...r,qty:15}:r),result:"200 OK"},
+ create:{request:"POST /products",label:"Stage new product",stage:"db.add(db_product)",next:rows=>[...rows,{id:5,name:"USB-C Hub",qty:12}],result:"201 Created"},
+ delete:{request:"DELETE /products/3",label:"Mark product for deletion",stage:"db.delete(result)",next:rows=>rows.filter(r=>r.id!==3),result:"204 No Content"},
+ multi:{request:"Teaching example · two stock updates",label:"Stage two inventory changes",stage:"laptop.quantity = 15\nmouse.quantity = 40",next:rows=>rows.map(r=>r.id===2?{...r,qty:15}:r.id===3?{...r,qty:40}:r),result:"200 OK"}
+};
+let step=0,stages=[];
+function buildStages(){
+ const op=operations[$("operation").value],scenario=$("scenario").value;
+ const common=[
+ {short:"Request",title:"The client sends a request",desc:"FastAPI matches the route. Pydantic validates the request before the service performs its write.",log:op.request,session:"No session needed yet",http:"Waiting",view:"base",db:"base",tone:"info"},
+ {short:"Session",title:"A request-scoped session is provided",desc:"Depends(get_db) provides a SessionLocal() instance. SQLAlchemy starts transactional work automatically when it needs database access.",log:"db = SessionLocal()\nyield db",session:"Session available",http:"Waiting",view:"base",db:"base",tone:"info"},
+ {short:"Stage changes",title:op.label,desc:"The ORM tracks changes in this session. They have not yet been committed. The current session view below includes staged Python object changes.",log:op.stage,session:"Pending changes",http:"Waiting",view:"pending",db:"base",tone:"wait"}
+ ];
+ const fail=[
+ {short:"Flush fails",title:"The database rejects the write",desc:"A controlled database error occurs during flush, before any successful commit. The session is in a failed transaction state and cannot be safely reused until rollback.",log:"db.flush()  # simulated failure\nSQLAlchemyError",session:"Failed — rollback required",http:"Waiting",view:"failed",db:"base",tone:"bad"},
+ {short:"Rollback",title:"Uncommitted work is abandoned",desc:"The service catches SQLAlchemyError, calls db.rollback(), and re-raises the exception. A new read sees the original committed values.",log:"except SQLAlchemyError:\n    db.rollback()\n    raise",session:"Rolled back",http:"Waiting",view:"base",db:"base",tone:"good"},
+ {short:"HTTP error",title:"The router reports a safe error",desc:"The router translates the unexpected database failure into HTTP 500. Technical details stay in server logs. No new changes were committed.",log:'raise HTTPException(status_code=500, detail="Database operation failed")',session:"Ready for cleanup",http:"500 Internal Server Error",view:"base",db:"base",tone:"bad"},
+ {short:"Cleanup",title:"FastAPI closes the session",desc:"The dependency's finally block calls db.close(). This releases resources; it does not commit anything.",log:"finally:\n    db.close()",session:"Closed / released",http:"500 Internal Server Error",view:"closed",db:"base",tone:"bad"}
+ ];
+ const success=[
+ {short:"Flush",title:"SQL is sent, but not committed",desc:"Flush executes pending INSERT, UPDATE or DELETE statements within the transaction. The session can see its own work; another transaction cannot see these uncommitted changes.",log:"db.flush()  # also happens automatically during commit",session:"Active transaction — flushed",http:"Waiting",view:"flushed",db:"base",tone:"wait"},
+ {short:"Commit",title:"The changes are committed",desc:"The database transaction succeeds. The new values are now committed. A rollback after this point cannot reverse this transaction.",log:"db.commit()",session:"Write transaction committed",http:"Waiting",view:"saved",db:"saved",tone:"good"},
+ ...(scenario==="response"?[
+ {short:"Response fails",title:"The response fails AFTER commit",desc:"For example, a missing return sends None to ProductResponse on a create or update endpoint. A similar post-commit server error can occur for other operations. The database operation already succeeded.",log:"# Commit already succeeded\nraise RuntimeError('Simulated response failure')",session:"Write already committed",http:"500 Internal Server Error",view:"saved",db:"saved",tone:"bad"},
+ {short:"Cleanup",title:"Closing cannot undo the commit",desc:"The session closes. Any later uncommitted work is abandoned, but the earlier successful commit remains. Check whether a write already succeeded before retrying.",log:"finally:\n    db.close()",session:"Closed / released",http:"500 Internal Server Error",view:"closed",db:"saved",tone:"bad"}
+ ]:[
+ {short:"Response",title:"The operation returns successfully",desc:"Create and update services can refresh and return the ORM object. FastAPI serializes it with ProductResponse. DELETE returns no body under HTTP 204.",log:$("operation").value==="delete"?"return True  # router returns 204":$("operation").value==="multi"?"return updated_products":"db.refresh(result)\nreturn result",session:"Ready for cleanup",http:op.result,view:"saved",db:"saved",tone:"good"},
+ {short:"Cleanup",title:"The session is released",desc:"FastAPI resumes the dependency and runs finally: db.close(). The committed records are still saved.",log:"finally:\n    db.close()",session:"Closed / released",http:op.result,view:"closed",db:"saved",tone:"good"}
+ ])
+ ];
+ stages=common.concat(scenario==="rollback"?fail:success);step=0;renderLab();
+}
+function renderRows(target,mode,local){
+ const op=operations[$("operation").value];let rows=baseRows.map(x=>({...x}));
+ if(mode==="closed"){target.innerHTML='<p class="small muted" style="padding:18px;margin:0">Session released. No active session view.</p>';return}
+ if(mode==="failed"){target.innerHTML='<p class="small" style="padding:18px;margin:0;color:var(--red)">Session cannot issue more queries until rollback.</p>';return}
+ if(["pending","flushed","saved"].includes(mode))rows=op.next(rows);
+ if(local&&["pending","flushed"].includes(mode)&&$("operation").value==="delete")rows=[...rows,{...baseRows.find(x=>x.id===3),deleted:true}].sort((a,b)=>a.id-b.id);
+ const table=document.createElement("table");table.innerHTML='<thead><tr><th>ID</th><th>Product</th><th class="num">Stock</th></tr></thead>';
+ const body=document.createElement("tbody");
+ rows.forEach(r=>{const tr=document.createElement("tr");const old=baseRows.find(x=>x.id===r.id);const change=(mode!=="base"&&(!old||old.qty!==r.qty));if(r.deleted)tr.className="deleted";else if(change)tr.className=mode==="saved"?"saved":"change";
+ [local&&mode==="pending"&&op===operations.create&&r.id===5?"—":r.id,r.name+(r.deleted?" (delete)":""),r.qty].forEach((x,i)=>{const td=document.createElement("td");td.textContent=x;if(i===2)td.className="num";tr.appendChild(td)});body.appendChild(tr)});
+ table.appendChild(body);target.replaceChildren(table);
+}
+function renderLab(){
+ const s=stages[step];$("step-label").textContent="STEP "+String(step+1).padStart(2,"0")+" / "+String(stages.length).padStart(2,"0");
+ $("status").className="pill "+s.tone;$("status").textContent=s.tone==="good"?"✓ "+(s.http==="Waiting"?"Resolved / saved":"Completed"):s.tone==="bad"?"! Failure":s.tone==="wait"?"● Uncommitted":"● In progress";
+ $("step-title").textContent=s.title;$("step-desc").textContent=s.desc;$("session-state").textContent=s.session;$("http-state").textContent=s.http;
+ $("local-caption").textContent=s.view==="pending"?"Python object changes (not necessarily flushed)":s.view==="flushed"?"Own uncommitted database changes":s.view==="failed"?"Failed transaction":s.view==="closed"?"Closed":s.view==="saved"?"Committed values":"Original values";
+ renderRows($("local-table"),s.view,true);renderRows($("db-table"),s.db,false);
+ $("timeline").replaceChildren();stages.forEach((t,i)=>{const b=document.createElement("button");b.className="stage"+(i<step?" done":"");if(i===step)b.setAttribute("aria-current","step");b.innerHTML='<span class="stage-num">'+(i<step?"✓":i+1)+'</span><span>'+t.short+'</span>';b.onclick=()=>{step=i;renderLab()};$("timeline").appendChild(b)});
+ $("log").replaceChildren();stages.slice(Math.max(0,step-2),step+1).forEach((t,i,arr)=>{const d=document.createElement("div");d.className=i===arr.length-1?"current "+(t.tone==="bad"?"error":""):"old";d.textContent=t.log;$("log").appendChild(d)});
+ $("prev").disabled=step===0;$("next").disabled=step===stages.length-1;$("next").textContent=step===stages.length-1?"Finished ✓":"Next step →";
+ $("progress-label").textContent=(step+1)+" of "+stages.length+" steps";$("progress-fill").style.width=((step+1)/stages.length*100)+"%";
+}
+$("operation").onchange=buildStages;$("scenario").onchange=buildStages;$("reset").onclick=buildStages;$("prev").onclick=()=>{if(step>0){step--;renderLab()}};$("next").onclick=()=>{if(step<stages.length-1){step++;renderLab()}};
+buildStages();
+const examples=[
+ {tab:"Create · POST",file:"app/services/product.py",lines:[
+ ["from sqlalchemy.exc import SQLAlchemyError","Catches ORM/driver database errors, which include IntegrityError. Import alongside your existing Session, Product and schema imports.","SQLAlchemy → service"],
+ ["","Blank line for readability."],
+ ["def create_product(db: Session, product: ProductCreate):","Receives a request-scoped session and validated Pydantic data.","router/product.py → services/product.py"],
+ ["    try:","Start a protected section containing the ORM write and commit."],
+ ["        db_product = Product(**product.model_dump())","Convert validated request fields into an ORM object. No insert yet.","schemas/product.py → models/product.py"],
+ ["        db.add(db_product)","Mark the new object as pending insertion in this session."],
+ ["        db.commit()","Flush pending changes and commit the transaction. The insert becomes permanent if commit succeeds.","Session → PostgreSQL"],
+ ["        db.refresh(db_product)","Reload current database values. This is after commit; a new transaction may begin."],
+ ["        return db_product","Return the saved object for ProductResponse serialization.","services/product.py → router/product.py"],
+ ["    except SQLAlchemyError:","Handle failures from SQLAlchemy, including a failed commit or refresh."],
+ ["        db.rollback()","End the current failed/uncommitted transaction. Does NOT undo a previous successful commit."],
+ ["        raise","Re-raise the original exception so the router can log it and send an appropriate response.","service → router error handling"]
+ ]},
+ {tab:"Update · PUT",file:"app/services/product.py",lines:[
+ ["def update_product(db: Session, product_id: int, product: ProductUpdate):","Receive the session, path ID and validated update data."],
+ ["    try:","Protect both retrieval and modification operations."],
+ ["        result = get_product_byID(db, product_id)","Reuse your existing lookup service.","Same service → existing query"],
+ ["        if result is None:","Check if the requested product exists."],
+ ["            return None","Router converts a missing product into HTTP 404. No changes are made."],
+ ["","Blank line for readability."],
+ ["        for key, value in product.model_dump().items():","Iterate over all validated fields for full PUT replacement."],
+ ["            setattr(result, key, value)","SQLAlchemy tracks modifications to this existing ORM object."],
+ ["","Blank line for readability."],
+ ["        db.commit()","Flush the UPDATE and commit. No db.add() is required for an already-tracked object."],
+ ["        db.refresh(result)","Reload values from PostgreSQL after commit."],
+ ["        return result","Return the updated object to be serialized."],
+ ["    except SQLAlchemyError:","Catch database errors."],
+ ["        db.rollback()","Clear the active failed/uncommitted transaction. A successful prior commit stays committed."],
+ ["        raise","Let the caller handle the error rather than silently hiding failure."]
+ ]},
+ {tab:"Delete · DELETE",file:"app/services/product.py",lines:[
+ ["def delete_product(db: Session, product_id: int):","Receive the session and identifier."],
+ ["    try:","Protect the lookup and write."],
+ ["        result = get_product_byID(db, product_id)","Find the existing ORM object."],
+ ["        if result is None:","A missing product is not a database failure."],
+ ["            return False","Let the router return 404."],
+ ["","Blank line for readability."],
+ ["        db.delete(result)","Marks the tracked object for deletion."],
+ ["        db.commit()","Flush the DELETE and commit it permanently."],
+ ["        return True","Router returns HTTP 204 No Content."],
+ ["    except SQLAlchemyError:","Catch SQLAlchemy errors."],
+ ["        db.rollback()","Cancel uncommitted deletion and reset failed transaction state."],
+ ["        raise","Propagate the exception for logging and HTTP error handling."]
+ ]},
+ {tab:"Router error",file:"app/router/product.py",lines:[
+ ["import logging","Python standard library: record diagnostics server-side."],
+ ["from sqlalchemy.exc import SQLAlchemyError","Match database failures raised by the service."],
+ ["logger = logging.getLogger(__name__)","Create a logger named after the router module."],
+ ["","Blank line for readability."],
+ ["@router.post(\"\", response_model=ProductResponse, status_code=201)","Your existing endpoint; successful creation returns 201."],
+ ["def create_product(product: ProductCreate, db: Session = Depends(get_db)):","FastAPI validates data and injects the session."],
+ ["    try:","Delegate transaction ownership to the service."],
+ ["        return product_service.create_product(db, product)","Return the service result normally."],
+ ["    except SQLAlchemyError:","Handle the database exception re-raised by the service."],
+ ["        logger.exception(\"Product creation failed\")","Record the error and traceback for debugging on the server. Do not return details or log credentials."],
+ ["        raise HTTPException(","Translate to an HTTP response."],
+ ["            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,","Unexpected database failure. A specifically identified conflict may instead be 409."],
+ ["            detail=\"Database operation failed\"","Expose a safe public message only."],
+ ["        )","Other write endpoints can follow the same pattern."]
+ ]},
+ {tab:"Session cleanup",file:"app/database.py",lines:[
+ ["def get_db():","Your existing FastAPI dependency. No commit is performed here in this architecture."],
+ ["    db = SessionLocal()","Create an actual Session using the session factory."],
+ ["    try:","Set up the dependency lifecycle."],
+ ["        yield db","Provide the session to the router. FastAPI resumes the dependency during cleanup."],
+ ["    finally:","Runs on success and failure."],
+ ["        db.close()","Releases resources and abandons uncommitted work. Never assumes or performs a commit.","database.py → engine / connection pool"]
+ ]}
+];
+let activeExample=0,activeLine=0;
+function highlight(text){const frag=document.createDocumentFragment();let ix=0;const re=/#.*$|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\b(?:def|from|import|try|except|if|return|raise|for|in|None|True|False|finally|yield|class|as|with)\b|\b\d+\b/g;for(const m of text.matchAll(re)){frag.append(document.createTextNode(text.slice(ix,m.index)));const span=document.createElement("span");span.className=m[0][0]==="#"?"tok-comment":'"\''.includes(m[0][0])?"tok-string":/^\d/.test(m[0])?"tok-number":"tok-keyword";span.textContent=m[0];frag.append(span);ix=m.index+m[0].length}frag.append(document.createTextNode(text.slice(ix)||""));return frag}
+function chooseLine(i){activeLine=i;const e=examples[activeExample],line=e.lines[i];$("line-title").textContent=e.file.split("/").pop()+" · line "+(i+1);$("line-current").textContent=line[0]||"(blank line)";$("line-desc").textContent=line[1];$("line-connection").textContent=line[2]?"Connection: "+line[2]:"Scope: "+e.file;[...$("code-lines").children].forEach((b,j)=>{b.classList.toggle("active",j===i);b.setAttribute("aria-pressed",String(j===i))})}
+function renderCode(){const e=examples[activeExample];$("file-label").textContent=e.file+" · focused excerpt";$("code-tabs").replaceChildren();examples.forEach((x,i)=>{const b=document.createElement("button");b.setAttribute("role","tab");b.setAttribute("aria-selected",String(i===activeExample));b.textContent=x.tab;b.onclick=()=>{activeExample=i;activeLine=0;renderCode()};$("code-tabs").appendChild(b)});$("code-lines").replaceChildren();e.lines.forEach((line,i)=>{const b=document.createElement("button");b.className="code-line";const l=document.createElement("span");l.className="ln";l.textContent=i+1;const c=document.createElement("span");c.append(highlight(line[0]||" "));b.append(l,c);b.addEventListener("mouseenter",()=>chooseLine(i));b.addEventListener("focus",()=>chooseLine(i));b.addEventListener("click",()=>chooseLine(i));$("code-lines").appendChild(b)});chooseLine(activeLine)}
+$("copy").onclick=async()=>{const content=examples[activeExample].lines.map(x=>x[0]).join("\n");try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(content)}else{const t=document.createElement("textarea");t.value=content;document.body.appendChild(t);t.select();if(!document.execCommand("copy"))throw Error("copy");t.remove()}$("copy").textContent="Copied ✓"}catch{$("copy").textContent="Select code manually"}setTimeout(()=>$("copy").textContent="Copy code",1600)};
+renderCode();
+const tasks=["Import SQLAlchemyError in services/product.py.","Protect create, update and delete write operations with try/except.","Rollback on database error, then re-raise the exception.","Keep get_db() cleanup in finally; do not duplicate commit responsibility.","Handle unexpected database failures in the router with a safe message and server-side logging.","Verify valid writes, missing IDs and controlled rollback with a separate test session."];
+function safeGet(key){try{return localStorage.getItem(key)}catch{return null}}
+function safeSet(key,val){try{localStorage.setItem(key,val)}catch{}}
+let checks;try{checks=JSON.parse(safeGet("inventory-tx-checks")||"[]");if(!Array.isArray(checks))checks=[]}catch{checks=[]}
+function renderChecks(){$("checklist").replaceChildren();tasks.forEach((t,i)=>{const l=document.createElement("label");const c=document.createElement("input");c.type="checkbox";c.checked=!!checks[i];c.onchange=()=>{checks[i]=c.checked;safeSet("inventory-tx-checks",JSON.stringify(checks));$("check-progress").textContent=checks.filter(Boolean).length+"/"+tasks.length+" completed"};l.append(c,document.createTextNode(t));$("checklist").append(l)});$("check-progress").textContent=checks.filter(Boolean).length+"/"+tasks.length+" completed"}
+renderChecks();
+const questions=[
+ {q:"What is the difference between flush() and commit()?",opts:["Both make changes permanent","Flush sends SQL without committing; commit finishes the transaction","Flush closes the session"],answer:1,why:"Flushed changes remain uncommitted and can be rolled back. Commit completes the transaction."},
+ {q:"A POST request committed successfully, but the endpoint forgot to return the result. What happens?",opts:["The row is automatically deleted","The row remains committed even if the API returns 500","SQLAlchemy never inserts the row"],answer:1,why:"This was your earlier InventoryAPI issue. The later response failure does not undo a successful commit."},
+ {q:"A flush fails because of a database constraint. What should the service do before reusing the session?",opts:["Call db.refresh()","Ignore the error and query again","Call db.rollback() and handle or propagate the failure"],answer:2,why:"A failed Session transaction requires rollback before safe reuse."},
+ {q:"Who should own commits in this project's chosen architecture?",opts:["Service layer; the router handles HTTP and get_db closes resources","Every layer should commit independently","The response schema"],answer:0,why:"One clear transaction owner avoids accidental partial commits and keeps responsibilities separated."}
+];
+let answers={};function renderQuiz(){const root=$("quiz");root.replaceChildren();questions.forEach((x,i)=>{const item=document.createElement("div");item.className="quiz-question";const title=document.createElement("h4");title.textContent=x.q;item.append(title);const options=document.createElement("div");options.className="options";x.opts.forEach((v,j)=>{const b=document.createElement("button");b.className="option";b.textContent=v;b.setAttribute("aria-pressed",String(answers[i]===j));if(answers[i]!==undefined&&j===x.answer)b.classList.add("correct");else if(answers[i]===j)b.classList.add("wrong");b.onclick=()=>{answers[i]=j;renderQuiz();$("quiz").children[i].querySelectorAll("button")[j].focus()};options.appendChild(b)});item.append(options);if(answers[i]!==undefined){const p=document.createElement("div");p.className="feedback";p.textContent=(answers[i]===x.answer?"Correct. ":"Not quite. ")+x.why;p.setAttribute("role","status");item.appendChild(p)}root.appendChild(item)});$("score").textContent=questions.filter((q,i)=>answers[i]===q.answer).length+" / "+questions.length+" correct"}
+$("quiz-reset").onclick=()=>{answers={};renderQuiz()};renderQuiz();
+function applyTheme(value){document.documentElement.dataset.theme=value;$("theme").textContent=value==="dark"?"Light theme":"Dark theme";$("theme").setAttribute("aria-label","Switch to "+(value==="dark"?"light":"dark")+" theme")}
+applyTheme(safeGet("inventory-tx-theme")==="dark"?"dark":"light");$("theme").onclick=()=>{const value=document.documentElement.dataset.theme==="dark"?"light":"dark";applyTheme(value);safeSet("inventory-tx-theme",value)};
+const navLinks=[...document.querySelectorAll("nav a")];navLinks.forEach(a=>a.onclick=()=>navLinks.forEach(b=>b.setAttribute("aria-current",String(b===a))));
+</script>
+</body>
+</html>
