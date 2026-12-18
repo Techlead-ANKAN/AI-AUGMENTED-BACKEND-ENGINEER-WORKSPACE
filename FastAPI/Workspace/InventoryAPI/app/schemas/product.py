@@ -1,5 +1,5 @@
 # Pydantic imports for schema creation, validation and configuration
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator, model_validator
 from decimal import Decimal  # Maintains exact precision for prices
 from typing import Optional  # Allows a field to contain None
 
@@ -14,6 +14,35 @@ class ProductBase(BaseModel):
     quantity: int = Field(ge=0, default=0)  # Cannot be negative
     category: str = Field(min_length=1, max_length=50)  # Required, 1-50 characters
     is_available: bool = Field(default=True)  # Available by default
+
+    # Custom validation for product name and category
+    @field_validator("name", "category", mode="before")
+    @classmethod
+    def validate_text_fields(cls, value):
+
+        # Check whether the incoming value is a string
+        if isinstance(value, str):
+
+            # remove leading and trainling spaces
+            value = value.strip()
+
+            # Reject empty or whitespaces-only strings
+            if not value:
+                raise ValueError("Fields cannot be empty")
+
+        # Return the processed value for normal pydantic validation
+        return value
+
+    @model_validator(mode="after")
+    def validate_availability(self):
+
+        # Reject products marked as available when there is no stock
+        if self.quantity == 0 and self.is_available:
+            raise ValueError(
+                "Product with zero stock cannot be available"
+            )
+
+        return self
 
 
 # REQUEST SCHEMA: Validates incoming product data from the client.

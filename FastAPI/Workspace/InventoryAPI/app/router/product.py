@@ -42,6 +42,14 @@ def get_all_products(
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=10, ge=1, le=100)
     ):
+
+    if min_price is not None and max_price is not None and (min_price > max_price):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Minimum price cannot be greater than maximum price"
+        )
+
+
     return product_service.get_all_products(    
     db=db,
     search=search,
