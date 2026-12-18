@@ -24,7 +24,7 @@ def create_product(product: ProductCreate, db: Session = Depends(get_db)):
     return product_service.create_product(db, product)
 
 
-# GET endpoint to get all listed products
+# GET endpoint to get products (sorted and filtered with pagination)
 @router.get(
     "/",
     response_model=list[ProductResponse],
