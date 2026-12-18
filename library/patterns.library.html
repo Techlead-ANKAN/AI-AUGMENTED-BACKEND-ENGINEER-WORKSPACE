@@ -1,0 +1,160 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backend Patterns Library – Backend Atlas</title><link rel="icon" href="assets/icons/atlas-mark.svg"><link rel="stylesheet" href="assets/css/atlas.css">
+<script defer src="assets/js/search-index.js"></script><script defer src="assets/js/atlas.js"></script></head>
+<body data-page="patterns" data-name="Backend Patterns" data-doc="https://fastapi.tiangolo.com/tutorial/bigger-applications/" data-version="Python 3.11+"><header></header><aside></aside><main><div class="crumb"></div><div class="hero"><div class="brandicon"></div><div><h1>Backend Patterns Library</h1><p>Practical concepts, examples and visual guides for Backend Patterns.</p></div><a class="version" href="https://fastapi.tiangolo.com/tutorial/bigger-applications/" target="_blank" rel="noopener">Version: Python 3.11+</a></div>
+<nav id="tabs"></nav>
+<section id="overview">
+<div class="panel intro"><div><h2>What is a backend pattern?</h2><p>Separate HTTP handling, validation, business rules and persistence so each layer can be understood and tested independently.</p><div class="features"><div><b>Routing</b><small>Handle HTTP</small></div><div><b>Schemas</b><small>Validate data</small></div><div><b>Services</b><small>Apply rules</small></div><div><b>Models</b><small>Map tables</small></div></div></div>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>@router.post(&quot;&quot;, response_model=ProductResponse)
+def create(product: ProductCreate,
+           db: Session = Depends(get_db)):
+    return service.create_product(db, product)</code></pre></div></div>
+<div class="row"><div class="panel how"><h2>How Backend Patterns Works</h2><div class="flow"><div class="from">Request|HTTP</div><div class="arrow"><span>1</span> Input</div><div class="process"><strong>Backend Patterns Flow</strong><button data-go="router"><b>Route</b><small>Accept the request</small></button><button data-go="schema"><b>Validate</b><small>Check input</small></button><button data-go="service"><b>Apply logic</b><small>Coordinate changes</small></button><button data-go="model"><b>Persist</b><small>Write mapped data</small></button></div><div class="arrow"><span>3</span> Output</div><div class="to">Response|Product</div></div></div>
+<div class="panel lab"><h3>Try it: Interactive Simulation</h3><div id="simulation"></div></div></div>
+<div class="row lower"><div class="panel"><h3>Commonly Used Components</h3><div class="components" data-links="router,schema,service,model,transaction,pagination"></div></div><div class="panel"><h3>In This Library</h3><ul><li>Layer responsibilities</li><li>Request and response paths</li><li>Pagination and sorting</li><li>Transactions and retries</li></ul></div></div></section>
+<section id="workspace" hidden></section>
+<section id="catalog" hidden>
+<article id="router" data-group="Application Structure" data-level="Core" data-aliases="" data-short="Handle HTTP details">
+<h2>Router layer</h2><p>Register routes, accept typed inputs and translate domain outcomes to HTTP status codes.</p>
+<table class="keys"><tbody><tr><td><code>prefix</code></td><td>Shared URL</td></tr><tr><td><code>include_router</code></td><td>Attach routes to an app</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from app.routers import product as product_router
+app.include_router(product_router.router)</code></pre></div>
+<p class="result"><b>Result</b> The application can dispatch requests to product endpoints.</p>
+<p class="tip"><b>Watch for</b> Keep database details in a dedicated service or repository when the query grows complex.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/main.py · L1–11 → app.include_router(product_router.router)</summary><pre> 1  from fastapi import FastAPI, Depends
+ 2  from sqlalchemy.orm import Session
+ 3  from app.database import Base, engine, get_db
+ 4  from app.models.product import Product
+ 5  from app.routers import product as product_router
+ 7  app = FastAPI()
+ 9  Base.metadata.create_all(bind=engine)
+11  app.include_router(product_router.router)</pre></details>
+</article>
+<article id="schema" data-group="Application Structure" data-level="Core" data-aliases="" data-short="Protect the boundary">
+<h2>Schema layer</h2><p>Use separate models for create and response so database-generated fields stay server controlled.</p>
+<table class="keys"><tbody><tr><td><code>ProductCreate</code></td><td>Incoming model</td></tr><tr><td><code>ProductResponse</code></td><td>Outgoing model</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>class ProductResponse(ProductBase):
+    id: int
+    model_config = ConfigDict(from_attributes=True)</code></pre></div>
+<p class="result"><b>Result</b> An ORM product can be read using its attributes.</p>
+<p class="tip"><b>Watch for</b> A response schema should expose only fields the client may read.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/schemas/product.py · L9–32 → ProductCreate and ProductResponse</summary><pre> 9  class ProductBase(BaseModel):
+11      name: str = Field(min_length=1, max_length=100)
+12      description: Optional[str] = Field(default=None)
+13      price: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+14      quantity: int = Field(ge=0, default=0)
+15      category: str = Field(min_length=1, max_length=50)
+16      is_available: bool = Field(default=True)
+21  class ProductCreate(ProductBase):
+22      pass
+27  class ProductResponse(ProductBase):
+28      id: int
+32      model_config = ConfigDict(from_attributes=True)</pre></details>
+</article>
+<article id="service" data-group="Application Structure" data-level="Core" data-aliases="create_product" data-short="Coordinate work">
+<h2>Service layer</h2><p>Accept a session and validated data as arguments. Centralize database work and business rules behind a small callable.</p>
+<table class="keys"><tbody><tr><td><code>db</code></td><td>Injected session</td></tr><tr><td><code>product</code></td><td>Validated request model</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def create_product(db, product):
+    row = Product(**product.model_dump())
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row</code></pre></div>
+<p class="result"><b>Result</b> The router receives the persisted product.</p>
+<p class="tip"><b>Watch for</b> For a larger multi-write operation move the commit to the outer transaction owner.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/services/product.py · L5–22 → create_product</summary><pre> 5  def create_product(db: session, product: ProductCreate):
+ 8      product_data = product.model_dump()
+11      db_product = Product(**product_data)
+14      db.add(db_product)
+17      db.commit()
+20      db.refresh(db_product)
+22      return db_product</pre></details>
+</article>
+<article id="model" data-group="Application Structure" data-level="Core" data-aliases="" data-short="Map durable data">
+<h2>ORM model layer</h2><p>A mapped class describes the table and persistence rules. A request schema describes what a client can submit.</p>
+<table class="keys"><tbody><tr><td><code>__tablename__</code></td><td>Database relation</td></tr><tr><td><code>id</code></td><td>Mapped primary key</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>class Product(Base):
+    __tablename__ = &quot;products&quot;
+    id = Column(Integer, primary_key=True)</code></pre></div>
+<p class="result"><b>Result</b> Instances correspond to database rows when persisted.</p>
+<p class="tip"><b>Watch for</b> Changing a Python model does not update an existing table automatically.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/models/product.py · L4–13 → Product → products</summary><pre> 4  class Product(Base):
+ 5      __tablename__ = &quot;products&quot;
+ 7      id=Column(Integer, primary_key=True, autoincrement=True)
+ 8      name=Column(String(100), nullable=False)
+ 9      description=Column(Text, nullable=True)
+10      price=Column(Numeric(10,2), nullable=False)
+11      quantity=Column(Integer, nullable=False, default=0)
+12      category=Column(String(50), nullable=False)
+13      is_available=Column(Boolean, nullable=False, default=True)</pre></details>
+</article>
+<article id="dependencies" data-group="Application Structure" data-level="Intermediate" data-aliases="" data-short="Make resources explicit">
+<h2>Dependency injection</h2><p>Have the framework supply a resource and pass it into the service. This makes the dependency replaceable in tests.</p>
+<table class="keys"><tbody><tr><td><code>get_db</code></td><td>Session provider</td></tr><tr><td><code>Depends</code></td><td>Injection marker</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def create(product: ProductCreate, db: Session = Depends(get_db)):
+    return product_service.create_product(db, product)</code></pre></div>
+<p class="result"><b>Result</b> The route can pass a request-specific session to ordinary Python code.</p>
+<p class="tip"><b>Watch for</b> Keep Depends in framework-managed callables. Calling the service yourself does not resolve dependencies.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/routers/product.py · L9–22 → create_product → product_service.create_product</summary><pre> 9  router = APIRouter(
+10      prefix=&quot;/products&quot;,
+11      tags=[&quot;Products&quot;]
+12  )
+15  @router.post(
+16      &quot;&quot;,
+17      response_model=ProductResponse,
+18      status_code=status.HTTP_201_CREATED
+19  )
+21  def create_product(product: ProductCreate, db: session = Depends(get_db)):
+22      return product_service.create_product(db, product)</pre></details>
+</article>
+<article id="pagination" data-group="Query Patterns" data-level="Core" data-aliases="" data-short="Return one page">
+<h2>Pagination</h2><p>Normalize page inputs in the router. Filter, sort, then apply the offset and limit in the service.</p>
+<table class="keys"><tbody><tr><td><code>page</code></td><td>Starts at 1</td></tr><tr><td><code>limit</code></td><td>Bounded page size</td></tr><tr><td><code>offset</code></td><td>Number of earlier results</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>skip = (page - 1) * limit
+rows = query.order_by(Product.id).offset(skip).limit(limit).all()</code></pre></div>
+<p class="result"><b>Result</b> With page 2 and limit 5 the result starts at position 6.</p>
+<p class="tip"><b>Watch for</b> Filtering in Python after pagination can leave partially empty pages.</p><p class="evidence"><b>InventoryAPI</b> · app/services/product.py · later query snippet → <code>get_all_products → offset and limit</code></p>
+</article>
+<article id="sort" data-group="Query Patterns" data-level="Intermediate" data-aliases="" data-short="Choose a safe column">
+<h2>Sorting allowlist</h2><p>Convert a client string into a known ORM column. Keep accepted Literal values aligned with the mapping.</p>
+<table class="keys"><tbody><tr><td><code>sort_by</code></td><td>Validated name</td></tr><tr><td><code>sort_order</code></td><td>asc or desc</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>columns = {&quot;id&quot;: Product.id, &quot;price&quot;: Product.price}
+column = columns.get(sort_by, Product.id)
+ordered = query.order_by(column.desc() if sort_order == &quot;desc&quot; else column.asc())</code></pre></div>
+<p class="result"><b>Result</b> The service uses a real ORM expression.</p>
+<p class="tip"><b>Watch for</b> Add an ID tie-breaker when the chosen column is not unique.</p><p class="evidence"><b>InventoryAPI</b> · app/services/product.py · later query snippet → <code>sort_columns and sel_sort_column</code></p>
+</article>
+<article id="patch" data-group="Query Patterns" data-level="Intermediate" data-aliases="" data-short="Preserve omitted data">
+<h2>Partial update</h2><p>Validate only supplied changes, then apply a restricted set of editable attributes.</p>
+<table class="keys"><tbody><tr><td><code>exclude_unset</code></td><td>True keeps explicitly supplied fields</td></tr><tr><td><code>allowed</code></td><td>Editable names</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>changes = product.model_dump(exclude_unset=True)
+for key in (&quot;name&quot;, &quot;price&quot;, &quot;quantity&quot;):
+    if key in changes:
+        setattr(row, key, changes[key])</code></pre></div>
+<p class="result"><b>Result</b> Omitted attributes retain existing values.</p>
+<p class="tip"><b>Watch for</b> Revalidate cross-field rules on the merged state. Reject explicit null for non-nullable fields.</p>
+</article>
+<article id="transaction" data-group="Consistency &amp; Reliability" data-level="Intermediate" data-aliases="" data-short="Commit related writes once">
+<h2>Unit of work</h2><p>Place related changes inside a single transaction. Helpers can flush to obtain identifiers without committing independently.</p>
+<table class="keys"><tbody><tr><td><code>begin</code></td><td>Transaction context</td></tr><tr><td><code>flush</code></td><td>Send pending writes</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>with SessionLocal.begin() as db:
+    db.add(product)
+    db.flush()
+    db.add(Audit(product_id=product.id))</code></pre></div>
+<p class="result"><b>Result</b> An error during audit insertion rolls back the product change too.</p>
+<p class="tip"><b>Watch for</b> Do not call independently committing helpers inside this boundary.</p>
+</article>
+<article id="idempotency" data-group="Consistency &amp; Reliability" data-level="Advanced" data-aliases="" data-short="Handle repeated requests">
+<h2>Idempotency keys</h2><p>Associate a caller-provided operation key with the normalized payload and stored result. Enforce uniqueness atomically.</p>
+<table class="keys"><tbody><tr><td><code>owner_id</code></td><td>Scope to caller</td></tr><tr><td><code>key</code></td><td>Operation identifier</td></tr><tr><td><code>fingerprint</code></td><td>Detect a changed payload</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from sqlalchemy import UniqueConstraint
+constraint = UniqueConstraint(&quot;owner_id&quot;, &quot;key&quot;)</code></pre></div>
+<p class="result"><b>Result</b> When added to the table, the constraint prevents duplicate keys per owner. A replay handler must still return the stored result.</p>
+<p class="tip"><b>Watch for</b> A separate check followed by insert can race. Plan for concurrent requests and expired keys.</p>
+</article>
+<article id="outbox" data-group="Consistency &amp; Reliability" data-level="Advanced" data-aliases="" data-short="Deliver events after commit">
+<h2>Transactional outbox</h2><p>Write an event record in the same database transaction as the business change. A worker publishes pending events later.</p>
+<table class="keys"><tbody><tr><td><code>event_id</code></td><td>Stable deduplication key</td></tr><tr><td><code>payload</code></td><td>Minimal event data</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>with SessionLocal.begin() as db:
+    db.add(order)
+    db.flush()
+    db.add(Outbox(event_id=event_id, order_id=order.id))</code></pre></div>
+<p class="result"><b>Result</b> Order and event are saved together, even when the broker is temporarily unavailable.</p>
+<p class="tip"><b>Watch for</b> A worker can deliver more than once. Make consumers idempotent.</p>
+</article>
+</section></main><dialog id="search"></dialog><dialog id="saved"></dialog><div id="toast" role="status"></div></body></html>

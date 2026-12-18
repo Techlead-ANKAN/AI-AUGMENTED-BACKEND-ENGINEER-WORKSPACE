@@ -1,0 +1,115 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pytest Library – Backend Atlas</title><link rel="icon" href="assets/icons/atlas-mark.svg"><link rel="stylesheet" href="assets/css/atlas.css">
+<script defer src="assets/js/search-index.js"></script><script defer src="assets/js/atlas.js"></script></head>
+<body data-page="pytest" data-name="pytest" data-doc="https://docs.pytest.org/en/stable/" data-version="pytest 8+"><header></header><aside></aside><main><div class="crumb"></div><div class="hero"><div class="brandicon"></div><div><h1>pytest Library</h1><p>Practical concepts, examples and visual guides for pytest.</p></div><a class="version" href="https://docs.pytest.org/en/stable/" target="_blank" rel="noopener">Version: pytest 8+</a></div>
+<nav id="tabs"></nav>
+<section id="overview">
+<div class="panel intro"><div><h2>What is pytest?</h2><p>pytest discovers Python tests, supplies fixtures and reports which assumptions failed as your application changes.</p><div class="features"><div><b>Discover</b><small>Find tests</small></div><div><b>Fixtures</b><small>Provide inputs</small></div><div><b>Assert</b><small>Check outcomes</small></div><div><b>Report</b><small>Explain failures</small></div></div></div>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import pytest
+
+@pytest.mark.parametrize(&quot;qty&quot;, [0, 1, 5])
+def test_quantity(qty):
+    assert qty &gt;= 0</code></pre></div></div>
+<div class="row"><div class="panel how"><h2>How pytest Works</h2><div class="flow"><div class="from">Suite|Test files</div><div class="arrow"><span>1</span> Input</div><div class="process"><strong>pytest Flow</strong><button data-go="collect"><b>Collect</b><small>Discover cases</small></button><button data-go="fixture"><b>Arrange</b><small>Set up data</small></button><button data-go="client"><b>Act</b><small>Send a request</small></button><button data-go="assert"><b>Assert</b><small>Compare results</small></button></div><div class="arrow"><span>3</span> Output</div><div class="to">Report|Pass or fail</div></div></div>
+<div class="panel lab"><h3>Try it: Interactive Simulation</h3><div id="simulation"></div></div></div>
+<div class="row lower"><div class="panel"><h3>Commonly Used Components</h3><div class="components" data-links="collect,assert,fixture,parametrize,raises,client"></div></div><div class="panel"><h3>In This Library</h3><ul><li>Unit and API tests</li><li>Fixture scopes and cleanup</li><li>Parametrized cases</li><li>Test doubles and databases</li></ul></div></div></section>
+<section id="workspace" hidden></section>
+<section id="catalog" hidden>
+<article id="collect" data-group="Writing Tests" data-level="Core" data-aliases="" data-short="Run a focused suite">
+<h2>Test discovery</h2><p>pytest finds test functions by naming convention. Run from the project root to keep imports predictable.</p>
+<table class="keys"><tbody><tr><td><code>-q</code></td><td>Quiet output</td></tr><tr><td><code>-k</code></td><td>Select by expression</td></tr><tr><td><code>-x</code></td><td>Stop after the first failure</td></tr></tbody></table>
+<div class="editor"><div><span>Shell</span><button class="copy">Copy</button></div><pre><code>python -m pytest tests/ -q -k product</code></pre></div>
+<p class="result"><b>Result</b> Runs matching test functions such as test_create_product.</p>
+<p class="tip"><b>Watch for</b> An empty test file does not test your endpoint. Check how many tests were collected.</p>
+</article>
+<article id="assert" data-group="Writing Tests" data-level="Core" data-aliases="" data-short="Check an outcome">
+<h2>assert</h2><p>Compare what the application returned with an independently chosen expected value.</p>
+<table class="keys"><tbody><tr><td><code>expression</code></td><td>Condition to satisfy</td></tr><tr><td><code>message</code></td><td>Optional explanation</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def test_second_page():
+    page, limit = 2, 10
+    assert (page - 1) * limit == 10</code></pre></div>
+<p class="result"><b>Result</b> A false condition produces an assertion failure with the compared values.</p>
+<p class="tip"><b>Watch for</b> Test application code in the actual suite. A formula alone cannot catch a broken route.</p>
+</article>
+<article id="parametrize" data-group="Writing Tests" data-level="Core" data-aliases="" data-short="Repeat input cases">
+<h2>parametrize</h2><p>Turn several examples into independently reported tests.</p>
+<table class="keys"><tbody><tr><td><code>argnames</code></td><td>Comma-separated parameter names</td></tr><tr><td><code>argvalues</code></td><td>Sequence of matching cases</td></tr><tr><td><code>ids</code></td><td>Optional case labels</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import pytest
+
+@pytest.mark.parametrize(&quot;page, expected&quot;, [(1, 0), (3, 20)])
+def test_offset(page, expected):
+    assert (page - 1) * 10 == expected</code></pre></div>
+<p class="result"><b>Result</b> Two cases run separately.</p>
+<p class="tip"><b>Watch for</b> Each case needs as many values as declared names.</p>
+</article>
+<article id="raises" data-group="Writing Tests" data-level="Core" data-aliases="" data-short="Expect an exception">
+<h2>pytest.raises</h2><p>Wrap only the expression that should fail inside the context manager.</p>
+<table class="keys"><tbody><tr><td><code>expected_exception</code></td><td>Exception class</td></tr><tr><td><code>match</code></td><td>Optional message regex</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import pytest
+
+def test_bad_integer():
+    with pytest.raises(ValueError):
+        int(&quot;fan&quot;)</code></pre></div>
+<p class="result"><b>Result</b> The test passes if ValueError occurs.</p>
+<p class="tip"><b>Watch for</b> Avoid catching Exception when a narrower error is expected.</p>
+</article>
+<article id="fixture" data-group="Fixtures &amp; Isolation" data-level="Core" data-aliases="" data-short="Prepare test data">
+<h2>Fixtures</h2><p>A fixture injects a reusable resource into tests by parameter name.</p>
+<table class="keys"><tbody><tr><td><code>scope</code></td><td>function by default</td></tr><tr><td><code>autouse</code></td><td>False by default</td></tr><tr><td><code>yield</code></td><td>Provide a value before teardown</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import pytest
+
+@pytest.fixture
+def product():
+    return {&quot;name&quot;: &quot;Fan&quot;, &quot;quantity&quot;: 2}
+
+def test_stock(product):
+    assert product[&quot;quantity&quot;] == 2</code></pre></div>
+<p class="result"><b>Result</b> Each test gets fresh data with the default scope.</p>
+<p class="tip"><b>Watch for</b> Avoid sharing mutable state in session-scoped fixtures.</p>
+</article>
+<article id="monkeypatch" data-group="Fixtures &amp; Isolation" data-level="Intermediate" data-aliases="" data-short="Replace a dependency">
+<h2>monkeypatch</h2><p>Temporarily override an attribute or environment variable for the duration of a test.</p>
+<table class="keys"><tbody><tr><td><code>setenv</code></td><td>Set environment value</td></tr><tr><td><code>setattr</code></td><td>Replace an attribute</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def test_mode(monkeypatch):
+    import os
+    monkeypatch.setenv(&quot;MODE&quot;, &quot;test&quot;)
+    assert os.getenv(&quot;MODE&quot;) == &quot;test&quot;</code></pre></div>
+<p class="result"><b>Result</b> pytest restores the previous value after the test.</p>
+<p class="tip"><b>Watch for</b> Patch the symbol where the code looks it up. Import-time settings may already be cached.</p>
+</article>
+<article id="client" data-group="Fixtures &amp; Isolation" data-level="Intermediate" data-aliases="" data-short="Exercise an endpoint">
+<h2>TestClient</h2><p>Use FastAPI TestClient to exercise ASGI behavior without starting a network server.</p>
+<table class="keys"><tbody><tr><td><code>app</code></td><td>Application under test</td></tr><tr><td><code>raise_server_exceptions</code></td><td>True by default</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi.testclient import TestClient
+
+def test_invalid_page():
+    with TestClient(app) as client:
+        result = client.get(&quot;/products/&quot;, params={&quot;page&quot;: 0})
+    assert result.status_code == 422</code></pre></div>
+<p class="result"><b>Result</b> A route with page constrained to at least 1 rejects page 0.</p>
+<p class="tip"><b>Watch for</b> A test client can still touch the real database. Override dependencies and configure the test database before startup.</p>
+</article>
+<article id="database" data-group="Fixtures &amp; Isolation" data-level="Advanced" data-aliases="" data-short="Isolate database writes">
+<h2>Test database</h2><p>In SQLAlchemy 2.x bind the test Session to an external transaction on a dedicated database so application commits can use savepoints.</p>
+<table class="keys"><tbody><tr><td><code>bind</code></td><td>Test connection</td></tr><tr><td><code>join_transaction_mode</code></td><td>create_savepoint</td></tr><tr><td><code>rollback</code></td><td>Undo the outer transaction</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>with test_engine.connect() as conn:
+    tx = conn.begin()
+    try:
+        with Session(bind=conn, join_transaction_mode=&quot;create_savepoint&quot;) as db:
+            yield db
+    finally:
+        tx.rollback()</code></pre></div>
+<p class="result"><b>Result</b> Inside a fixture, writes made through the injected session can be rolled back after the test.</p>
+<p class="tip"><b>Watch for</b> Use a database with reliable savepoints. Connections opened elsewhere are outside this transaction.</p>
+</article>
+<article id="regression" data-group="Fixtures &amp; Isolation" data-level="Intermediate" data-aliases="" data-short="Protect a bug fix">
+<h2>Regression tests</h2><p>Recreate a known failure with a test that checks the response as well as the stored effect.</p>
+<table class="keys"><tbody><tr><td><code>status_code</code></td><td>HTTP outcome</td></tr><tr><td><code>json()</code></td><td>Decoded response</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def test_create_returns_id(client, valid_product):
+    r = client.post(&quot;/products&quot;, json=valid_product)
+    assert r.status_code == 201
+    assert isinstance(r.json()[&quot;id&quot;], int)</code></pre></div>
+<p class="result"><b>Result</b> This catches the missing-return bug even when the insert succeeded.</p>
+<p class="tip"><b>Watch for</b> Supply fixtures that isolate the database. Add an independent read to confirm persistence.</p>
+</article>
+</section></main><dialog id="search"></dialog><dialog id="saved"></dialog><div id="toast" role="status"></div></body></html>

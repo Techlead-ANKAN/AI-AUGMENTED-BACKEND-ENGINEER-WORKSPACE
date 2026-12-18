@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alembic Library – Backend Atlas</title><link rel="icon" href="assets/icons/atlas-mark.svg"><link rel="stylesheet" href="assets/css/atlas.css">
+<script defer src="assets/js/search-index.js"></script><script defer src="assets/js/atlas.js"></script></head>
+<body data-page="alembic" data-name="Alembic" data-doc="https://alembic.sqlalchemy.org/en/latest/" data-version="Alembic 1.x"><header></header><aside></aside><main><div class="crumb"></div><div class="hero"><div class="brandicon"></div><div><h1>Alembic Library</h1><p>Practical concepts, examples and visual guides for Alembic.</p></div><a class="version" href="https://alembic.sqlalchemy.org/en/latest/" target="_blank" rel="noopener">Version: Alembic 1.x</a></div>
+<nav id="tabs"></nav>
+<section id="overview">
+<div class="panel intro"><div><h2>What is Alembic?</h2><p>Alembic tracks database schema changes as a chain of reviewable migration scripts for SQLAlchemy projects.</p><div class="features"><div><b>History</b><small>Track changes</small></div><div><b>Compare</b><small>Read metadata</small></div><div><b>Review</b><small>Inspect scripts</small></div><div><b>Upgrade</b><small>Apply changes</small></div></div></div>
+<div class="editor"><div><span>Shell</span><button class="copy">Copy</button></div><pre><code>alembic current
+alembic revision --autogenerate -m &quot;add sku&quot;
+alembic upgrade head
+alembic current</code></pre></div></div>
+<div class="row"><div class="panel how"><h2>How Alembic Works</h2><div class="flow"><div class="from">Model|Metadata</div><div class="arrow"><span>1</span> Input</div><div class="process"><strong>Alembic Flow</strong><button data-go="metadata"><b>Load models</b><small>Collect metadata</small></button><button data-go="generate"><b>Generate</b><small>Compare schemas</small></button><button data-go="operations"><b>Review</b><small>Check operations</small></button><button data-go="upgrade"><b>Apply</b><small>Advance revision</small></button></div><div class="arrow"><span>3</span> Output</div><div class="to">Database|New schema</div></div></div>
+<div class="panel lab"><h3>Try it: Interactive Simulation</h3><div id="simulation"></div></div></div>
+<div class="row lower"><div class="panel"><h3>Commonly Used Components</h3><div class="components" data-links="init,metadata,generate,operations,upgrade,downgrade"></div></div><div class="panel"><h3>In This Library</h3><ul><li>Revision history</li><li>Schema comparison</li><li>Upgrade and downgrade</li><li>Safer release patterns</li></ul></div></div></section>
+<section id="workspace" hidden></section>
+<section id="catalog" hidden>
+<article id="init" data-group="Migration Setup" data-level="Core" data-aliases="" data-short="Create a migration environment">
+<h2>alembic init</h2><p>Initialize once in the backend repository to create configuration, a script template and a revision directory.</p>
+<table class="keys"><tbody><tr><td><code>directory</code></td><td>Migration folder</td></tr><tr><td><code>template</code></td><td>Generic or project-specific environment</td></tr></tbody></table>
+<div class="editor"><div><span>Shell</span><button class="copy">Copy</button></div><pre><code>alembic init migrations</code></pre></div>
+<p class="result"><b>Result</b> Creates migrations/env.py and a versions folder plus configuration.</p>
+<p class="tip"><b>Watch for</b> Keep credentials outside committed configuration files.</p>
+</article>
+<article id="metadata" data-group="Migration Setup" data-level="Core" data-aliases="" data-short="Connect ORM models">
+<h2>target_metadata</h2><p>Autogenerate needs the metadata for all models whose tables should be tracked.</p>
+<table class="keys"><tbody><tr><td><code>Base.metadata</code></td><td>Shared table registry</td></tr><tr><td><code>target_metadata</code></td><td>Comparison target in env.py</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from app.database import Base
+from app.models.product import Product
+
+target_metadata = Base.metadata</code></pre></div>
+<p class="result"><b>Result</b> The migration context can see the registered Product table.</p>
+<p class="tip"><b>Watch for</b> Missing model imports can lead to proposed drops. Avoid importing an app that calls create_all as a side effect.</p>
+</article>
+<article id="generate" data-group="Migration Setup" data-level="Core" data-aliases="" data-short="Draft a migration">
+<h2>revision --autogenerate</h2><p>Compare the database schema with the registered metadata to produce candidate operations.</p>
+<table class="keys"><tbody><tr><td><code>--autogenerate</code></td><td>Infer changes</td></tr><tr><td><code>-m</code></td><td>Short revision description</td></tr></tbody></table>
+<div class="editor"><div><span>Shell</span><button class="copy">Copy</button></div><pre><code>alembic revision --autogenerate -m &quot;add product sku&quot;</code></pre></div>
+<p class="result"><b>Result</b> Creates a Python revision file. Your database still needs an upgrade.</p>
+<p class="tip"><b>Watch for</b> A rename may look like a drop plus an add. Read both upgrade and downgrade before running them.</p>
+</article>
+<article id="operations" data-group="Migration Setup" data-level="Intermediate" data-aliases="" data-short="Describe a schema change">
+<h2>op.add_column</h2><p>Write migration operations against database tables rather than importing a changing ORM model into an old revision.</p>
+<table class="keys"><tbody><tr><td><code>table_name</code></td><td>Target table</td></tr><tr><td><code>column</code></td><td>SQLAlchemy Column definition</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from alembic import op
+import sqlalchemy as sa
+
+def upgrade():
+    op.add_column(&quot;products&quot;, sa.Column(&quot;sku&quot;, sa.String(32), nullable=True))</code></pre></div>
+<p class="result"><b>Result</b> The column is added when the upgrade is applied.</p>
+<p class="tip"><b>Watch for</b> For existing rows, backfill a new required field before enforcing NOT NULL.</p>
+</article>
+<article id="upgrade" data-group="Revision Lifecycle" data-level="Core" data-aliases="" data-short="Apply pending revisions">
+<h2>upgrade head</h2><p>Run upgrade functions from the current revision to a target on a single-head branch.</p>
+<table class="keys"><tbody><tr><td><code>head</code></td><td>Latest single revision</td></tr><tr><td><code>revision ID</code></td><td>Specific destination</td></tr></tbody></table>
+<div class="editor"><div><span>Shell</span><button class="copy">Copy</button></div><pre><code>alembic current
+alembic upgrade head
+alembic current</code></pre></div>
+<p class="result"><b>Result</b> The version table records the new revision when successful.</p>
+<p class="tip"><b>Watch for</b> Check the target database and migration plan before applying changes.</p>
+</article>
+<article id="downgrade" data-group="Revision Lifecycle" data-level="Intermediate" data-aliases="" data-short="Revert a revision">
+<h2>downgrade</h2><p>Run the downgrade logic supplied by a migration to move to an earlier schema.</p>
+<table class="keys"><tbody><tr><td><code>-1</code></td><td>One revision backward</td></tr><tr><td><code>base</code></td><td>Before all revisions</td></tr></tbody></table>
+<div class="editor"><div><span>Shell</span><button class="copy">Copy</button></div><pre><code>alembic downgrade -1</code></pre></div>
+<p class="result"><b>Result</b> The database moves back one revision if the script supports it.</p>
+<p class="tip"><b>Watch for</b> Dropping columns destroys data. Rehearse rollback on disposable data first.</p>
+</article>
+<article id="history" data-group="Revision Lifecycle" data-level="Intermediate" data-aliases="" data-short="Inspect the revision graph">
+<h2>history and heads</h2><p>Distinguish the database state from the set of files in your checkout.</p>
+<table class="keys"><tbody><tr><td><code>current</code></td><td>Database position</td></tr><tr><td><code>heads</code></td><td>Newest branch tips</td></tr><tr><td><code>history</code></td><td>Revision lineage</td></tr></tbody></table>
+<div class="editor"><div><span>Shell</span><button class="copy">Copy</button></div><pre><code>alembic history --verbose
+alembic heads
+alembic current</code></pre></div>
+<p class="result"><b>Result</b> Compare applied and available versions.</p>
+<p class="tip"><b>Watch for</b> Two developers can create parallel heads. Resolve migration conflicts before merging them.</p>
+</article>
+<article id="stamp" data-group="Revision Lifecycle" data-level="Advanced" data-aliases="" data-short="Record a baseline">
+<h2>stamp</h2><p>Mark an existing, independently verified schema as matching a revision without executing its migrations.</p>
+<table class="keys"><tbody><tr><td><code>revision</code></td><td>Known matching revision</td></tr></tbody></table>
+<div class="editor"><div><span>Shell</span><button class="copy">Copy</button></div><pre><code>alembic stamp 12ab34cd</code></pre></div>
+<p class="result"><b>Result</b> Only version bookkeeping changes.</p>
+<p class="tip"><b>Watch for</b> Never stamp a mismatched database just to silence an upgrade error.</p>
+</article>
+<article id="expand" data-group="Revision Lifecycle" data-level="Advanced" data-aliases="" data-short="Roll out safely">
+<h2>Expand and contract</h2><p>Deploy compatible schema changes before application code depends on them. Remove old fields only after all consumers have moved.</p>
+<table class="keys"><tbody><tr><td><code>expand</code></td><td>Add nullable field</td></tr><tr><td><code>backfill</code></td><td>Migrate values</td></tr><tr><td><code>contract</code></td><td>Enforce or remove constraints</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>op.alter_column(&quot;products&quot;, &quot;sku&quot;, nullable=False)</code></pre></div>
+<p class="result"><b>Result</b> After a complete backfill, the database can reject null SKUs.</p>
+<p class="tip"><b>Watch for</b> Check for remaining nulls and plan for locks on large tables.</p>
+</article>
+</section></main><dialog id="search"></dialog><dialog id="saved"></dialog><div id="toast" role="status"></div></body></html>

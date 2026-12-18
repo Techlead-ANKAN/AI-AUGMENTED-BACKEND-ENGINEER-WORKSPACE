@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JWT Library – Backend Atlas</title><link rel="icon" href="assets/icons/atlas-mark.svg"><link rel="stylesheet" href="assets/css/atlas.css">
+<script defer src="assets/js/search-index.js"></script><script defer src="assets/js/atlas.js"></script></head>
+<body data-page="jwt" data-name="JWT" data-doc="https://pyjwt.readthedocs.io/en/stable/" data-version="PyJWT 2.x"><header></header><aside></aside><main><div class="crumb"></div><div class="hero"><div class="brandicon"></div><div><h1>JWT Library</h1><p>Practical concepts, examples and visual guides for JWT.</p></div><a class="version" href="https://pyjwt.readthedocs.io/en/stable/" target="_blank" rel="noopener">Version: PyJWT 2.x</a></div>
+<nav id="tabs"></nav>
+<section id="overview">
+<div class="panel intro"><div><h2>What is a signed JWT?</h2><p>A signed JSON Web Token carries claims that a service can verify. Its encoded payload remains readable.</p><div class="features"><div><b>Header</b><small>Identify format</small></div><div><b>Payload</b><small>Carry claims</small></div><div><b>Signature</b><small>Check integrity</small></div><div><b>Lifetime</b><small>Bound validity</small></div></div></div>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import jwt
+
+claims = jwt.decode(token, key,
+    algorithms=[&quot;HS256&quot;],
+    audience=&quot;inventory&quot;,
+    issuer=&quot;accounts&quot;)</code></pre></div></div>
+<div class="row"><div class="panel how"><h2>How JWT Works</h2><div class="flow"><div class="from">Issuer|Claims</div><div class="arrow"><span>1</span> Input</div><div class="process"><strong>JWT Flow</strong><button data-go="claims"><b>Describe</b><small>Set subject</small></button><button data-go="encode"><b>Sign</b><small>Use trusted key</small></button><button data-go="decode"><b>Verify</b><small>Enforce policy</small></button><button data-go="expiry"><b>Check time</b><small>Reject expiry</small></button></div><div class="arrow"><span>3</span> Output</div><div class="to">API|Verified claims</div></div></div>
+<div class="panel lab"><h3>Try it: Interactive Simulation</h3><div id="simulation"></div></div></div>
+<div class="row lower"><div class="panel"><h3>Commonly Used Components</h3><div class="components" data-links="claims,encode,decode,expiry,audience,refresh"></div></div><div class="panel"><h3>In This Library</h3><ul><li>Signing and decoding</li><li>Required claims</li><li>Expiry and rotation</li><li>Verification failures</li></ul></div></div></section>
+<section id="workspace" hidden></section>
+<section id="catalog" hidden>
+<article id="claims" data-group="Claims &amp; Signing" data-level="Core" data-aliases="" data-short="Describe a principal">
+<h2>Claims</h2><p>A claim is a named value in the token payload. Define a small contract shared by issuer and API.</p>
+<table class="keys"><tbody><tr><td><code>sub</code></td><td>Subject string</td></tr><tr><td><code>iss</code></td><td>Issuer</td></tr><tr><td><code>aud</code></td><td>Intended recipient</td></tr><tr><td><code>jti</code></td><td>Token ID</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>payload = {&quot;sub&quot;: &quot;42&quot;, &quot;iss&quot;: &quot;accounts&quot;, &quot;aud&quot;: &quot;inventory&quot;}</code></pre></div>
+<p class="result"><b>Result</b> These values describe a principal for the inventory service.</p>
+<p class="tip"><b>Watch for</b> Never put passwords or private profile data in a readable JWT.</p>
+</article>
+<article id="encode" data-group="Claims &amp; Signing" data-level="Core" data-aliases="" data-short="Create a signed token">
+<h2>jwt.encode</h2><p>PyJWT signs a dictionary with the configured key and algorithm. This example assumes a securely managed random key of at least 32 bytes for HS256.</p>
+<table class="keys"><tbody><tr><td><code>payload</code></td><td>Claims</td></tr><tr><td><code>key</code></td><td>Signing secret</td></tr><tr><td><code>algorithm</code></td><td>Explicitly selected signing algorithm</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import jwt
+from datetime import datetime, timedelta, timezone
+payload[&quot;exp&quot;] = datetime.now(timezone.utc) + timedelta(minutes=10)
+token = jwt.encode(payload, key, algorithm=&quot;HS256&quot;)</code></pre></div>
+<p class="result"><b>Result</b> Returns a compact token string.</p>
+<p class="tip"><b>Watch for</b> Keep keys outside source files and use an application-specific key policy.</p><details class="params"><summary>Signature parameters · jwt 2.13.0</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>payload</code></td><td>dict[str, Any]</td><td>required</td></tr><tr><td><code>key</code></td><td>AllowedPrivateKeyTypes</td><td>required</td></tr><tr><td><code>algorithm</code></td><td>str | None</td><td>internal default</td></tr><tr><td><code>headers</code></td><td>dict[str, Any] | None</td><td>None</td></tr><tr><td><code>json_encoder</code></td><td>type[json.JSONEncoder] | None</td><td>None</td></tr><tr><td><code>sort_headers</code></td><td>bool</td><td>True</td></tr></tbody></table></details>
+</article>
+<article id="expiry" data-group="Claims &amp; Signing" data-level="Core" data-aliases="" data-short="Limit token lifetime">
+<h2>exp and nbf</h2><p>Expiration defines when a token stops being accepted. A not-before time postpones acceptance.</p>
+<table class="keys"><tbody><tr><td><code>exp</code></td><td>Exclusive expiry time</td></tr><tr><td><code>nbf</code></td><td>Earliest accepted time</td></tr><tr><td><code>iat</code></td><td>Issued time</td></tr><tr><td><code>leeway</code></td><td>Small allowance for clock skew</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from datetime import datetime, timezone
+now = int(datetime.now(timezone.utc).timestamp())
+window = {&quot;iat&quot;: now, &quot;nbf&quot;: now, &quot;exp&quot;: now + 600}</code></pre></div>
+<p class="result"><b>Result</b> This sample window spans ten minutes.</p>
+<p class="tip"><b>Watch for</b> A library can validate exp only when present. Require it explicitly.</p>
+</article>
+<article id="decode" data-group="Verification" data-level="Core" data-aliases="" data-short="Verify before use">
+<h2>jwt.decode</h2><p>Give PyJWT a trusted verification key, allowed algorithm and expected claims. Use returned claims only after success.</p>
+<table class="keys"><tbody><tr><td><code>jwt</code></td><td>Incoming token</td></tr><tr><td><code>key</code></td><td>Trusted verification key</td></tr><tr><td><code>algorithms</code></td><td>Fixed allowlist</td></tr><tr><td><code>options</code></td><td>Require essential claims</td></tr><tr><td><code>issuer</code></td><td>Expected issuer</td></tr><tr><td><code>audience</code></td><td>Intended service</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>claims = jwt.decode(token, key, algorithms=[&quot;HS256&quot;],
+    audience=&quot;inventory&quot;, issuer=&quot;accounts&quot;,
+    options={&quot;require&quot;: [&quot;exp&quot;, &quot;sub&quot;, &quot;iss&quot;, &quot;aud&quot;]})</code></pre></div>
+<p class="result"><b>Result</b> Verified claims are returned as a dictionary. Invalid tokens raise exceptions.</p>
+<p class="tip"><b>Watch for</b> Do not let an untrusted token choose the verification algorithm.</p><details class="params"><summary>Signature parameters · jwt 2.13.0</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>jwt</code></td><td>str | bytes</td><td>required</td></tr><tr><td><code>key</code></td><td>AllowedPublicKeys | PyJWK | str | bytes</td><td>&#x27;&#x27;</td></tr><tr><td><code>algorithms</code></td><td>Sequence[str] | None</td><td>None</td></tr><tr><td><code>options</code></td><td>Options | None</td><td>None</td></tr><tr><td><code>verify</code></td><td>bool | None</td><td>None</td></tr><tr><td><code>detached_payload</code></td><td>bytes | None</td><td>None</td></tr><tr><td><code>audience</code></td><td>str | Iterable[str] | None</td><td>None</td></tr><tr><td><code>subject</code></td><td>str | None</td><td>None</td></tr><tr><td><code>issuer</code></td><td>str | Container[str] | None</td><td>None</td></tr><tr><td><code>leeway</code></td><td>float | timedelta</td><td>0</td></tr><tr><td><code>kwargs</code></td><td>Any</td><td>variadic</td></tr></tbody></table></details>
+</article>
+<article id="audience" data-group="Verification" data-level="Intermediate" data-aliases="" data-short="Restrict token use">
+<h2>Audience and issuer</h2><p>Use issuer and audience together to prevent accepting a valid token meant for a different service.</p>
+<table class="keys"><tbody><tr><td><code>issuer</code></td><td>Configured identity authority</td></tr><tr><td><code>audience</code></td><td>Identifier of this API</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>policy = {&quot;issuer&quot;: &quot;accounts&quot;, &quot;audience&quot;: &quot;inventory&quot;}
+claims = jwt.decode(token, key, algorithms=[&quot;HS256&quot;],
+    options={&quot;require&quot;: [&quot;exp&quot;, &quot;sub&quot;]}, **policy)</code></pre></div>
+<p class="result"><b>Result</b> A different audience causes InvalidAudienceError.</p>
+<p class="tip"><b>Watch for</b> Configure accepted issuers independently of input claims.</p>
+</article>
+<article id="exceptions" data-group="Verification" data-level="Intermediate" data-aliases="" data-short="Handle failed checks">
+<h2>InvalidTokenError</h2><p>Reject invalid credentials and keep the precise reason in safe operational metrics.</p>
+<table class="keys"><tbody><tr><td><code>ExpiredSignatureError</code></td><td>Expired token</td></tr><tr><td><code>InvalidTokenError</code></td><td>Common parent for invalid token errors</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>try:
+    claims = verify_access_token(token)
+except jwt.InvalidTokenError:
+    raise HTTPException(401, headers={&quot;WWW-Authenticate&quot;: &quot;Bearer&quot;})</code></pre></div>
+<p class="result"><b>Result</b> Invalid credentials trigger a new authentication challenge.</p>
+<p class="tip"><b>Watch for</b> Never log bearer tokens. Keep configuration failures distinguishable internally.</p>
+</article>
+<article id="keys" data-group="Verification" data-level="Advanced" data-aliases="" data-short="Select verification keys">
+<h2>Key rotation and kid</h2><p>A key ID can select a known public key from a trusted issuer set during rotation.</p>
+<table class="keys"><tbody><tr><td><code>kid</code></td><td>Untrusted lookup hint</td></tr><tr><td><code>JWKS</code></td><td>Configured key set</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>header = jwt.get_unverified_header(token)
+public_key = trusted_keys[header[&quot;kid&quot;]]</code></pre></div>
+<p class="result"><b>Result</b> The lookup supplies a candidate key. Verification remains mandatory.</p>
+<p class="tip"><b>Watch for</b> Reject unknown IDs and never construct a URL or disk path from a header.</p>
+</article>
+<article id="refresh" data-group="Verification" data-level="Advanced" data-aliases="" data-short="Extend a signed-in session">
+<h2>Refresh rotation</h2><p>Exchange a longer-lived refresh credential for short-lived access. Rotate and invalidate the old credential in one transaction.</p>
+<table class="keys"><tbody><tr><td><code>family</code></td><td>Related refresh credentials</td></tr><tr><td><code>used_at</code></td><td>Detect reuse</td></tr><tr><td><code>expires_at</code></td><td>Maximum lifetime</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>if record.used_at or record.expires_at &lt;= now:
+    raise InvalidRefresh()</code></pre></div>
+<p class="result"><b>Result</b> The example shows a guard inside a locked transaction. A full flow must also issue and store the replacement.</p>
+<p class="tip"><b>Watch for</b> Reusing an old credential may signal theft. Define a family revocation policy.</p>
+</article>
+</section></main><dialog id="search"></dialog><dialog id="saved"></dialog><div id="toast" role="status"></div></body></html>

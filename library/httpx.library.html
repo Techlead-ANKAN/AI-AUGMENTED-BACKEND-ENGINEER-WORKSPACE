@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HTTPX Library – Backend Atlas</title><link rel="icon" href="assets/icons/atlas-mark.svg"><link rel="stylesheet" href="assets/css/atlas.css">
+<script defer src="assets/js/search-index.js"></script><script defer src="assets/js/atlas.js"></script></head>
+<body data-page="httpx" data-name="HTTPX" data-doc="https://www.python-httpx.org/" data-version="HTTPX 0.28"><header></header><aside></aside><main><div class="crumb"></div><div class="hero"><div class="brandicon"></div><div><h1>HTTPX Library</h1><p>Practical concepts, examples and visual guides for HTTPX.</p></div><a class="version" href="https://www.python-httpx.org/" target="_blank" rel="noopener">Version: HTTPX 0.28</a></div>
+<nav id="tabs"></nav>
+<section id="overview">
+<div class="panel intro"><div><h2>What is HTTPX?</h2><p>HTTPX lets Python services send HTTP requests, reuse connections and inspect status codes and response bodies.</p><div class="features"><div><b>Client</b><small>Reuse sockets</small></div><div><b>Async</b><small>Await network I/O</small></div><div><b>Timeouts</b><small>Bound waits</small></div><div><b>Mocks</b><small>Test locally</small></div></div></div>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import httpx
+
+with httpx.Client(timeout=5.0) as client:
+    r = client.get(&quot;https://example.org&quot;)
+    r.raise_for_status()
+    print(r.status_code)</code></pre></div></div>
+<div class="row"><div class="panel how"><h2>How HTTPX Works</h2><div class="flow"><div class="from">Service|Caller</div><div class="arrow"><span>1</span> Input</div><div class="process"><strong>HTTPX Flow</strong><button data-go="client"><b>Configure</b><small>Set base URL</small></button><button data-go="params"><b>Prepare</b><small>Add parameters</small></button><button data-go="timeout"><b>Send</b><small>Bound waits</small></button><button data-go="status"><b>Inspect</b><small>Handle status</small></button></div><div class="arrow"><span>3</span> Output</div><div class="to">Result|Response</div></div></div>
+<div class="panel lab"><h3>Try it: Interactive Simulation</h3><div id="simulation"></div></div></div>
+<div class="row lower"><div class="panel"><h3>Commonly Used Components</h3><div class="components" data-links="client,async-client,params,timeout,status,mock"></div></div><div class="panel"><h3>In This Library</h3><ul><li>Sync and async clients</li><li>Timeout and error handling</li><li>Mock transports</li><li>Retries and idempotency</li></ul></div></div></section>
+<section id="workspace" hidden></section>
+<section id="catalog" hidden>
+<article id="client" data-group="Requests &amp; Responses" data-level="Core" data-aliases="" data-short="Reuse connections">
+<h2>Client</h2><p>A client provides a connection pool and shared settings. Close it when the worker or unit of work finishes.</p>
+<table class="keys"><tbody><tr><td><code>base_url</code></td><td>Prefix for relative requests</td></tr><tr><td><code>timeout</code></td><td>Network operation limits</td></tr><tr><td><code>headers</code></td><td>Default request fields</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import httpx
+with httpx.Client(base_url=&quot;https://example.org&quot;) as client:
+    response = client.get(&quot;/items&quot;)</code></pre></div>
+<p class="result"><b>Result</b> A Response exposes status_code, headers and content.</p>
+<p class="tip"><b>Watch for</b> Creating a fresh client inside a hot loop discards pooling benefits.</p><details class="params"><summary>Signature parameters · httpx 0.28.1</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>auth</code></td><td>AuthTypes | None</td><td>None</td></tr><tr><td><code>params</code></td><td>QueryParamTypes | None</td><td>None</td></tr><tr><td><code>headers</code></td><td>HeaderTypes | None</td><td>None</td></tr><tr><td><code>cookies</code></td><td>CookieTypes | None</td><td>None</td></tr><tr><td><code>verify</code></td><td>ssl.SSLContext | str | bool</td><td>True</td></tr><tr><td><code>cert</code></td><td>CertTypes | None</td><td>None</td></tr><tr><td><code>trust_env</code></td><td>bool</td><td>True</td></tr><tr><td><code>http1</code></td><td>bool</td><td>True</td></tr><tr><td><code>http2</code></td><td>bool</td><td>False</td></tr><tr><td><code>proxy</code></td><td>ProxyTypes | None</td><td>None</td></tr><tr><td><code>mounts</code></td><td>None | Mapping[str, BaseTransport | None]</td><td>None</td></tr><tr><td><code>timeout</code></td><td>TimeoutTypes</td><td>Timeout(timeout=5.0)</td></tr><tr><td><code>follow_redirects</code></td><td>bool</td><td>False</td></tr><tr><td><code>limits</code></td><td>Limits</td><td>Limits(max_connections=100, max_keepalive_connections=20, keepalive_expiry=5.0)</td></tr><tr><td><code>max_redirects</code></td><td>int</td><td>20</td></tr><tr><td><code>event_hooks</code></td><td>None | Mapping[str, list[EventHook]]</td><td>None</td></tr><tr><td><code>base_url</code></td><td>URL | str</td><td>&#x27;&#x27;</td></tr><tr><td><code>transport</code></td><td>BaseTransport | None</td><td>None</td></tr><tr><td><code>default_encoding</code></td><td>str | Callable[[bytes], str]</td><td>&#x27;utf-8&#x27;</td></tr></tbody></table></details>
+</article>
+<article id="async-client" data-group="Requests &amp; Responses" data-level="Intermediate" data-aliases="" data-short="Await network calls">
+<h2>AsyncClient</h2><p>Use the asynchronous client inside an async endpoint. Reuse a lifespan-managed client for repeated calls.</p>
+<table class="keys"><tbody><tr><td><code>timeout</code></td><td>Per-operation limits</td></tr><tr><td><code>limits</code></td><td>Pool capacity</td></tr><tr><td><code>aclose</code></td><td>Release connections</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import httpx
+
+async def read(url):
+    async with httpx.AsyncClient(timeout=5) as client:
+        return await client.get(url)</code></pre></div>
+<p class="result"><b>Result</b> Awaiting read returns a Response.</p>
+<p class="tip"><b>Watch for</b> Restrict outbound destinations. Never pass an arbitrary visitor-supplied URL to an internal service.</p><details class="params"><summary>Signature parameters · httpx 0.28.1</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>auth</code></td><td>AuthTypes | None</td><td>None</td></tr><tr><td><code>params</code></td><td>QueryParamTypes | None</td><td>None</td></tr><tr><td><code>headers</code></td><td>HeaderTypes | None</td><td>None</td></tr><tr><td><code>cookies</code></td><td>CookieTypes | None</td><td>None</td></tr><tr><td><code>verify</code></td><td>ssl.SSLContext | str | bool</td><td>True</td></tr><tr><td><code>cert</code></td><td>CertTypes | None</td><td>None</td></tr><tr><td><code>http1</code></td><td>bool</td><td>True</td></tr><tr><td><code>http2</code></td><td>bool</td><td>False</td></tr><tr><td><code>proxy</code></td><td>ProxyTypes | None</td><td>None</td></tr><tr><td><code>mounts</code></td><td>None | Mapping[str, AsyncBaseTransport | None]</td><td>None</td></tr><tr><td><code>timeout</code></td><td>TimeoutTypes</td><td>Timeout(timeout=5.0)</td></tr><tr><td><code>follow_redirects</code></td><td>bool</td><td>False</td></tr><tr><td><code>limits</code></td><td>Limits</td><td>Limits(max_connections=100, max_keepalive_connections=20, keepalive_expiry=5.0)</td></tr><tr><td><code>max_redirects</code></td><td>int</td><td>20</td></tr><tr><td><code>event_hooks</code></td><td>None | Mapping[str, list[EventHook]]</td><td>None</td></tr><tr><td><code>base_url</code></td><td>URL | str</td><td>&#x27;&#x27;</td></tr><tr><td><code>transport</code></td><td>AsyncBaseTransport | None</td><td>None</td></tr><tr><td><code>trust_env</code></td><td>bool</td><td>True</td></tr><tr><td><code>default_encoding</code></td><td>str | Callable[[bytes], str]</td><td>&#x27;utf-8&#x27;</td></tr></tbody></table></details>
+</article>
+<article id="params" data-group="Requests &amp; Responses" data-level="Core" data-aliases="" data-short="Encode query strings">
+<h2>Query parameters</h2><p>Supply a mapping to params and let the client handle encoding.</p>
+<table class="keys"><tbody><tr><td><code>params</code></td><td>Query values</td></tr><tr><td><code>headers</code></td><td>HTTP metadata</td></tr><tr><td><code>url</code></td><td>Relative or absolute target</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>r = client.get(&quot;/products/&quot;, params={&quot;search&quot;: &quot;table fan&quot;, &quot;page&quot;: 2})</code></pre></div>
+<p class="result"><b>Result</b> The request URL contains an encoded search term and page number.</p>
+<p class="tip"><b>Watch for</b> Do not put secret tokens in URLs.</p><details class="params"><summary>Signature parameters · httpx 0.28.1</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>url</code></td><td>httpx.URL | str</td><td>required</td></tr><tr><td><code>params</code></td><td>See API docs</td><td>None</td></tr><tr><td><code>headers</code></td><td>Union[httpx.Headers, Mapping[str, str], Mapping[bytes, bytes], Sequence[Tuple[str, str]], Sequence[Tuple[bytes, bytes]], NoneType]</td><td>None</td></tr><tr><td><code>cookies</code></td><td>Union[httpx.Cookies, http.cookiejar.CookieJar, Dict[str, str], List[Tuple[str, str]], NoneType]</td><td>None</td></tr><tr><td><code>auth</code></td><td>See API docs</td><td>internal default</td></tr><tr><td><code>follow_redirects</code></td><td>bool | httpx._client.UseClientDefault</td><td>internal default</td></tr><tr><td><code>timeout</code></td><td>See API docs</td><td>internal default</td></tr><tr><td><code>extensions</code></td><td>Optional[Mapping[str, Any]]</td><td>None</td></tr></tbody></table></details>
+</article>
+<article id="json" data-group="Requests &amp; Responses" data-level="Core" data-aliases="" data-short="Post structured data">
+<h2>JSON bodies</h2><p>Send Python dictionaries as JSON and decode JSON responses explicitly.</p>
+<table class="keys"><tbody><tr><td><code>json</code></td><td>Structured data</td></tr><tr><td><code>data</code></td><td>Form fields</td></tr><tr><td><code>content</code></td><td>Raw bytes</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>r = client.post(&quot;/products&quot;, json={&quot;name&quot;: &quot;Fan&quot;, &quot;price&quot;: &quot;19.90&quot;})
+r.raise_for_status()
+created = r.json()</code></pre></div>
+<p class="result"><b>Result</b> On a successful JSON response the result is a Python value.</p>
+<p class="tip"><b>Watch for</b> An empty 204 or HTML response cannot be decoded as normal JSON.</p><details class="params"><summary>Signature parameters · httpx 0.28.1</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>url</code></td><td>httpx.URL | str</td><td>required</td></tr><tr><td><code>content</code></td><td>Union[str, bytes, Iterable[bytes], AsyncIterable[bytes], NoneType]</td><td>None</td></tr><tr><td><code>data</code></td><td>Optional[Mapping[str, Any]]</td><td>None</td></tr><tr><td><code>files</code></td><td>See API docs</td><td>None</td></tr><tr><td><code>json</code></td><td>Any | None</td><td>None</td></tr><tr><td><code>params</code></td><td>See API docs</td><td>None</td></tr><tr><td><code>headers</code></td><td>Union[httpx.Headers, Mapping[str, str], Mapping[bytes, bytes], Sequence[Tuple[str, str]], Sequence[Tuple[bytes, bytes]], NoneType]</td><td>None</td></tr><tr><td><code>cookies</code></td><td>Union[httpx.Cookies, http.cookiejar.CookieJar, Dict[str, str], List[Tuple[str, str]], NoneType]</td><td>None</td></tr><tr><td><code>auth</code></td><td>See API docs</td><td>internal default</td></tr><tr><td><code>follow_redirects</code></td><td>bool | httpx._client.UseClientDefault</td><td>internal default</td></tr><tr><td><code>timeout</code></td><td>See API docs</td><td>internal default</td></tr><tr><td><code>extensions</code></td><td>Optional[Mapping[str, Any]]</td><td>None</td></tr></tbody></table></details>
+</article>
+<article id="status" data-group="Requests &amp; Responses" data-level="Core" data-aliases="" data-short="Check HTTP results">
+<h2>raise_for_status</h2><p>Separate unsuccessful HTTP responses from transport failures.</p>
+<table class="keys"><tbody><tr><td><code>HTTPStatusError</code></td><td>Non-success response</td></tr><tr><td><code>RequestError</code></td><td>Sending or transport failure</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>try:
+    r = client.get(&quot;/products/7&quot;)
+    r.raise_for_status()
+except httpx.HTTPStatusError as exc:
+    print(exc.response.status_code)</code></pre></div>
+<p class="result"><b>Result</b> Successful responses pass through. Non-2xx responses raise an HTTPStatusError.</p>
+<p class="tip"><b>Watch for</b> Timeouts and connection failures require separate handling.</p>
+</article>
+<article id="timeout" data-group="Reliability" data-level="Intermediate" data-aliases="" data-short="Bound network waits">
+<h2>Timeout</h2><p>Use different limits for establishing a connection, reading a chunk, writing a chunk and waiting for a pool slot.</p>
+<table class="keys"><tbody><tr><td><code>connect</code></td><td>Connection setup</td></tr><tr><td><code>read</code></td><td>Wait between chunks</td></tr><tr><td><code>write</code></td><td>Send a chunk</td></tr><tr><td><code>pool</code></td><td>Wait for an available connection</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>timeout = httpx.Timeout(5.0, connect=2.0)
+r = client.get(&quot;/stock&quot;, timeout=timeout)</code></pre></div>
+<p class="result"><b>Result</b> A stalled read can raise ReadTimeout.</p>
+<p class="tip"><b>Watch for</b> These are phase limits, not a total deadline for the entire operation.</p><details class="params"><summary>Signature parameters · httpx 0.28.1</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>timeout</code></td><td>See API docs</td><td>internal default</td></tr><tr><td><code>connect</code></td><td>None | float | httpx._config.UnsetType</td><td>internal default</td></tr><tr><td><code>read</code></td><td>None | float | httpx._config.UnsetType</td><td>internal default</td></tr><tr><td><code>write</code></td><td>None | float | httpx._config.UnsetType</td><td>internal default</td></tr><tr><td><code>pool</code></td><td>None | float | httpx._config.UnsetType</td><td>internal default</td></tr></tbody></table></details>
+</article>
+<article id="mock" data-group="Reliability" data-level="Intermediate" data-aliases="" data-short="Simulate external responses">
+<h2>MockTransport</h2><p>Supply a handler that returns a synthetic Response for a Request. No external network is needed.</p>
+<table class="keys"><tbody><tr><td><code>handler</code></td><td>Callable accepting a Request</td></tr><tr><td><code>transport</code></td><td>Client transport override</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import httpx
+
+def reply(request):
+    return httpx.Response(200, json={&quot;stock&quot;: 5})
+
+with httpx.Client(transport=httpx.MockTransport(reply)) as c:
+    assert c.get(&quot;https://example.org&quot;).json()[&quot;stock&quot;] == 5</code></pre></div>
+<p class="result"><b>Result</b> Tests can reproduce a supplier response locally.</p>
+<p class="tip"><b>Watch for</b> Add invalid data, unavailable services and timeout cases too.</p>
+</article>
+<article id="retry" data-group="Reliability" data-level="Advanced" data-aliases="" data-short="Retry transient failures">
+<h2>Retries and idempotency</h2><p>Retry only suitable operations within a bounded budget. Use provider-supported idempotency keys for repeatable writes.</p>
+<table class="keys"><tbody><tr><td><code>retries</code></td><td>Connection retries in HTTPTransport</td></tr><tr><td><code>Retry-After</code></td><td>Server delay hint</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>transport = httpx.HTTPTransport(retries=2)
+with httpx.Client(transport=transport) as client:
+    r = client.get(&quot;https://example.org&quot;)</code></pre></div>
+<p class="result"><b>Result</b> The transport can retry connection failures and connect timeouts.</p>
+<p class="tip"><b>Watch for</b> HTTP 429 or 503 handling requires a separate policy. Avoid blindly retrying payments or creations.</p>
+</article>
+<article id="stream" data-group="Reliability" data-level="Advanced" data-aliases="" data-short="Read large bodies">
+<h2>Streaming</h2><p>Use a streaming context to process response bytes without retaining the whole file.</p>
+<table class="keys"><tbody><tr><td><code>method</code></td><td>HTTP verb</td></tr><tr><td><code>url</code></td><td>Destination</td></tr><tr><td><code>chunk_size</code></td><td>Requested chunk size</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>with client.stream(&quot;GET&quot;, &quot;/export&quot;) as response:
+    response.raise_for_status()
+    for chunk in response.iter_bytes(chunk_size=8192):
+        output.write(chunk)</code></pre></div>
+<p class="result"><b>Result</b> Data is written progressively to a binary output stream.</p>
+<p class="tip"><b>Watch for</b> Enforce a byte limit and exit the context to release the connection.</p>
+</article>
+</section></main><dialog id="search"></dialog><dialog id="saved"></dialog><div id="toast" role="status"></div></body></html>

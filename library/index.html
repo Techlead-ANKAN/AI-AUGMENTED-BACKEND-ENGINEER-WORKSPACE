@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Backend Atlas – Backend Atlas</title>
+  <link rel="icon" href="assets/icons/atlas-mark.svg">
+  <link rel="stylesheet" href="assets/css/atlas.css">
+  <script defer src="assets/js/search-index.js"></script>
+  <script defer src="assets/js/atlas.js"></script>
+</head>
+
+<body data-page="index">
+  <header></header>
+  <aside></aside>
+  <main>
+    <section id="home">
+      <h1>Backend Atlas</h1>
+      <p>Look up a symbol, explore a workflow or trace a request through InventoryAPI.</p><button class="find">Search
+        all subjects</button>
+      <div class="subjects"><a class="subject panel" data-slug="fastapi" href="fastapi.library.html">
+          <h2>FastAPI</h2>
+          <p>FastAPI is a modern, high-performance web framework for building APIs with Python, based on standard Python
+            type hints.</p><strong>28 concepts →</strong>
+        </a><a class="subject panel" data-slug="python" href="python.library.html">
+          <h2>Python</h2>
+          <p>Python supplies the types, functions and resource management behind a backend request.</p><strong>14
+            concepts →</strong>
+        </a><a class="subject panel" data-slug="pydantic" href="pydantic.library.html">
+          <h2>Pydantic</h2>
+          <p>Pydantic turns untrusted data into typed Python objects and explains exactly which fields fail validation.
+          </p><strong>13 concepts →</strong>
+        </a><a class="subject panel" data-slug="sqlalchemy" href="sqlalchemy.library.html">
+          <h2>SQLAlchemy</h2>
+          <p>SQLAlchemy maps Python classes to database tables. A session tracks changes and coordinates reads and
+            writes in a transaction.</p><strong>23 concepts →</strong>
+        </a><a class="subject panel" data-slug="postgresql" href="postgresql.library.html">
+          <h2>PostgreSQL</h2>
+          <p>PostgreSQL stores rows in typed tables and enforces constraints even when writes come from different
+            applications.</p><strong>12 concepts →</strong>
+        </a><a class="subject panel" data-slug="alembic" href="alembic.library.html">
+          <h2>Alembic</h2>
+          <p>Alembic tracks database schema changes as a chain of reviewable migration scripts for SQLAlchemy projects.
+          </p><strong>9 concepts →</strong>
+        </a><a class="subject panel" data-slug="authentication" href="authentication.library.html">
+          <h2>Authentication</h2>
+          <p>Authentication establishes identity. Authorization determines whether that identity can act on a particular
+            resource.</p><strong>9 concepts →</strong>
+        </a><a class="subject panel" data-slug="jwt" href="jwt.library.html">
+          <h2>JWT</h2>
+          <p>A signed JSON Web Token carries claims that a service can verify. Its encoded payload remains readable.</p>
+          <strong>8 concepts →</strong>
+        </a><a class="subject panel" data-slug="pytest" href="pytest.library.html">
+          <h2>pytest</h2>
+          <p>pytest discovers Python tests, supplies fixtures and reports which assumptions failed as your application
+            changes.</p><strong>9 concepts →</strong>
+        </a><a class="subject panel" data-slug="httpx" href="httpx.library.html">
+          <h2>HTTPX</h2>
+          <p>HTTPX lets Python services send HTTP requests, reuse connections and inspect status codes and response
+            bodies.</p><strong>9 concepts →</strong>
+        </a><a class="subject panel" data-slug="owasp" href="owasp.library.html">
+          <h2>OWASP</h2>
+          <p>OWASP guidance helps you identify what a caller could misuse and choose safeguards for each API boundary.
+          </p><strong>12 concepts →</strong>
+        </a><a class="subject panel" data-slug="patterns" href="patterns.library.html">
+          <h2>Backend Patterns</h2>
+          <p>Separate HTTP handling, validation, business rules and persistence so each layer can be understood and
+            tested independently.</p><strong>11 concepts →</strong>
+        </a></div>
+    </section>
+  </main>
+  <dialog id="search"></dialog>
+  <dialog id="saved"></dialog>
+  <div id="toast" role="status"></div>
+</body>
+
+</html>

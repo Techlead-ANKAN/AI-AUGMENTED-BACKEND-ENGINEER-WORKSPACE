@@ -1,0 +1,137 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PostgreSQL Library – Backend Atlas</title><link rel="icon" href="assets/icons/atlas-mark.svg"><link rel="stylesheet" href="assets/css/atlas.css">
+<script defer src="assets/js/search-index.js"></script><script defer src="assets/js/atlas.js"></script></head>
+<body data-page="postgresql" data-name="PostgreSQL" data-doc="https://www.postgresql.org/docs/current/" data-version="PostgreSQL 15+"><header></header><aside></aside><main><div class="crumb"></div><div class="hero"><div class="brandicon"></div><div><h1>PostgreSQL Library</h1><p>Practical concepts, examples and visual guides for PostgreSQL.</p></div><a class="version" href="https://www.postgresql.org/docs/current/" target="_blank" rel="noopener">Version: PostgreSQL 15+</a></div>
+<nav id="tabs"></nav>
+<section id="overview">
+<div class="panel intro"><div><h2>What is PostgreSQL?</h2><p>PostgreSQL stores rows in typed tables and enforces constraints even when writes come from different applications.</p><div class="features"><div><b>Tables</b><small>Persist rows</small></div><div><b>SQL</b><small>Query data</small></div><div><b>Keys</b><small>Link records</small></div><div><b>ACID</b><small>Protect writes</small></div></div></div>
+<div class="editor"><div><span>SQL</span><button class="copy">Copy</button></div><pre><code>SELECT id, name, price
+FROM products
+WHERE quantity &gt; 0
+ORDER BY price, id
+LIMIT 10;</code></pre></div></div>
+<div class="row"><div class="panel how"><h2>How PostgreSQL Works</h2><div class="flow"><div class="from">Client|Statement</div><div class="arrow"><span>1</span> Input</div><div class="process"><strong>PostgreSQL Flow</strong><button data-go="select"><b>Read rows</b><small>Select a table</small></button><button data-go="where"><b>Filter</b><small>Match conditions</small></button><button data-go="order"><b>Order</b><small>Resolve tied values</small></button><button data-go="limit"><b>Paginate</b><small>Return a subset</small></button></div><div class="arrow"><span>3</span> Output</div><div class="to">Result|Rows</div></div></div>
+<div class="panel lab"><h3>Try it: Interactive Simulation</h3><div id="simulation"></div></div></div>
+<div class="row lower"><div class="panel"><h3>Commonly Used Components</h3><div class="components" data-links="select,where,order,limit,numeric,transaction"></div></div><div class="panel"><h3>In This Library</h3><ul><li>Keys and numeric types</li><li>Sorting and filtering</li><li>Joins and aggregates</li><li>Transactions and indexes</li></ul></div></div></section>
+<section id="workspace" hidden></section>
+<section id="catalog" hidden>
+<article id="id" data-group="Tables &amp; Types" data-level="Core" data-aliases="" data-short="Identify a row">
+<h2>Primary keys</h2><p>A primary key uniquely identifies a row and disallows nulls. Identity generation supplies values independently of row order.</p>
+<table class="keys"><tbody><tr><td><code>GENERATED ALWAYS</code></td><td>Database supplies new IDs</td></tr><tr><td><code>PRIMARY KEY</code></td><td>One unique identity per row</td></tr></tbody></table>
+<div class="editor"><div><span>SQL</span><button class="copy">Copy</button></div><pre><code>CREATE TABLE samples (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name text NOT NULL
+);</code></pre></div>
+<p class="result"><b>Result</b> Inserts can omit the ID column.</p>
+<p class="tip"><b>Watch for</b> Deleted or rolled-back IDs may leave gaps. Never renumber surviving products for display.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/models/product.py · L4–13 → Product.id · integer primary key, illustrative identity syntax</summary><pre> 4  class Product(Base):
+ 5      __tablename__ = &quot;products&quot;
+ 7      id=Column(Integer, primary_key=True, autoincrement=True)
+ 8      name=Column(String(100), nullable=False)
+ 9      description=Column(Text, nullable=True)
+10      price=Column(Numeric(10,2), nullable=False)
+11      quantity=Column(Integer, nullable=False, default=0)
+12      category=Column(String(50), nullable=False)
+13      is_available=Column(Boolean, nullable=False, default=True)</pre></details>
+</article>
+<article id="numeric" data-group="Tables &amp; Types" data-level="Core" data-aliases="" data-short="Store precise amounts">
+<h2>NUMERIC</h2><p>Use fixed precision for prices that must avoid floating point approximation.</p>
+<table class="keys"><tbody><tr><td><code>precision</code></td><td>10 total digits</td></tr><tr><td><code>scale</code></td><td>2 fractional digits</td></tr></tbody></table>
+<div class="editor"><div><span>SQL</span><button class="copy">Copy</button></div><pre><code>SELECT CAST(19.995 AS numeric(10,2));</code></pre></div>
+<p class="result"><b>Result</b> The result rounds to 20.00.</p>
+<p class="tip"><b>Watch for</b> PostgreSQL may round to fit a scale where request validation would reject the extra digits.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/models/product.py · L4–13 → Product.price → Numeric(10,2)</summary><pre> 4  class Product(Base):
+ 5      __tablename__ = &quot;products&quot;
+ 7      id=Column(Integer, primary_key=True, autoincrement=True)
+ 8      name=Column(String(100), nullable=False)
+ 9      description=Column(Text, nullable=True)
+10      price=Column(Numeric(10,2), nullable=False)
+11      quantity=Column(Integer, nullable=False, default=0)
+12      category=Column(String(50), nullable=False)
+13      is_available=Column(Boolean, nullable=False, default=True)</pre></details>
+</article>
+<article id="constraints" data-group="Tables &amp; Types" data-level="Intermediate" data-aliases="" data-short="Protect stored data">
+<h2>Constraints</h2><p>Keep essential rules in the database alongside application checks.</p>
+<table class="keys"><tbody><tr><td><code>NOT NULL</code></td><td>Require a value</td></tr><tr><td><code>CHECK</code></td><td>Reject false conditions</td></tr><tr><td><code>UNIQUE</code></td><td>Disallow duplicates under the chosen null rules</td></tr></tbody></table>
+<div class="editor"><div><span>SQL</span><button class="copy">Copy</button></div><pre><code>CREATE TABLE stock (
+    sku text UNIQUE NOT NULL,
+    quantity integer NOT NULL CHECK (quantity &gt;= 0)
+);</code></pre></div>
+<p class="result"><b>Result</b> A negative quantity is rejected on insert or update.</p>
+<p class="tip"><b>Watch for</b> A CHECK alone can allow NULL when its expression is unknown.</p>
+</article>
+<article id="select" data-group="Reading Rows" data-level="Core" data-aliases="" data-short="Choose columns">
+<h2>SELECT</h2><p>Project the exact fields needed by a report or endpoint.</p>
+<table class="keys"><tbody><tr><td><code>SELECT</code></td><td>Output expressions</td></tr><tr><td><code>FROM</code></td><td>Source relation</td></tr></tbody></table>
+<div class="editor"><div><span>SQL</span><button class="copy">Copy</button></div><pre><code>SELECT id, name FROM products;</code></pre></div>
+<p class="result"><b>Result</b> One result row per matching product.</p>
+<p class="tip"><b>Watch for</b> Row order is unspecified without ORDER BY.</p>
+</article>
+<article id="where" data-group="Reading Rows" data-level="Core" data-aliases="" data-short="Filter records">
+<h2>WHERE</h2><p>Keep only rows for which a predicate is true.</p>
+<table class="keys"><tbody><tr><td><code>ILIKE</code></td><td>Case-insensitive pattern</td></tr><tr><td><code>IS NULL</code></td><td>Test for a missing value</td></tr></tbody></table>
+<div class="editor"><div><span>SQL</span><button class="copy">Copy</button></div><pre><code>SELECT name FROM products
+WHERE name ILIKE &#x27;%fan%&#x27; AND is_available;</code></pre></div>
+<p class="result"><b>Result</b> Only available products whose names contain fan are returned.</p>
+<p class="tip"><b>Watch for</b> Use bound parameters when the search term comes from a user.</p>
+</article>
+<article id="order" data-group="Reading Rows" data-level="Core" data-aliases="" data-short="Set result order">
+<h2>ORDER BY</h2><p>Sort by several keys to get a predictable page boundary.</p>
+<table class="keys"><tbody><tr><td><code>ASC</code></td><td>Ascending by default</td></tr><tr><td><code>DESC</code></td><td>Descending</td></tr><tr><td><code>NULLS LAST</code></td><td>Put nulls at the end</td></tr></tbody></table>
+<div class="editor"><div><span>SQL</span><button class="copy">Copy</button></div><pre><code>SELECT id, price FROM products
+ORDER BY price DESC, id DESC;</code></pre></div>
+<p class="result"><b>Result</b> More expensive products appear first, ties ordered by ID.</p>
+<p class="tip"><b>Watch for</b> A price alone may repeat. Always define how to resolve ties.</p>
+</article>
+<article id="limit" data-group="Reading Rows" data-level="Core" data-aliases="" data-short="Page through rows">
+<h2>LIMIT &amp; OFFSET</h2><p>Limit controls page size while offset discards preceding rows.</p>
+<table class="keys"><tbody><tr><td><code>LIMIT</code></td><td>Rows to keep</td></tr><tr><td><code>OFFSET</code></td><td>Rows to skip</td></tr></tbody></table>
+<div class="editor"><div><span>SQL</span><button class="copy">Copy</button></div><pre><code>SELECT id FROM products
+ORDER BY id LIMIT 10 OFFSET 20;</code></pre></div>
+<p class="result"><b>Result</b> Returns positions 21 through 30, if present.</p>
+<p class="tip"><b>Watch for</b> Concurrent updates may shift page boundaries between requests.</p>
+</article>
+<article id="join" data-group="Reading Rows" data-level="Intermediate" data-aliases="" data-short="Combine tables">
+<h2>LEFT JOIN</h2><p>Match rows using a key while keeping unmatched rows from the left table.</p>
+<table class="keys"><tbody><tr><td><code>ON</code></td><td>Join condition</td></tr><tr><td><code>LEFT</code></td><td>Retain unmatched left rows</td></tr></tbody></table>
+<div class="editor"><div><span>SQL</span><button class="copy">Copy</button></div><pre><code>SELECT p.name, s.name AS supplier
+FROM products p LEFT JOIN suppliers s
+ON s.id = p.supplier_id;</code></pre></div>
+<p class="result"><b>Result</b> In a schema with suppliers, a product without a supplier produces a null supplier name.</p>
+<p class="tip"><b>Watch for</b> Filtering right-side columns in WHERE can remove unmatched rows.</p>
+</article>
+<article id="group" data-group="Reading Rows" data-level="Intermediate" data-aliases="" data-short="Summarize categories">
+<h2>GROUP BY</h2><p>Aggregate many records into a summary per group.</p>
+<table class="keys"><tbody><tr><td><code>COUNT(*)</code></td><td>Count rows</td></tr><tr><td><code>SUM</code></td><td>Total values</td></tr><tr><td><code>HAVING</code></td><td>Filter aggregated groups</td></tr></tbody></table>
+<div class="editor"><div><span>SQL</span><button class="copy">Copy</button></div><pre><code>SELECT category, SUM(quantity) AS stock
+FROM products GROUP BY category
+HAVING SUM(quantity) &gt; 0;</code></pre></div>
+<p class="result"><b>Result</b> One row per category with positive total stock.</p>
+<p class="tip"><b>Watch for</b> Use WHERE for input rows and HAVING for aggregate conditions.</p>
+</article>
+<article id="transaction" data-group="Transactions &amp; Performance" data-level="Intermediate" data-aliases="" data-short="Group changes">
+<h2>Transactions</h2><p>BEGIN starts a transaction block. COMMIT accepts it and ROLLBACK discards uncommitted changes.</p>
+<table class="keys"><tbody><tr><td><code>BEGIN</code></td><td>Start</td></tr><tr><td><code>ROLLBACK</code></td><td>Cancel</td></tr><tr><td><code>COMMIT</code></td><td>Finish</td></tr></tbody></table>
+<div class="editor"><div><span>SQL</span><button class="copy">Copy</button></div><pre><code>BEGIN;
+SELECT count(*) FROM products;
+ROLLBACK;</code></pre></div>
+<p class="result"><b>Result</b> The transaction ends without retaining its changes.</p>
+<p class="tip"><b>Watch for</b> After a database error, abort the failed transaction or roll back to a savepoint before continuing.</p>
+</article>
+<article id="index" data-group="Transactions &amp; Performance" data-level="Advanced" data-aliases="" data-short="Inspect a query plan">
+<h2>Indexes and EXPLAIN</h2><p>A matching B-tree index can help ordered queries with selective filters. Inspect the plan to see what the optimizer chose.</p>
+<table class="keys"><tbody><tr><td><code>EXPLAIN</code></td><td>Estimated plan</td></tr><tr><td><code>ANALYZE</code></td><td>Execute and measure</td></tr><tr><td><code>BUFFERS</code></td><td>Show buffer use</td></tr></tbody></table>
+<div class="editor"><div><span>SQL</span><button class="copy">Copy</button></div><pre><code>EXPLAIN SELECT id FROM products
+WHERE category = &#x27;Electronics&#x27;
+ORDER BY price, id LIMIT 10;</code></pre></div>
+<p class="result"><b>Result</b> A candidate index would start with category, price and id.</p>
+<p class="tip"><b>Watch for</b> EXPLAIN ANALYZE executes the statement. Indexes also cost space and write time.</p>
+</article>
+<article id="lock" data-group="Transactions &amp; Performance" data-level="Advanced" data-aliases="" data-short="Prevent overselling">
+<h2>Atomic stock updates</h2><p>Guard a single stock decrement in the same statement as the write.</p>
+<table class="keys"><tbody><tr><td><code>WHERE</code></td><td>Require enough stock</td></tr><tr><td><code>RETURNING</code></td><td>Read the affected row</td></tr></tbody></table>
+<div class="editor"><div><span>SQL</span><button class="copy">Copy</button></div><pre><code>UPDATE products SET quantity = quantity - 1
+WHERE id = 7 AND quantity &gt;= 1
+RETURNING quantity;</code></pre></div>
+<p class="result"><b>Result</b> One returned row indicates success. No rows means missing or insufficient stock.</p>
+<p class="tip"><b>Watch for</b> This example changes data. Use a practice transaction and keep any availability rules consistent.</p>
+</article>
+</section></main><dialog id="search"></dialog><dialog id="saved"></dialog><div id="toast" role="status"></div></body></html>

@@ -1,0 +1,403 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FastAPI Library – Backend Atlas</title><link rel="icon" href="assets/icons/atlas-mark.svg"><link rel="stylesheet" href="assets/css/atlas.css">
+<script defer src="assets/js/search-index.js"></script><script defer src="assets/js/atlas.js"></script></head>
+<body data-page="fastapi" data-name="FastAPI" data-doc="https://fastapi.tiangolo.com/reference/" data-version="FastAPI 0.115+"><header></header><aside></aside><main><div class="crumb"></div><div class="hero"><div class="brandicon"></div><div><h1>FastAPI Library</h1><p>Practical concepts, examples and visual guides for FastAPI.</p></div><a class="version" href="https://fastapi.tiangolo.com/reference/" target="_blank" rel="noopener">Version: FastAPI 0.115+</a></div>
+<nav id="tabs"></nav>
+<section id="overview">
+<div class="panel intro"><div><h2>What is FastAPI?</h2><p>FastAPI is a modern, high-performance web framework for building APIs with Python, based on standard Python type hints.</p><div class="features"><div><b>Fast</b><small>ASGI and async support</small></div><div><b>Type-Safe</b><small>Built on Python type hints</small></div><div><b>Auto Docs</b><small>Interactive Swagger UI and ReDoc</small></div><div><b>Developer Friendly</b><small>Clean, modern syntax</small></div></div></div>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get(&quot;/&quot;)
+def read_root():
+    return {&quot;message&quot;: &quot;Hello, FastAPI!&quot;}</code></pre></div></div>
+<div class="row"><div class="panel how"><h2>How FastAPI Works</h2><div class="flow"><div class="from">Client|HTTP Request</div><div class="arrow"><span>1</span> Input</div><div class="process"><strong>FastAPI Application</strong><button data-go="path-operations"><b>Routing</b><small>Find matching path</small></button><button data-go="depends"><b>Dependency Injection</b><small>Resolve dependencies</small></button><button data-go="fastapi"><b>Execute Handler</b><small>Run your function</small></button><button data-go="response-model"><b>Create Response</b><small>Return data as JSON</small></button></div><div class="arrow"><span>3</span> Output</div><div class="to">JSON Response|to Client</div></div></div>
+<div class="panel lab"><h3>Try it: Interactive Simulation</h3><div id="simulation"></div></div></div>
+<div class="row lower"><div class="panel"><h3>Commonly Used Components</h3><div class="components" data-links="fastapi,router,depends,path,query,response-model"></div></div><div class="panel"><h3>In This Library</h3><ul><li>Core and advanced FastAPI concepts</li><li>Examples and visual simulations</li><li>Real usage from InventoryAPI</li><li>Best practices and common mistakes</li></ul></div></div></section>
+<section id="workspace" hidden></section>
+<section id="catalog" hidden>
+<article id="fastapi" data-group="Core Concepts" data-level="Core" data-aliases="" data-short="Create the app instance">
+<h2>FastAPI</h2><p>FastAPI() builds the ASGI application that a server calls for each HTTP request. Create it once in the entry module.</p>
+<table class="keys"><tbody><tr><td><code>title</code></td><td>Name shown in docs</td></tr><tr><td><code>docs_url</code></td><td>Swagger path, normally /docs</td></tr><tr><td><code>lifespan</code></td><td>Optional startup and shutdown context</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi import FastAPI
+app = FastAPI(title=&quot;Inventory&quot;)</code></pre></div>
+<p class="result"><b>Result</b> An app ready for route registration. Run uvicorn app.main:app from the project root.</p>
+<p class="tip"><b>Watch for</b> The first app in app.main is a package. The final app is the object inside main.py.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/main.py · L1–11 → app = FastAPI()</summary><pre> 1  from fastapi import FastAPI, Depends
+ 2  from sqlalchemy.orm import Session
+ 3  from app.database import Base, engine, get_db
+ 4  from app.models.product import Product
+ 5  from app.routers import product as product_router
+ 7  app = FastAPI()
+ 9  Base.metadata.create_all(bind=engine)
+11  app.include_router(product_router.router)</pre></details><details class="params"><summary>Signature parameters · fastapi 0.141.1</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>debug</code></td><td>bool</td><td>False</td></tr><tr><td><code>routes</code></td><td>list[starlette.routing.BaseRoute] | None</td><td>None</td></tr><tr><td><code>title</code></td><td>str</td><td>&#x27;FastAPI&#x27;</td></tr><tr><td><code>summary</code></td><td>str | None</td><td>None</td></tr><tr><td><code>description</code></td><td>str</td><td>&#x27;&#x27;</td></tr><tr><td><code>version</code></td><td>str</td><td>&#x27;0.1.0&#x27;</td></tr><tr><td><code>openapi_url</code></td><td>str | None</td><td>&#x27;/openapi.json&#x27;</td></tr><tr><td><code>openapi_tags</code></td><td>list[dict[str, Any]] | None</td><td>None</td></tr><tr><td><code>servers</code></td><td>list[dict[str, str | Any]] | None</td><td>None</td></tr><tr><td><code>dependencies</code></td><td>collections.abc.Sequence[fastapi.params.Depends] | None</td><td>None</td></tr><tr><td><code>default_response_class</code></td><td>type[starlette.responses.Response]</td><td>internal default</td></tr><tr><td><code>redirect_slashes</code></td><td>bool</td><td>True</td></tr><tr><td><code>docs_url</code></td><td>str | None</td><td>&#x27;/docs&#x27;</td></tr><tr><td><code>redoc_url</code></td><td>str | None</td><td>&#x27;/redoc&#x27;</td></tr><tr><td><code>swagger_ui_oauth2_redirect_url</code></td><td>str | None</td><td>&#x27;/docs/oauth2-redirect&#x27;</td></tr><tr><td><code>swagger_ui_init_oauth</code></td><td>dict[str, Any] | None</td><td>None</td></tr><tr><td><code>middleware</code></td><td>collections.abc.Sequence[starlette.middleware.Middleware] | None</td><td>None</td></tr><tr><td><code>exception_handlers</code></td><td>See API docs</td><td>None</td></tr><tr><td><code>on_startup</code></td><td>collections.abc.Sequence[collections.abc.Callable[[], Any]] | None</td><td>None</td></tr><tr><td><code>on_shutdown</code></td><td>collections.abc.Sequence[collections.abc.Callable[[], Any]] | None</td><td>None</td></tr><tr><td><code>lifespan</code></td><td>See API docs</td><td>None</td></tr><tr><td><code>terms_of_service</code></td><td>str | None</td><td>None</td></tr><tr><td><code>contact</code></td><td>dict[str, str | Any] | None</td><td>None</td></tr><tr><td><code>license_info</code></td><td>dict[str, str | Any] | None</td><td>None</td></tr><tr><td><code>openapi_prefix</code></td><td>str</td><td>&#x27;&#x27;</td></tr><tr><td><code>root_path</code></td><td>str</td><td>&#x27;&#x27;</td></tr><tr><td><code>root_path_in_servers</code></td><td>bool</td><td>True</td></tr><tr><td><code>responses</code></td><td>dict[int | str, dict[str, Any]] | None</td><td>None</td></tr><tr><td><code>callbacks</code></td><td>list[starlette.routing.BaseRoute] | None</td><td>None</td></tr><tr><td><code>webhooks</code></td><td>fastapi.routing.APIRouter | None</td><td>None</td></tr><tr><td><code>deprecated</code></td><td>bool | None</td><td>None</td></tr><tr><td><code>include_in_schema</code></td><td>bool</td><td>True</td></tr><tr><td><code>swagger_ui_parameters</code></td><td>dict[str, Any] | None</td><td>None</td></tr><tr><td><code>generate_unique_id_function</code></td><td>collections.abc.Callable[[fastapi.routing.APIRoute], str]</td><td>internal default</td></tr><tr><td><code>separate_input_output_schemas</code></td><td>bool</td><td>True</td></tr><tr><td><code>openapi_external_docs</code></td><td>dict[str, Any] | None</td><td>None</td></tr><tr><td><code>strict_content_type</code></td><td>bool</td><td>True</td></tr><tr><td><code>extra</code></td><td>Any</td><td>variadic</td></tr></tbody></table></details>
+</article>
+<article id="router" data-group="Core Concepts" data-level="Core" data-aliases="include_router()" data-short="Organize routes into modules">
+<h2>APIRouter</h2><p>Group related path operations before registering them with the application. Router and operation paths combine.</p>
+<table class="keys"><tbody><tr><td><code>prefix</code></td><td>Shared path, default empty</td></tr><tr><td><code>tags</code></td><td>OpenAPI groups</td></tr><tr><td><code>dependencies</code></td><td>Checks for all routes</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi import APIRouter
+router = APIRouter(prefix=&quot;/products&quot;, tags=[&quot;Products&quot;])
+# Define routes first, then in main.py
+app.include_router(router)</code></pre></div>
+<p class="result"><b>Result</b> A route declared with an empty path now responds at /products.</p>
+<p class="tip"><b>Watch for</b> Use a leading slash and omit the trailing slash on a nonempty prefix.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/routers/product.py · L9–22 → router → app/main.py → app.include_router(product_router.router)</summary><pre> 9  router = APIRouter(
+10      prefix=&quot;/products&quot;,
+11      tags=[&quot;Products&quot;]
+12  )
+15  @router.post(
+16      &quot;&quot;,
+17      response_model=ProductResponse,
+18      status_code=status.HTTP_201_CREATED
+19  )
+21  def create_product(product: ProductCreate, db: session = Depends(get_db)):
+22      return product_service.create_product(db, product)</pre></details><details class="params"><summary>Signature parameters · fastapi 0.141.1</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>prefix</code></td><td>str</td><td>&#x27;&#x27;</td></tr><tr><td><code>tags</code></td><td>list[str | enum.Enum] | None</td><td>None</td></tr><tr><td><code>dependencies</code></td><td>collections.abc.Sequence[fastapi.params.Depends] | None</td><td>None</td></tr><tr><td><code>default_response_class</code></td><td>type[starlette.responses.Response]</td><td>internal default</td></tr><tr><td><code>responses</code></td><td>dict[int | str, dict[str, Any]] | None</td><td>None</td></tr><tr><td><code>callbacks</code></td><td>list[starlette.routing.BaseRoute] | None</td><td>None</td></tr><tr><td><code>routes</code></td><td>list[starlette.routing.BaseRoute] | None</td><td>None</td></tr><tr><td><code>redirect_slashes</code></td><td>bool</td><td>True</td></tr><tr><td><code>default</code></td><td>See API docs</td><td>None</td></tr><tr><td><code>dependency_overrides_provider</code></td><td>Any | None</td><td>None</td></tr><tr><td><code>route_class</code></td><td>type[fastapi.routing.APIRoute]</td><td>&lt;class &#x27;fastapi.routing.APIRoute&#x27;&gt;</td></tr><tr><td><code>on_startup</code></td><td>collections.abc.Sequence[collections.abc.Callable[[], Any]] | None</td><td>None</td></tr><tr><td><code>on_shutdown</code></td><td>collections.abc.Sequence[collections.abc.Callable[[], Any]] | None</td><td>None</td></tr><tr><td><code>lifespan</code></td><td>See API docs</td><td>None</td></tr><tr><td><code>deprecated</code></td><td>bool | None</td><td>None</td></tr><tr><td><code>include_in_schema</code></td><td>bool</td><td>True</td></tr><tr><td><code>generate_unique_id_function</code></td><td>collections.abc.Callable[[fastapi.routing.APIRoute], str]</td><td>internal default</td></tr><tr><td><code>strict_content_type</code></td><td>bool</td><td>internal default</td></tr></tbody></table></details>
+</article>
+<article id="path-operations" data-group="Core Concepts" data-level="Core" data-aliases="" data-short="Bind a method to a URL">
+<h2>Path Operations</h2><p>A decorator registers a Python function for a path and HTTP method. A path placeholder supplies a value by name.</p>
+<table class="keys"><tbody><tr><td><code>path</code></td><td>Required route pattern</td></tr><tr><td><code>status_code</code></td><td>Success status</td></tr><tr><td><code>response_model</code></td><td>Output shape</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>@app.get(&quot;/products/{product_id}&quot;)
+def read_product(product_id: int):
+    return {&quot;id&quot;: product_id}</code></pre></div>
+<p class="result"><b>Result</b> GET /products/7 returns an object containing integer 7.</p>
+<p class="tip"><b>Watch for</b> Put static paths such as /products/new before a variable path that would also match them.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/routers/product.py · L9–22 → @router.post(&quot;&quot;) → create_product</summary><pre> 9  router = APIRouter(
+10      prefix=&quot;/products&quot;,
+11      tags=[&quot;Products&quot;]
+12  )
+15  @router.post(
+16      &quot;&quot;,
+17      response_model=ProductResponse,
+18      status_code=status.HTTP_201_CREATED
+19  )
+21  def create_product(product: ProductCreate, db: session = Depends(get_db)):
+22      return product_service.create_product(db, product)</pre></details><details class="params"><summary>Signature parameters · fastapi 0.141.1</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>path</code></td><td>str</td><td>required</td></tr><tr><td><code>response_model</code></td><td>Any</td><td>internal default</td></tr><tr><td><code>status_code</code></td><td>int | None</td><td>None</td></tr><tr><td><code>tags</code></td><td>list[str | enum.Enum] | None</td><td>None</td></tr><tr><td><code>dependencies</code></td><td>collections.abc.Sequence[fastapi.params.Depends] | None</td><td>None</td></tr><tr><td><code>summary</code></td><td>str | None</td><td>None</td></tr><tr><td><code>description</code></td><td>str | None</td><td>None</td></tr><tr><td><code>response_description</code></td><td>str</td><td>&#x27;Successful Response&#x27;</td></tr><tr><td><code>responses</code></td><td>dict[int | str, dict[str, Any]] | None</td><td>None</td></tr><tr><td><code>deprecated</code></td><td>bool | None</td><td>None</td></tr><tr><td><code>operation_id</code></td><td>str | None</td><td>None</td></tr><tr><td><code>response_model_include</code></td><td>See API docs</td><td>None</td></tr><tr><td><code>response_model_exclude</code></td><td>See API docs</td><td>None</td></tr><tr><td><code>response_model_by_alias</code></td><td>bool</td><td>True</td></tr><tr><td><code>response_model_exclude_unset</code></td><td>bool</td><td>False</td></tr><tr><td><code>response_model_exclude_defaults</code></td><td>bool</td><td>False</td></tr><tr><td><code>response_model_exclude_none</code></td><td>bool</td><td>False</td></tr><tr><td><code>include_in_schema</code></td><td>bool</td><td>True</td></tr><tr><td><code>response_class</code></td><td>type[starlette.responses.Response]</td><td>internal default</td></tr><tr><td><code>name</code></td><td>str | None</td><td>None</td></tr><tr><td><code>callbacks</code></td><td>list[starlette.routing.BaseRoute] | None</td><td>None</td></tr><tr><td><code>openapi_extra</code></td><td>dict[str, Any] | None</td><td>None</td></tr><tr><td><code>generate_unique_id_function</code></td><td>collections.abc.Callable[[fastapi.routing.APIRoute], str]</td><td>internal default</td></tr></tbody></table></details>
+</article>
+<article id="depends" data-group="Core Concepts" data-level="Core" data-aliases="get_db Depends()" data-short="Inject and manage dependencies">
+<h2>Depends</h2><p>FastAPI calls the dependency, resolves its own inputs and injects the result into the handler. A yield dependency can close resources in finally.</p>
+<table class="keys"><tbody><tr><td><code>dependency</code></td><td>Callable or inferred from the annotation</td></tr><tr><td><code>use_cache</code></td><td>True reuses a result within this request</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi import Depends
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+@router.get(&quot;/&quot;)
+def list_products(db=Depends(get_db)):
+    return db.query(Product).all()</code></pre></div>
+<p class="result"><b>Result</b> One session is available to the route. Cleanup runs when the dependency exits.</p>
+<p class="tip"><b>Watch for</b> Pass get_db itself. Calling get_db() here would create a generator object too early. Cleanup timing varies by FastAPI version and scope.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/routers/product.py · L9–22 → create_product → Depends(get_db) → app/database.py</summary><pre> 9  router = APIRouter(
+10      prefix=&quot;/products&quot;,
+11      tags=[&quot;Products&quot;]
+12  )
+15  @router.post(
+16      &quot;&quot;,
+17      response_model=ProductResponse,
+18      status_code=status.HTTP_201_CREATED
+19  )
+21  def create_product(product: ProductCreate, db: session = Depends(get_db)):
+22      return product_service.create_product(db, product)</pre></details><details class="params"><summary>Signature parameters · fastapi 0.141.1</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>dependency</code></td><td>collections.abc.Callable[..., Any] | None</td><td>None</td></tr><tr><td><code>use_cache</code></td><td>bool</td><td>True</td></tr><tr><td><code>scope</code></td><td>Optional[Literal[&#x27;function&#x27;, &#x27;request&#x27;]]</td><td>None</td></tr></tbody></table></details>
+</article>
+<article id="request" data-group="Core Concepts" data-level="Core" data-aliases="" data-short="Inspect raw HTTP details">
+<h2>Request &amp; Response</h2><p>Inject Request for incoming metadata and Response for outgoing headers while keeping the normal return value.</p>
+<table class="keys"><tbody><tr><td><code>request.headers</code></td><td>Case-insensitive incoming fields</td></tr><tr><td><code>response.headers</code></td><td>Mutable outgoing fields</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi import Request, Response
+
+@app.get(&quot;/info&quot;)
+def info(request: Request, response: Response):
+    response.headers[&quot;X-Source&quot;] = &quot;catalog&quot;
+    return {&quot;client&quot;: request.headers.get(&quot;user-agent&quot;)}</code></pre></div>
+<p class="result"><b>Result</b> A JSON body and a separate X-Source response header.</p>
+<p class="tip"><b>Watch for</b> Raw request access bypasses automatic validation for whatever you read manually.</p>
+</article>
+<article id="status" data-group="Core Concepts" data-level="Core" data-aliases="" data-short="Signal the HTTP outcome">
+<h2>Status Codes</h2><p>Use named integer constants so the meaning of success and failure stays visible beside the code.</p>
+<table class="keys"><tbody><tr><td><code>200</code></td><td>OK</td></tr><tr><td><code>201</code></td><td>Created</td></tr><tr><td><code>204</code></td><td>No response body</td></tr><tr><td><code>404</code></td><td>Missing resource</td></tr><tr><td><code>422</code></td><td>Invalid request data by default</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi import status
+
+@router.post(&quot;&quot;, status_code=status.HTTP_201_CREATED)
+def create(product: ProductCreate):
+    return product</code></pre></div>
+<p class="result"><b>Result</b> A successful creation handler reports 201. The application still has to persist the data.</p>
+<p class="tip"><b>Watch for</b> Use HTTP_404_NOT_FOUND for missing products. HTTP_200_NOT_FOUND does not exist.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/routers/product.py · L9–22 → status.HTTP_201_CREATED</summary><pre> 9  router = APIRouter(
+10      prefix=&quot;/products&quot;,
+11      tags=[&quot;Products&quot;]
+12  )
+15  @router.post(
+16      &quot;&quot;,
+17      response_model=ProductResponse,
+18      status_code=status.HTTP_201_CREATED
+19  )
+21  def create_product(product: ProductCreate, db: session = Depends(get_db)):
+22      return product_service.create_product(db, product)</pre></details>
+</article>
+<article id="path" data-group="Request Validation" data-level="Core" data-aliases="" data-short="Capture values from the URL">
+<h2>Path Params</h2><p>Path adds constraints to a required URL segment. FastAPI parses text into the annotated type before your handler runs.</p>
+<table class="keys"><tbody><tr><td><code>gt</code></td><td>Strict lower bound</td></tr><tr><td><code>ge</code></td><td>Inclusive lower bound</td></tr><tr><td><code>title</code></td><td>Label for docs</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi import Path
+
+@app.get(&quot;/items/{item_id}&quot;)
+def item(item_id: int = Path(gt=0)):
+    return {&quot;id&quot;: item_id}</code></pre></div>
+<p class="result"><b>Result</b> A segment of 0 fails with 422. A missing segment will usually miss the route entirely.</p>
+<p class="tip"><b>Watch for</b> The argument name must agree with the placeholder unless you declare an alias.</p><details class="params"><summary>Signature parameters · fastapi 0.141.1</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>default</code></td><td>Any</td><td>Ellipsis</td></tr><tr><td><code>default_factory</code></td><td>collections.abc.Callable[[], Any] | None</td><td>internal default</td></tr><tr><td><code>alias</code></td><td>str | None</td><td>None</td></tr><tr><td><code>alias_priority</code></td><td>int | None</td><td>internal default</td></tr><tr><td><code>validation_alias</code></td><td>str | pydantic.aliases.AliasPath | pydantic.aliases.AliasChoices | None</td><td>None</td></tr><tr><td><code>serialization_alias</code></td><td>str | None</td><td>None</td></tr><tr><td><code>title</code></td><td>str | None</td><td>None</td></tr><tr><td><code>description</code></td><td>str | None</td><td>None</td></tr><tr><td><code>gt</code></td><td>float | None</td><td>None</td></tr><tr><td><code>ge</code></td><td>float | None</td><td>None</td></tr><tr><td><code>lt</code></td><td>float | None</td><td>None</td></tr><tr><td><code>le</code></td><td>float | None</td><td>None</td></tr><tr><td><code>min_length</code></td><td>int | None</td><td>None</td></tr><tr><td><code>max_length</code></td><td>int | None</td><td>None</td></tr><tr><td><code>pattern</code></td><td>str | None</td><td>None</td></tr><tr><td><code>regex</code></td><td>str | None</td><td>None</td></tr><tr><td><code>discriminator</code></td><td>str | None</td><td>None</td></tr><tr><td><code>strict</code></td><td>bool | None</td><td>internal default</td></tr><tr><td><code>multiple_of</code></td><td>float | None</td><td>internal default</td></tr><tr><td><code>allow_inf_nan</code></td><td>bool | None</td><td>internal default</td></tr><tr><td><code>max_digits</code></td><td>int | None</td><td>internal default</td></tr><tr><td><code>decimal_places</code></td><td>int | None</td><td>internal default</td></tr><tr><td><code>examples</code></td><td>list[Any] | None</td><td>None</td></tr><tr><td><code>example</code></td><td>Any | None</td><td>internal default</td></tr><tr><td><code>openapi_examples</code></td><td>dict[str, fastapi.openapi.models.Example] | None</td><td>None</td></tr><tr><td><code>deprecated</code></td><td>typing_extensions.deprecated | str | bool | None</td><td>None</td></tr><tr><td><code>include_in_schema</code></td><td>bool</td><td>True</td></tr><tr><td><code>json_schema_extra</code></td><td>dict[str, Any] | None</td><td>None</td></tr><tr><td><code>extra</code></td><td>Any</td><td>variadic</td></tr></tbody></table></details>
+</article>
+<article id="query" data-group="Request Validation" data-level="Core" data-aliases="Query() query parameters" data-short="Read optional query values">
+<h2>Query Params</h2><p>Query describes a value after the question mark. Combine defaults, types and bounds to validate client input before the service sees it.</p>
+<table class="keys"><tbody><tr><td><code>default</code></td><td>Fallback when omitted</td></tr><tr><td><code>ge</code></td><td>Minimum inclusive</td></tr><tr><td><code>le</code></td><td>Maximum inclusive</td></tr><tr><td><code>alias</code></td><td>External name</td></tr><tr><td><code>min_length</code></td><td>Minimum text length</td></tr><tr><td><code>pattern</code></td><td>Regex constraint</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi import Query
+from typing import Literal
+
+@router.get(&quot;/&quot;)
+def products(page: int = Query(1, ge=1),
+             limit: int = Query(10, ge=1, le=100),
+             sort_by: Literal[&quot;id&quot;, &quot;price&quot;] = Query(&quot;id&quot;)):
+    return {&quot;offset&quot;: (page - 1) * limit, &quot;sort&quot;: sort_by}</code></pre></div>
+<p class="result"><b>Result</b> ?page=3&amp;limit=10&amp;sort_by=price gives offset 20 and sort price.</p>
+<p class="tip"><b>Watch for</b> An empty query value differs from an omitted parameter. Prefer is not None for optional Boolean filters.</p><p class="evidence"><b>InventoryAPI</b> · app/routers/product.py · later GET snippet → <code>get_all_products → sort_by, page, limit</code></p><details class="params"><summary>Signature parameters · fastapi 0.141.1</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>default</code></td><td>Any</td><td>unset</td></tr><tr><td><code>default_factory</code></td><td>collections.abc.Callable[[], Any] | None</td><td>internal default</td></tr><tr><td><code>alias</code></td><td>str | None</td><td>None</td></tr><tr><td><code>alias_priority</code></td><td>int | None</td><td>internal default</td></tr><tr><td><code>validation_alias</code></td><td>str | pydantic.aliases.AliasPath | pydantic.aliases.AliasChoices | None</td><td>None</td></tr><tr><td><code>serialization_alias</code></td><td>str | None</td><td>None</td></tr><tr><td><code>title</code></td><td>str | None</td><td>None</td></tr><tr><td><code>description</code></td><td>str | None</td><td>None</td></tr><tr><td><code>gt</code></td><td>float | None</td><td>None</td></tr><tr><td><code>ge</code></td><td>float | None</td><td>None</td></tr><tr><td><code>lt</code></td><td>float | None</td><td>None</td></tr><tr><td><code>le</code></td><td>float | None</td><td>None</td></tr><tr><td><code>min_length</code></td><td>int | None</td><td>None</td></tr><tr><td><code>max_length</code></td><td>int | None</td><td>None</td></tr><tr><td><code>pattern</code></td><td>str | None</td><td>None</td></tr><tr><td><code>regex</code></td><td>str | None</td><td>None</td></tr><tr><td><code>discriminator</code></td><td>str | None</td><td>None</td></tr><tr><td><code>strict</code></td><td>bool | None</td><td>internal default</td></tr><tr><td><code>multiple_of</code></td><td>float | None</td><td>internal default</td></tr><tr><td><code>allow_inf_nan</code></td><td>bool | None</td><td>internal default</td></tr><tr><td><code>max_digits</code></td><td>int | None</td><td>internal default</td></tr><tr><td><code>decimal_places</code></td><td>int | None</td><td>internal default</td></tr><tr><td><code>examples</code></td><td>list[Any] | None</td><td>None</td></tr><tr><td><code>example</code></td><td>Any | None</td><td>internal default</td></tr><tr><td><code>openapi_examples</code></td><td>dict[str, fastapi.openapi.models.Example] | None</td><td>None</td></tr><tr><td><code>deprecated</code></td><td>typing_extensions.deprecated | str | bool | None</td><td>None</td></tr><tr><td><code>include_in_schema</code></td><td>bool</td><td>True</td></tr><tr><td><code>json_schema_extra</code></td><td>dict[str, Any] | None</td><td>None</td></tr><tr><td><code>extra</code></td><td>Any</td><td>variadic</td></tr></tbody></table></details>
+</article>
+<article id="body" data-group="Request Validation" data-level="Core" data-aliases="" data-short="Read JSON input">
+<h2>Body</h2><p>A Pydantic model normally maps to the whole JSON body. Body can wrap a single value inside an object.</p>
+<table class="keys"><tbody><tr><td><code>embed</code></td><td>True requires a named key for a single body parameter</td></tr><tr><td><code>media_type</code></td><td>Defaults to application/json</td></tr><tr><td><code>gt</code></td><td>Exclusive lower bound</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi import Body
+
+@app.patch(&quot;/stock&quot;)
+def adjust(quantity: int = Body(embed=True, ge=0)):
+    return {&quot;new_quantity&quot;: quantity}</code></pre></div>
+<p class="result"><b>Result</b> The expected JSON is {&quot;quantity&quot;: 3}.</p>
+<p class="tip"><b>Watch for</b> Without Body, an ordinary scalar outside the path is usually read from the query string.</p><details class="params"><summary>Signature parameters · fastapi 0.141.1</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>default</code></td><td>Any</td><td>unset</td></tr><tr><td><code>default_factory</code></td><td>collections.abc.Callable[[], Any] | None</td><td>internal default</td></tr><tr><td><code>embed</code></td><td>bool | None</td><td>None</td></tr><tr><td><code>media_type</code></td><td>str</td><td>&#x27;application/json&#x27;</td></tr><tr><td><code>alias</code></td><td>str | None</td><td>None</td></tr><tr><td><code>alias_priority</code></td><td>int | None</td><td>internal default</td></tr><tr><td><code>validation_alias</code></td><td>str | pydantic.aliases.AliasPath | pydantic.aliases.AliasChoices | None</td><td>None</td></tr><tr><td><code>serialization_alias</code></td><td>str | None</td><td>None</td></tr><tr><td><code>title</code></td><td>str | None</td><td>None</td></tr><tr><td><code>description</code></td><td>str | None</td><td>None</td></tr><tr><td><code>gt</code></td><td>float | None</td><td>None</td></tr><tr><td><code>ge</code></td><td>float | None</td><td>None</td></tr><tr><td><code>lt</code></td><td>float | None</td><td>None</td></tr><tr><td><code>le</code></td><td>float | None</td><td>None</td></tr><tr><td><code>min_length</code></td><td>int | None</td><td>None</td></tr><tr><td><code>max_length</code></td><td>int | None</td><td>None</td></tr><tr><td><code>pattern</code></td><td>str | None</td><td>None</td></tr><tr><td><code>regex</code></td><td>str | None</td><td>None</td></tr><tr><td><code>discriminator</code></td><td>str | None</td><td>None</td></tr><tr><td><code>strict</code></td><td>bool | None</td><td>internal default</td></tr><tr><td><code>multiple_of</code></td><td>float | None</td><td>internal default</td></tr><tr><td><code>allow_inf_nan</code></td><td>bool | None</td><td>internal default</td></tr><tr><td><code>max_digits</code></td><td>int | None</td><td>internal default</td></tr><tr><td><code>decimal_places</code></td><td>int | None</td><td>internal default</td></tr><tr><td><code>examples</code></td><td>list[Any] | None</td><td>None</td></tr><tr><td><code>example</code></td><td>Any | None</td><td>internal default</td></tr><tr><td><code>openapi_examples</code></td><td>dict[str, fastapi.openapi.models.Example] | None</td><td>None</td></tr><tr><td><code>deprecated</code></td><td>typing_extensions.deprecated | str | bool | None</td><td>None</td></tr><tr><td><code>include_in_schema</code></td><td>bool</td><td>True</td></tr><tr><td><code>json_schema_extra</code></td><td>dict[str, Any] | None</td><td>None</td></tr><tr><td><code>extra</code></td><td>Any</td><td>variadic</td></tr></tbody></table></details>
+</article>
+<article id="header" data-group="Request Validation" data-level="Intermediate" data-aliases="" data-short="Read HTTP headers">
+<h2>Header</h2><p>Declare metadata such as request IDs as typed inputs.</p>
+<table class="keys"><tbody><tr><td><code>default</code></td><td>None permits omission with a nullable type</td></tr><tr><td><code>convert_underscores</code></td><td>True maps underscores to hyphens</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi import Header
+
+@app.get(&quot;/trace&quot;)
+def trace(x_request_id: str | None = Header(None)):
+    return {&quot;id&quot;: x_request_id}</code></pre></div>
+<p class="result"><b>Result</b> X-Request-ID becomes x_request_id.</p>
+<p class="tip"><b>Watch for</b> A client-supplied user ID is not proof of identity.</p><details class="params"><summary>Signature parameters · fastapi 0.141.1</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>default</code></td><td>Any</td><td>unset</td></tr><tr><td><code>default_factory</code></td><td>collections.abc.Callable[[], Any] | None</td><td>internal default</td></tr><tr><td><code>alias</code></td><td>str | None</td><td>None</td></tr><tr><td><code>alias_priority</code></td><td>int | None</td><td>internal default</td></tr><tr><td><code>validation_alias</code></td><td>str | pydantic.aliases.AliasPath | pydantic.aliases.AliasChoices | None</td><td>None</td></tr><tr><td><code>serialization_alias</code></td><td>str | None</td><td>None</td></tr><tr><td><code>convert_underscores</code></td><td>bool</td><td>True</td></tr><tr><td><code>title</code></td><td>str | None</td><td>None</td></tr><tr><td><code>description</code></td><td>str | None</td><td>None</td></tr><tr><td><code>gt</code></td><td>float | None</td><td>None</td></tr><tr><td><code>ge</code></td><td>float | None</td><td>None</td></tr><tr><td><code>lt</code></td><td>float | None</td><td>None</td></tr><tr><td><code>le</code></td><td>float | None</td><td>None</td></tr><tr><td><code>min_length</code></td><td>int | None</td><td>None</td></tr><tr><td><code>max_length</code></td><td>int | None</td><td>None</td></tr><tr><td><code>pattern</code></td><td>str | None</td><td>None</td></tr><tr><td><code>regex</code></td><td>str | None</td><td>None</td></tr><tr><td><code>discriminator</code></td><td>str | None</td><td>None</td></tr><tr><td><code>strict</code></td><td>bool | None</td><td>internal default</td></tr><tr><td><code>multiple_of</code></td><td>float | None</td><td>internal default</td></tr><tr><td><code>allow_inf_nan</code></td><td>bool | None</td><td>internal default</td></tr><tr><td><code>max_digits</code></td><td>int | None</td><td>internal default</td></tr><tr><td><code>decimal_places</code></td><td>int | None</td><td>internal default</td></tr><tr><td><code>examples</code></td><td>list[Any] | None</td><td>None</td></tr><tr><td><code>example</code></td><td>Any | None</td><td>internal default</td></tr><tr><td><code>openapi_examples</code></td><td>dict[str, fastapi.openapi.models.Example] | None</td><td>None</td></tr><tr><td><code>deprecated</code></td><td>typing_extensions.deprecated | str | bool | None</td><td>None</td></tr><tr><td><code>include_in_schema</code></td><td>bool</td><td>True</td></tr><tr><td><code>json_schema_extra</code></td><td>dict[str, Any] | None</td><td>None</td></tr><tr><td><code>extra</code></td><td>Any</td><td>variadic</td></tr></tbody></table></details>
+</article>
+<article id="cookie" data-group="Request Validation" data-level="Intermediate" data-aliases="" data-short="Read a named cookie">
+<h2>Cookie</h2><p>Read browser state as a parameter and validate it before use.</p>
+<table class="keys"><tbody><tr><td><code>alias</code></td><td>External cookie name</td></tr><tr><td><code>default</code></td><td>Fallback value</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi import Cookie
+
+@app.get(&quot;/theme&quot;)
+def theme(theme: str = Cookie(&quot;light&quot;)):
+    return {&quot;theme&quot;: theme}</code></pre></div>
+<p class="result"><b>Result</b> An omitted theme yields light.</p>
+<p class="tip"><b>Watch for</b> Cookies can be edited by clients. Verify session identifiers on the server.</p><details class="params"><summary>Signature parameters · fastapi 0.141.1</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>default</code></td><td>Any</td><td>unset</td></tr><tr><td><code>default_factory</code></td><td>collections.abc.Callable[[], Any] | None</td><td>internal default</td></tr><tr><td><code>alias</code></td><td>str | None</td><td>None</td></tr><tr><td><code>alias_priority</code></td><td>int | None</td><td>internal default</td></tr><tr><td><code>validation_alias</code></td><td>str | pydantic.aliases.AliasPath | pydantic.aliases.AliasChoices | None</td><td>None</td></tr><tr><td><code>serialization_alias</code></td><td>str | None</td><td>None</td></tr><tr><td><code>title</code></td><td>str | None</td><td>None</td></tr><tr><td><code>description</code></td><td>str | None</td><td>None</td></tr><tr><td><code>gt</code></td><td>float | None</td><td>None</td></tr><tr><td><code>ge</code></td><td>float | None</td><td>None</td></tr><tr><td><code>lt</code></td><td>float | None</td><td>None</td></tr><tr><td><code>le</code></td><td>float | None</td><td>None</td></tr><tr><td><code>min_length</code></td><td>int | None</td><td>None</td></tr><tr><td><code>max_length</code></td><td>int | None</td><td>None</td></tr><tr><td><code>pattern</code></td><td>str | None</td><td>None</td></tr><tr><td><code>regex</code></td><td>str | None</td><td>None</td></tr><tr><td><code>discriminator</code></td><td>str | None</td><td>None</td></tr><tr><td><code>strict</code></td><td>bool | None</td><td>internal default</td></tr><tr><td><code>multiple_of</code></td><td>float | None</td><td>internal default</td></tr><tr><td><code>allow_inf_nan</code></td><td>bool | None</td><td>internal default</td></tr><tr><td><code>max_digits</code></td><td>int | None</td><td>internal default</td></tr><tr><td><code>decimal_places</code></td><td>int | None</td><td>internal default</td></tr><tr><td><code>examples</code></td><td>list[Any] | None</td><td>None</td></tr><tr><td><code>example</code></td><td>Any | None</td><td>internal default</td></tr><tr><td><code>openapi_examples</code></td><td>dict[str, fastapi.openapi.models.Example] | None</td><td>None</td></tr><tr><td><code>deprecated</code></td><td>typing_extensions.deprecated | str | bool | None</td><td>None</td></tr><tr><td><code>include_in_schema</code></td><td>bool</td><td>True</td></tr><tr><td><code>json_schema_extra</code></td><td>dict[str, Any] | None</td><td>None</td></tr><tr><td><code>extra</code></td><td>Any</td><td>variadic</td></tr></tbody></table></details>
+</article>
+<article id="form" data-group="Request Validation" data-level="Intermediate" data-aliases="" data-short="Accept multipart uploads">
+<h2>Form &amp; File</h2><p>Read fields and file handles from multipart form data. Install python-multipart to parse these requests.</p>
+<table class="keys"><tbody><tr><td><code>Form()</code></td><td>Non-file form field</td></tr><tr><td><code>UploadFile</code></td><td>Spooled file with async read</td></tr><tr><td><code>File()</code></td><td>File parameter metadata</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi import Form, UploadFile
+
+@app.post(&quot;/upload&quot;)
+async def upload(title: str = Form(), file: UploadFile = None):
+    return {&quot;title&quot;: title, &quot;has_file&quot;: file is not None}</code></pre></div>
+<p class="result"><b>Result</b> The handler receives parsed form fields.</p>
+<p class="tip"><b>Watch for</b> Limit upload sizes and treat file names, types and contents as untrusted.</p><details class="params"><summary>Signature parameters · fastapi 0.141.1</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>default</code></td><td>Any</td><td>unset</td></tr><tr><td><code>default_factory</code></td><td>collections.abc.Callable[[], Any] | None</td><td>internal default</td></tr><tr><td><code>media_type</code></td><td>str</td><td>&#x27;multipart/form-data&#x27;</td></tr><tr><td><code>alias</code></td><td>str | None</td><td>None</td></tr><tr><td><code>alias_priority</code></td><td>int | None</td><td>internal default</td></tr><tr><td><code>validation_alias</code></td><td>str | pydantic.aliases.AliasPath | pydantic.aliases.AliasChoices | None</td><td>None</td></tr><tr><td><code>serialization_alias</code></td><td>str | None</td><td>None</td></tr><tr><td><code>title</code></td><td>str | None</td><td>None</td></tr><tr><td><code>description</code></td><td>str | None</td><td>None</td></tr><tr><td><code>gt</code></td><td>float | None</td><td>None</td></tr><tr><td><code>ge</code></td><td>float | None</td><td>None</td></tr><tr><td><code>lt</code></td><td>float | None</td><td>None</td></tr><tr><td><code>le</code></td><td>float | None</td><td>None</td></tr><tr><td><code>min_length</code></td><td>int | None</td><td>None</td></tr><tr><td><code>max_length</code></td><td>int | None</td><td>None</td></tr><tr><td><code>pattern</code></td><td>str | None</td><td>None</td></tr><tr><td><code>regex</code></td><td>str | None</td><td>None</td></tr><tr><td><code>discriminator</code></td><td>str | None</td><td>None</td></tr><tr><td><code>strict</code></td><td>bool | None</td><td>internal default</td></tr><tr><td><code>multiple_of</code></td><td>float | None</td><td>internal default</td></tr><tr><td><code>allow_inf_nan</code></td><td>bool | None</td><td>internal default</td></tr><tr><td><code>max_digits</code></td><td>int | None</td><td>internal default</td></tr><tr><td><code>decimal_places</code></td><td>int | None</td><td>internal default</td></tr><tr><td><code>examples</code></td><td>list[Any] | None</td><td>None</td></tr><tr><td><code>example</code></td><td>Any | None</td><td>internal default</td></tr><tr><td><code>openapi_examples</code></td><td>dict[str, fastapi.openapi.models.Example] | None</td><td>None</td></tr><tr><td><code>deprecated</code></td><td>typing_extensions.deprecated | str | bool | None</td><td>None</td></tr><tr><td><code>include_in_schema</code></td><td>bool</td><td>True</td></tr><tr><td><code>json_schema_extra</code></td><td>dict[str, Any] | None</td><td>None</td></tr><tr><td><code>extra</code></td><td>Any</td><td>variadic</td></tr></tbody></table></details>
+</article>
+<article id="response-model" data-group="Response Modeling" data-level="Core" data-aliases="" data-short="Define the shape of the output">
+<h2>Response Model</h2><p>response_model validates, documents and filters the returned data. ProductResponse can read ORM attributes with from_attributes enabled.</p>
+<table class="keys"><tbody><tr><td><code>response_model</code></td><td>Schema or collection of schemas</td></tr><tr><td><code>response_model_exclude_unset</code></td><td>False normally includes defaults</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>@router.post(&quot;&quot;, response_model=ProductResponse, status_code=201)
+def create_product(product: ProductCreate, db=Depends(get_db)):
+    return product_service.create_product(db, product)</code></pre></div>
+<p class="result"><b>Result</b> The client sees declared output fields, including the generated id.</p>
+<p class="tip"><b>Watch for</b> A missing return can cause response validation to fail even after the database commit succeeded.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/routers/product.py · L9–22 → create_product → ProductResponse</summary><pre> 9  router = APIRouter(
+10      prefix=&quot;/products&quot;,
+11      tags=[&quot;Products&quot;]
+12  )
+15  @router.post(
+16      &quot;&quot;,
+17      response_model=ProductResponse,
+18      status_code=status.HTTP_201_CREATED
+19  )
+21  def create_product(product: ProductCreate, db: session = Depends(get_db)):
+22      return product_service.create_product(db, product)</pre></details>
+</article>
+<article id="json" data-group="Response Modeling" data-level="Intermediate" data-aliases="" data-short="Control the HTTP response">
+<h2>JSONResponse</h2><p>Return a ready-made response when you need direct control over body, headers and status.</p>
+<table class="keys"><tbody><tr><td><code>content</code></td><td>JSON-compatible data</td></tr><tr><td><code>status_code</code></td><td>Defaults to 200</td></tr><tr><td><code>headers</code></td><td>Optional mapping</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi.responses import JSONResponse
+return_value = JSONResponse({&quot;queued&quot;: True}, status_code=202)</code></pre></div>
+<p class="result"><b>Result</b> A response object with an application/json body.</p>
+<p class="tip"><b>Watch for</b> Direct responses skip FastAPI response model filtering. Serialize dates and decimals explicitly.</p>
+</article>
+<article id="yield" data-group="Dependency Injection" data-level="Intermediate" data-aliases="" data-short="Close database sessions">
+<h2>Dependencies with yield</h2><p>Code before yield prepares a resource. Code after it releases the resource when the dependency context exits.</p>
+<table class="keys"><tbody><tr><td><code>try</code></td><td>Region that uses a resource</td></tr><tr><td><code>finally</code></td><td>Cleanup even on an exception</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()</code></pre></div>
+<p class="result"><b>Result</b> The same session can be passed from router to service.</p>
+<p class="tip"><b>Watch for</b> Closing the session does not commit pending work. Decide where commits and rollbacks belong.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/database.py · L81–86 → get_db</summary><pre>81  def get_db():
+82      db = SessionLocal()
+83      try:
+84          yield db
+85      finally:
+86          db.close()</pre></details>
+</article>
+<article id="sub-dependencies" data-group="Dependency Injection" data-level="Intermediate" data-aliases="" data-short="Compose reusable checks">
+<h2>Sub-dependencies</h2><p>An outer dependency can require a result from another dependency before returning its own value.</p>
+<table class="keys"><tbody><tr><td><code>Depends</code></td><td>Declare the inner provider</td></tr><tr><td><code>use_cache</code></td><td>False asks for a fresh call</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def pagination(page: int = Query(1, ge=1)):
+    return (page - 1) * 10
+
+def options(skip=Depends(pagination)):
+    return {&quot;offset&quot;: skip}</code></pre></div>
+<p class="result"><b>Result</b> Injecting options gives the handler a dictionary with a computed offset.</p>
+<p class="tip"><b>Watch for</b> Keep shared dependencies free of unexpected writes.</p>
+</article>
+<article id="exception" data-group="Error Handling" data-level="Core" data-aliases="HTTPException 404" data-short="Stop an unsuccessful request">
+<h2>HTTPException</h2><p>Raise an exception when a handler cannot produce the requested result. FastAPI converts it into an error response.</p>
+<table class="keys"><tbody><tr><td><code>status_code</code></td><td>Required integer</td></tr><tr><td><code>detail</code></td><td>JSON-compatible explanation</td></tr><tr><td><code>headers</code></td><td>Optional response headers</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi import HTTPException
+
+if result is None:
+    raise HTTPException(status_code=404, detail=&quot;Product not found&quot;)</code></pre></div>
+<p class="result"><b>Result</b> The caller receives 404 and a detail field.</p>
+<p class="tip"><b>Watch for</b> detail belongs to HTTPException. Passing it to router.get raises TypeError.</p><p class="evidence"><b>InventoryAPI</b> · app/routers/product.py · later GET snippet → <code>get_all_products → HTTPException for reversed price range</code></p><details class="params"><summary>Signature parameters · fastapi 0.141.1</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>status_code</code></td><td>int</td><td>required</td></tr><tr><td><code>detail</code></td><td>Any</td><td>None</td></tr><tr><td><code>headers</code></td><td>collections.abc.Mapping[str, str] | None</td><td>None</td></tr></tbody></table></details>
+</article>
+<article id="handlers" data-group="Error Handling" data-level="Intermediate" data-aliases="" data-short="Translate domain errors">
+<h2>Exception handlers</h2><p>Map a service exception to a consistent HTTP shape in one place.</p>
+<table class="keys"><tbody><tr><td><code>exc_class_or_status_code</code></td><td>Exception type or status</td></tr><tr><td><code>request</code></td><td>Current request</td></tr><tr><td><code>exc</code></td><td>Raised exception</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi.responses import JSONResponse
+
+class MissingProduct(Exception):
+    pass
+
+@app.exception_handler(MissingProduct)
+async def missing(request, exc):
+    return JSONResponse({&quot;detail&quot;: &quot;Product missing&quot;}, 404)</code></pre></div>
+<p class="result"><b>Result</b> A MissingProduct becomes a 404 response.</p>
+<p class="tip"><b>Watch for</b> Avoid sending database error text or tracebacks to the client.</p>
+</article>
+<article id="middleware" data-group="Middleware" data-level="Intermediate" data-aliases="" data-short="Wrap request processing">
+<h2>HTTP middleware</h2><p>Use middleware for concerns that apply across routes, such as timing and correlation IDs.</p>
+<table class="keys"><tbody><tr><td><code>request</code></td><td>Incoming request</td></tr><tr><td><code>call_next</code></td><td>Invokes the downstream application</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>@app.middleware(&quot;http&quot;)
+async def mark(request, call_next):
+    response = await call_next(request)
+    response.headers[&quot;X-Service&quot;] = &quot;inventory&quot;
+    return response</code></pre></div>
+<p class="result"><b>Result</b> Responses that pass back through this middleware get a header.</p>
+<p class="tip"><b>Watch for</b> Return the response. Avoid buffering entire streaming bodies for logging.</p>
+</article>
+<article id="cors" data-group="Middleware" data-level="Intermediate" data-aliases="" data-short="Allow browser origins">
+<h2>CORSMiddleware</h2><p>Configure which frontend origins may read responses in a browser.</p>
+<table class="keys"><tbody><tr><td><code>allow_origins</code></td><td>Explicit origins</td></tr><tr><td><code>allow_methods</code></td><td>Allowed request methods</td></tr><tr><td><code>allow_credentials</code></td><td>Whether to allow credentials</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi.middleware.cors import CORSMiddleware
+app.add_middleware(CORSMiddleware,
+    allow_origins=[&quot;http://localhost:5173&quot;],
+    allow_methods=[&quot;GET&quot;])</code></pre></div>
+<p class="result"><b>Result</b> The middleware can answer matching browser preflight requests.</p>
+<p class="tip"><b>Watch for</b> CORS cannot replace authentication or authorization.</p>
+</article>
+<article id="lifespan" data-group="Lifespan Events" data-level="Advanced" data-aliases="" data-short="Share application resources">
+<h2>Lifespan</h2><p>Use an async context manager for resources shared across requests in one worker.</p>
+<table class="keys"><tbody><tr><td><code>app</code></td><td>Current application</td></tr><tr><td><code>yield</code></td><td>Boundary between startup and shutdown</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from contextlib import asynccontextmanager
+from httpx import AsyncClient
+
+@asynccontextmanager
+async def lifespan(app):
+    async with AsyncClient() as client:
+        app.state.client = client
+        yield
+
+app = FastAPI(lifespan=lifespan)</code></pre></div>
+<p class="result"><b>Result</b> The shared client closes during shutdown.</p>
+<p class="tip"><b>Watch for</b> Do not share one mutable database Session across requests.</p>
+</article>
+<article id="settings" data-group="Configuration &amp; Settings" data-level="Core" data-aliases="" data-short="Configure documentation">
+<h2>OpenAPI &amp; Docs</h2><p>Generate an OpenAPI schema from operation definitions and expose interactive docs.</p>
+<table class="keys"><tbody><tr><td><code>openapi_url</code></td><td>Default /openapi.json</td></tr><tr><td><code>docs_url</code></td><td>Default /docs</td></tr><tr><td><code>redoc_url</code></td><td>Default /redoc</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>app = FastAPI(title=&quot;Catalog&quot;, version=&quot;1.0&quot;, redoc_url=None)</code></pre></div>
+<p class="result"><b>Result</b> Swagger UI remains available. The ReDoc route is disabled.</p>
+<p class="tip"><b>Watch for</b> Hiding docs does not restrict access to endpoints.</p>
+</article>
+<article id="sync" data-group="Best Practices" data-level="Intermediate" data-aliases="" data-short="Choose an I/O model">
+<h2>def vs async def</h2><p>FastAPI runs ordinary def path operations in a thread pool. Use async def when the libraries you call support awaiting I/O.</p>
+<table class="keys"><tbody><tr><td><code>def</code></td><td>Suitable for blocking database drivers</td></tr><tr><td><code>async def</code></td><td>Coroutine function</td></tr><tr><td><code>await</code></td><td>Yield control until completion</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>@app.get(&quot;/health&quot;)
+async def health():
+    return {&quot;ok&quot;: True}</code></pre></div>
+<p class="result"><b>Result</b> The endpoint responds with a small JSON object.</p>
+<p class="tip"><b>Watch for</b> Calling a blocking helper directly inside async def can stall the event loop.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/routers/product.py · L9–22 → create_product uses def</summary><pre> 9  router = APIRouter(
+10      prefix=&quot;/products&quot;,
+11      tags=[&quot;Products&quot;]
+12  )
+15  @router.post(
+16      &quot;&quot;,
+17      response_model=ProductResponse,
+18      status_code=status.HTTP_201_CREATED
+19  )
+21  def create_product(product: ProductCreate, db: session = Depends(get_db)):
+22      return product_service.create_product(db, product)</pre></details>
+</article>
+<article id="bearer" data-group="Security" data-level="Intermediate" data-aliases="" data-short="Extract a bearer token">
+<h2>OAuth2PasswordBearer</h2><p>Tell FastAPI to read a Bearer authorization header and document an OAuth2 password flow. For new public clients prefer authorization code with PKCE.</p>
+<table class="keys"><tbody><tr><td><code>tokenUrl</code></td><td>Documented token endpoint</td></tr><tr><td><code>auto_error</code></td><td>True rejects missing bearer credentials</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi.security import OAuth2PasswordBearer
+read_token = OAuth2PasswordBearer(tokenUrl=&quot;token&quot;)</code></pre></div>
+<p class="result"><b>Result</b> Depends(read_token) injects the token string.</p>
+<p class="tip"><b>Watch for</b> Extraction does not verify the signature, expiry, issuer or permissions.</p><details class="params"><summary>Signature parameters · fastapi 0.141.1</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>tokenUrl</code></td><td>str</td><td>required</td></tr><tr><td><code>scheme_name</code></td><td>str | None</td><td>None</td></tr><tr><td><code>scopes</code></td><td>dict[str, str] | None</td><td>None</td></tr><tr><td><code>description</code></td><td>str | None</td><td>None</td></tr><tr><td><code>auto_error</code></td><td>bool</td><td>True</td></tr><tr><td><code>refreshUrl</code></td><td>str | None</td><td>None</td></tr></tbody></table></details>
+</article>
+<article id="background" data-group="Advanced Features" data-level="Intermediate" data-aliases="" data-short="Defer small tasks">
+<h2>BackgroundTasks</h2><p>Schedule lightweight in-process work after sending a response.</p>
+<table class="keys"><tbody><tr><td><code>func</code></td><td>Callable</td></tr><tr><td><code>args</code></td><td>Positional inputs</td></tr><tr><td><code>kwargs</code></td><td>Named inputs</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi import BackgroundTasks
+
+@app.post(&quot;/notify&quot;)
+def notify(tasks: BackgroundTasks):
+    tasks.add_task(print, &quot;queued&quot;)
+    return {&quot;queued&quot;: True}</code></pre></div>
+<p class="result"><b>Result</b> The response can be sent before the print call runs.</p>
+<p class="tip"><b>Watch for</b> A process crash can lose work. Use a durable queue for critical jobs.</p><details class="params"><summary>Signature parameters · fastapi 0.141.1</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>func</code></td><td>collections.abc.Callable[~P, Any]</td><td>required</td></tr><tr><td><code>args</code></td><td>P.args</td><td>variadic</td></tr><tr><td><code>kwargs</code></td><td>P.kwargs</td><td>variadic</td></tr></tbody></table></details>
+</article>
+<article id="stream" data-group="Advanced Features" data-level="Advanced" data-aliases="" data-short="Send incremental chunks">
+<h2>StreamingResponse</h2><p>Return an iterator or async iterator when building the entire response in memory would be wasteful.</p>
+<table class="keys"><tbody><tr><td><code>content</code></td><td>Chunk iterator</td></tr><tr><td><code>media_type</code></td><td>Response content type</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi.responses import StreamingResponse
+
+def lines():
+    yield b&quot;first&quot;
+    yield b&quot;second&quot;
+
+response = StreamingResponse(lines(), media_type=&quot;text/plain&quot;)</code></pre></div>
+<p class="result"><b>Result</b> The server sends chunks incrementally.</p>
+<p class="tip"><b>Watch for</b> Errors after headers are sent cannot change the original status.</p>
+</article>
+<article id="websocket" data-group="Advanced Features" data-level="Advanced" data-aliases="" data-short="Exchange live messages">
+<h2>WebSockets</h2><p>A WebSocket stays open for two-way messages after the handshake.</p>
+<table class="keys"><tbody><tr><td><code>accept</code></td><td>Complete handshake</td></tr><tr><td><code>receive_text</code></td><td>Wait for a text frame</td></tr><tr><td><code>send_text</code></td><td>Write a frame</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi import WebSocket
+
+@app.websocket(&quot;/echo&quot;)
+async def echo(ws: WebSocket):
+    await ws.accept()
+    await ws.send_text(await ws.receive_text())
+    await ws.close()</code></pre></div>
+<p class="result"><b>Result</b> The sample echoes one message and closes.</p>
+<p class="tip"><b>Watch for</b> Check authentication and origin. Handle disconnects in long-lived loops.</p>
+</article>
+<article id="overrides" data-group="Testing" data-level="Intermediate" data-aliases="" data-short="Replace a provider in tests">
+<h2>Dependency overrides</h2><p>Map the original dependency callable to a substitute while the test runs.</p>
+<table class="keys"><tbody><tr><td><code>key</code></td><td>Original callable</td></tr><tr><td><code>value</code></td><td>Test provider</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>app.dependency_overrides[get_db] = get_test_db
+try:
+    response = client.get(&quot;/products/&quot;)
+finally:
+    app.dependency_overrides.pop(get_db, None)</code></pre></div>
+<p class="result"><b>Result</b> Routes depending on get_db use the test provider.</p>
+<p class="tip"><b>Watch for</b> Use an isolated database and restore any previous override.</p>
+</article>
+</section></main><dialog id="search"></dialog><dialog id="saved"></dialog><div id="toast" role="status"></div></body></html>

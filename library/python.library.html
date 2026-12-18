@@ -1,0 +1,202 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python Library – Backend Atlas</title><link rel="icon" href="assets/icons/atlas-mark.svg"><link rel="stylesheet" href="assets/css/atlas.css">
+<script defer src="assets/js/search-index.js"></script><script defer src="assets/js/atlas.js"></script></head>
+<body data-page="python" data-name="Python" data-doc="https://docs.python.org/3/library/" data-version="Python 3.11+"><header></header><aside></aside><main><div class="crumb"></div><div class="hero"><div class="brandicon"></div><div><h1>Python Library</h1><p>Practical concepts, examples and visual guides for Python.</p></div><a class="version" href="https://docs.python.org/3/library/" target="_blank" rel="noopener">Version: Python 3.11+</a></div>
+<nav id="tabs"></nav>
+<section id="overview">
+<div class="panel intro"><div><h2>What is Python used for?</h2><p>Python supplies the types, functions and resource management behind a backend request.</p><div class="features"><div><b>Types</b><small>Describe inputs</small></div><div><b>Functions</b><small>Group behavior</small></div><div><b>Classes</b><small>Model objects</small></div><div><b>Generators</b><small>Yield values</small></div></div></div>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from typing import Literal
+
+def order(sort: Literal[&quot;id&quot;, &quot;price&quot;]):
+    return {&quot;sort_by&quot;: sort}
+
+print(order(&quot;price&quot;))</code></pre></div></div>
+<div class="row"><div class="panel how"><h2>How Python Works</h2><div class="flow"><div class="from">Caller|Arguments</div><div class="arrow"><span>1</span> Input</div><div class="process"><strong>Python Flow</strong><button data-go="kwargs"><b>Bind inputs</b><small>Match names</small></button><button data-go="literal"><b>Describe types</b><small>Declare choices</small></button><button data-go="get"><b>Choose a value</b><small>Read a mapping</small></button><button data-go="return"><b>Return</b><small>Hand back a result</small></button></div><div class="arrow"><span>3</span> Output</div><div class="to">Caller|Result</div></div></div>
+<div class="panel lab"><h3>Try it: Interactive Simulation</h3><div id="simulation"></div></div></div>
+<div class="row lower"><div class="panel"><h3>Commonly Used Components</h3><div class="components" data-links="literal,optional,decimal,get,yield,context"></div></div><div class="panel"><h3>In This Library</h3><ul><li>Types and annotations</li><li>Function and mapping tools</li><li>Resource management</li><li>Advanced object behavior</li></ul></div></div></section>
+<section id="workspace" hidden></section>
+<section id="catalog" hidden>
+<article id="literal" data-group="Types &amp; Hints" data-level="Core" data-aliases="typing.Literal" data-short="Limit named choices">
+<h2>Literal</h2><p>A typing annotation describes a finite set of values. FastAPI and Pydantic can turn that description into runtime validation.</p>
+<table class="keys"><tbody><tr><td><code>values</code></td><td>Allowed literal constants</td></tr><tr><td><code>default</code></td><td>Set separately in the function</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from typing import Literal
+SortBy = Literal[&quot;id&quot;, &quot;price&quot;, &quot;name&quot;, &quot;quantity&quot;]
+sort_by: SortBy = &quot;price&quot;</code></pre></div>
+<p class="result"><b>Result</b> A type checker can report an unsupported column name.</p>
+<p class="tip"><b>Watch for</b> A plain Python annotation does not reject invalid inputs at runtime.</p><p class="evidence"><b>InventoryAPI</b> · app/routers/product.py · later GET snippet → <code>get_all_products → sort_by and sort_order</code></p>
+</article>
+<article id="optional" data-group="Types &amp; Hints" data-level="Core" data-aliases="typing.Optional" data-short="Allow a missing value">
+<h2>Optional</h2><p>Optional[T] means T or None. Use a separate default when callers may omit the argument.</p>
+<table class="keys"><tbody><tr><td><code>T</code></td><td>Accepted non-null type</td></tr><tr><td><code>None</code></td><td>Explicit absence</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from typing import Optional
+
+def lookup(search: Optional[str] = None):
+    return search</code></pre></div>
+<p class="result"><b>Result</b> Calling lookup() returns None.</p>
+<p class="tip"><b>Watch for</b> Optional[str] without a default can still be a required parameter.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/schemas/product.py · L9–32 → ProductBase.description</summary><pre> 9  class ProductBase(BaseModel):
+11      name: str = Field(min_length=1, max_length=100)
+12      description: Optional[str] = Field(default=None)
+13      price: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+14      quantity: int = Field(ge=0, default=0)
+15      category: str = Field(min_length=1, max_length=50)
+16      is_available: bool = Field(default=True)
+21  class ProductCreate(ProductBase):
+22      pass
+27  class ProductResponse(ProductBase):
+28      id: int
+32      model_config = ConfigDict(from_attributes=True)</pre></details>
+</article>
+<article id="decimal" data-group="Types &amp; Hints" data-level="Core" data-aliases="" data-short="Represent exact prices">
+<h2>Decimal</h2><p>Build base-ten amounts from strings when rounding matters.</p>
+<table class="keys"><tbody><tr><td><code>value</code></td><td>Text or integer</td></tr><tr><td><code>quantize</code></td><td>Choose the output precision</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from decimal import Decimal
+amount = Decimal(&quot;19.90&quot;) * 3
+print(amount.quantize(Decimal(&quot;0.01&quot;)))</code></pre></div>
+<p class="result"><b>Result</b> The printed total is 59.70.</p>
+<p class="tip"><b>Watch for</b> Constructing from a float can carry binary approximation into the decimal.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/schemas/product.py · L9–32 → ProductBase.price</summary><pre> 9  class ProductBase(BaseModel):
+11      name: str = Field(min_length=1, max_length=100)
+12      description: Optional[str] = Field(default=None)
+13      price: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+14      quantity: int = Field(ge=0, default=0)
+15      category: str = Field(min_length=1, max_length=50)
+16      is_available: bool = Field(default=True)
+21  class ProductCreate(ProductBase):
+22      pass
+27  class ProductResponse(ProductBase):
+28      id: int
+32      model_config = ConfigDict(from_attributes=True)</pre></details><details class="params"><summary>Signature parameters · decimal 1.70</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>value</code></td><td>—</td><td>&#x27;0&#x27;</td></tr><tr><td><code>context</code></td><td>—</td><td>None</td></tr></tbody></table></details>
+</article>
+<article id="annotated" data-group="Types &amp; Hints" data-level="Intermediate" data-aliases="" data-short="Attach validation metadata">
+<h2>Annotated</h2><p>Annotated preserves a normal type for type checkers and attaches extra metadata for a framework.</p>
+<table class="keys"><tbody><tr><td><code>first</code></td><td>Base type</td></tr><tr><td><code>rest</code></td><td>Metadata entries</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from typing import Annotated
+from fastapi import Query
+Page = Annotated[int, Query(ge=1)]</code></pre></div>
+<p class="result"><b>Result</b> Use page: Page = 1 in an endpoint signature.</p>
+<p class="tip"><b>Watch for</b> Declare the default once to avoid conflicts with Query.</p>
+</article>
+<article id="protocol" data-group="Types &amp; Hints" data-level="Advanced" data-aliases="" data-short="Describe a structural interface">
+<h2>Protocol</h2><p>A protocol lets a type checker accept any object with the required methods. Use it at service boundaries.</p>
+<table class="keys"><tbody><tr><td><code>Protocol</code></td><td>Interface base</td></tr><tr><td><code>ellipsis</code></td><td>Method body omitted</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from typing import Protocol
+class Store(Protocol):
+    def get(self, key: int) -&gt; str: ...</code></pre></div>
+<p class="result"><b>Result</b> Any compatible store can satisfy this type without inheriting from it.</p>
+<p class="tip"><b>Watch for</b> Runtime attribute checks cannot prove full method semantics.</p>
+</article>
+<article id="get" data-group="Data &amp; Functions" data-level="Core" data-aliases="" data-short="Choose a fallback">
+<h2>dict.get</h2><p>Read a mapping without raising KeyError when a key is absent. Use an allowlist of sortable columns.</p>
+<table class="keys"><tbody><tr><td><code>key</code></td><td>Lookup value</td></tr><tr><td><code>default</code></td><td>Returned for a missing key, normally None</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>columns = {&quot;id&quot;: &quot;product_id&quot;, &quot;price&quot;: &quot;unit_price&quot;}
+selected = columns.get(&quot;price&quot;, &quot;product_id&quot;)</code></pre></div>
+<p class="result"><b>Result</b> The result is unit_price. An unknown key selects product_id.</p>
+<p class="tip"><b>Watch for</b> A stored None value does not trigger the fallback.</p><p class="evidence"><b>InventoryAPI</b> · app/services/product.py · later query snippet → <code>sort_columns.get(sort_by, Product.id)</code></p>
+</article>
+<article id="kwargs" data-group="Data &amp; Functions" data-level="Core" data-aliases="" data-short="Unpack named values">
+<h2>Keyword arguments</h2><p>Call a function with a dictionary whose keys match its parameter names.</p>
+<table class="keys"><tbody><tr><td><code>**mapping</code></td><td>Expand string keys into named arguments</td></tr><tr><td><code>**kwargs</code></td><td>Collect extra named arguments in a definition</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def label(name, quantity):
+    return f&quot;{name} × {quantity}&quot;
+
+label(**{&quot;name&quot;: &quot;Fan&quot;, &quot;quantity&quot;: 2})</code></pre></div>
+<p class="result"><b>Result</b> The result is Fan × 2.</p>
+<p class="tip"><b>Watch for</b> Unexpected or duplicate keyword arguments can raise TypeError.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/services/product.py · L5–22 → Product(**product_data)</summary><pre> 5  def create_product(db: session, product: ProductCreate):
+ 8      product_data = product.model_dump()
+11      db_product = Product(**product_data)
+14      db.add(db_product)
+17      db.commit()
+20      db.refresh(db_product)
+22      return db_product</pre></details>
+</article>
+<article id="return" data-group="Data &amp; Functions" data-level="Core" data-aliases="" data-short="Send a result back">
+<h2>return</h2><p>End a function and pass a value back to the caller.</p>
+<table class="keys"><tbody><tr><td><code>expression</code></td><td>Optional return value</td></tr><tr><td><code>bare return</code></td><td>Returns None</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def total(price, quantity):
+    return price * quantity
+
+amount = total(50, 3)</code></pre></div>
+<p class="result"><b>Result</b> amount becomes 150.</p>
+<p class="tip"><b>Watch for</b> Printing a result does not return it. A missing return can break an API response.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/services/product.py · L5–22 → return db_product</summary><pre> 5  def create_product(db: session, product: ProductCreate):
+ 8      product_data = product.model_dump()
+11      db_product = Product(**product_data)
+14      db.add(db_product)
+17      db.commit()
+20      db.refresh(db_product)
+22      return db_product</pre></details>
+</article>
+<article id="strip" data-group="Data &amp; Functions" data-level="Core" data-aliases="" data-short="Clean outer spaces">
+<h2>str.strip</h2><p>Remove whitespace from both ends before checking that a name is meaningful.</p>
+<table class="keys"><tbody><tr><td><code>chars</code></td><td>Optional set of characters, defaults to whitespace</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>clean = &quot;  Table Fan  &quot;.strip()
+if not clean:
+    raise ValueError(&quot;Name is required&quot;)</code></pre></div>
+<p class="result"><b>Result</b> Internal spaces remain intact.</p>
+<p class="tip"><b>Watch for</b> Strings are immutable. Assign or return the cleaned value.</p><p class="evidence"><b>InventoryAPI</b> · app/schemas/product.py · later validator snippet → <code>validate_text_fields → value.strip()</code></p>
+</article>
+<article id="yield" data-group="Data &amp; Functions" data-level="Intermediate" data-aliases="" data-short="Pause a generator">
+<h2>yield</h2><p>A generator function suspends at yield. The caller can resume it or close it to trigger cleanup.</p>
+<table class="keys"><tbody><tr><td><code>next</code></td><td>Advance to the next value</td></tr><tr><td><code>close</code></td><td>End the generator</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def values():
+    yield 10
+    yield 20
+
+stream = values()
+first = next(stream)</code></pre></div>
+<p class="result"><b>Result</b> first is 10. Another next returns 20.</p>
+<p class="tip"><b>Watch for</b> Advancing an exhausted iterator raises StopIteration.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/database.py · L81–86 → get_db → yield db</summary><pre>81  def get_db():
+82      db = SessionLocal()
+83      try:
+84          yield db
+85      finally:
+86          db.close()</pre></details>
+</article>
+<article id="context" data-group="Object Model &amp; Resources" data-level="Intermediate" data-aliases="" data-short="Release resources safely">
+<h2>Context managers</h2><p>The with statement pairs acquisition with cleanup, including when an exception interrupts the block.</p>
+<table class="keys"><tbody><tr><td><code>__enter__</code></td><td>Provides a resource</td></tr><tr><td><code>__exit__</code></td><td>Receives exception information</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from contextlib import contextmanager
+
+@contextmanager
+def trace():
+    try:
+        yield &quot;active&quot;
+    finally:
+        print(&quot;closed&quot;)
+
+with trace() as state:
+    print(state)</code></pre></div>
+<p class="result"><b>Result</b> The block prints active and then closed.</p>
+<p class="tip"><b>Watch for</b> A generator decorated with contextmanager must yield exactly once.</p><details class="params"><summary>Signature parameters · contextlib 3.12</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>func</code></td><td>—</td><td>required</td></tr></tbody></table></details>
+</article>
+<article id="classmethod" data-group="Object Model &amp; Resources" data-level="Intermediate" data-aliases="" data-short="Receive the current class">
+<h2>classmethod</h2><p>A class method binds cls automatically. Pydantic field validators often use this convention.</p>
+<table class="keys"><tbody><tr><td><code>cls</code></td><td>Class supplied by Python</td></tr><tr><td><code>value</code></td><td>First user input</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>class Name:
+    @classmethod
+    def clean(cls, value: str):
+        return value.strip()</code></pre></div>
+<p class="result"><b>Result</b> Name.clean(&quot; Fan &quot;) returns Fan.</p>
+<p class="tip"><b>Watch for</b> Use cls, value as the parameters. Naming a parameter str shadows the built-in type.</p><p class="evidence"><b>InventoryAPI</b> · app/schemas/product.py · later validator snippet → <code>validate_text_fields decorator</code></p>
+</article>
+<article id="descriptor" data-group="Object Model &amp; Resources" data-level="Advanced" data-aliases="" data-short="Control attribute access">
+<h2>Descriptors</h2><p>An object defining __get__ can compute a value when a class attribute is read. ORM model fields rely on descriptor behavior.</p>
+<table class="keys"><tbody><tr><td><code>instance</code></td><td>Object or None for access via class</td></tr><tr><td><code>owner</code></td><td>Owning class</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>class Label:
+    def __get__(self, instance, owner):
+        return self if instance is None else instance.name.upper()</code></pre></div>
+<p class="result"><b>Result</b> A Label stored on a class exposes an uppercase value on instances with a name.</p>
+<p class="tip"><b>Watch for</b> Accessing the same managed attribute inside __get__ can cause infinite recursion.</p>
+</article>
+<article id="async" data-group="Object Model &amp; Resources" data-level="Advanced" data-aliases="" data-short="Suspend while waiting">
+<h2>async and await</h2><p>An async function call creates a coroutine object. Awaiting it runs it in an asynchronous context.</p>
+<table class="keys"><tbody><tr><td><code>async def</code></td><td>Declare a coroutine function</td></tr><tr><td><code>await</code></td><td>Wait for an awaitable</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import asyncio
+
+async def fetch():
+    await asyncio.sleep(0.01)
+    return 42
+
+print(asyncio.run(fetch()))</code></pre></div>
+<p class="result"><b>Result</b> In a normal script the result is 42.</p>
+<p class="tip"><b>Watch for</b> Inside an existing event loop use await instead of starting another loop.</p>
+</article>
+</section></main><dialog id="search"></dialog><dialog id="saved"></dialog><div id="toast" role="status"></div></body></html>

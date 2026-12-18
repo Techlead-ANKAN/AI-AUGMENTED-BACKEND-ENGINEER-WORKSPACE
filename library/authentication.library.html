@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Authentication Library – Backend Atlas</title><link rel="icon" href="assets/icons/atlas-mark.svg"><link rel="stylesheet" href="assets/css/atlas.css">
+<script defer src="assets/js/search-index.js"></script><script defer src="assets/js/atlas.js"></script></head>
+<body data-page="authentication" data-name="Authentication" data-doc="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" data-version="OWASP guidance"><header></header><aside></aside><main><div class="crumb"></div><div class="hero"><div class="brandicon"></div><div><h1>Authentication Library</h1><p>Practical concepts, examples and visual guides for Authentication.</p></div><a class="version" href="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" target="_blank" rel="noopener">Version: OWASP guidance</a></div>
+<nav id="tabs"></nav>
+<section id="overview">
+<div class="panel intro"><div><h2>How does sign-in work?</h2><p>Authentication establishes identity. Authorization determines whether that identity can act on a particular resource.</p><div class="features"><div><b>Identity</b><small>Verify credentials</small></div><div><b>Sessions</b><small>Remember sign-in</small></div><div><b>Roles</b><small>Group permissions</small></div><div><b>Ownership</b><small>Check each object</small></div></div></div>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def can_edit(user, product):
+    return (
+        user.is_active and
+        product.owner_id == user.id
+    )</code></pre></div></div>
+<div class="row"><div class="panel how"><h2>How Authentication Works</h2><div class="flow"><div class="from">Visitor|Sign-in</div><div class="arrow"><span>1</span> Input</div><div class="process"><strong>Authentication Flow</strong><button data-go="hash"><b>Verify</b><small>Check password</small></button><button data-go="session"><b>Establish</b><small>Issue session</small></button><button data-go="rbac"><b>Authorize</b><small>Check action</small></button><button data-go="owner"><b>Scope access</b><small>Check ownership</small></button></div><div class="arrow"><span>3</span> Output</div><div class="to">Resource|Allowed access</div></div></div>
+<div class="panel lab"><h3>Try it: Interactive Simulation</h3><div id="simulation"></div></div></div>
+<div class="row lower"><div class="panel"><h3>Commonly Used Components</h3><div class="components" data-links="hash,session,cookie,rbac,owner,oauth"></div></div><div class="panel"><h3>In This Library</h3><ul><li>Password storage and sessions</li><li>401 and 403 responses</li><li>Roles and ownership</li><li>OAuth and recovery</li></ul></div></div></section>
+<section id="workspace" hidden></section>
+<section id="catalog" hidden>
+<article id="hash" data-group="Identity" data-level="Core" data-aliases="" data-short="Verify stored passwords">
+<h2>Password hashing</h2><p>Use a maintained password library with an adaptive hash such as Argon2id. Store the encoded hash and let the library generate salts.</p>
+<table class="keys"><tbody><tr><td><code>hash</code></td><td>Create an encoded hash</td></tr><tr><td><code>verify</code></td><td>Compare submitted password to hash</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from pwdlib import PasswordHash
+passwords = PasswordHash.recommended()
+stored_hash = passwords.hash(password)
+valid = passwords.verify(candidate, stored_hash)</code></pre></div>
+<p class="result"><b>Result</b> A correct password verifies without recovering plaintext. Requires pwdlib with a supported hashing backend.</p>
+<p class="tip"><b>Watch for</b> Never log raw passwords. Rate-limit login attempts and use generic failure messages.</p>
+</article>
+<article id="session" data-group="Identity" data-level="Core" data-aliases="" data-short="Maintain a login">
+<h2>Sessions</h2><p>An opaque random ID can point to a server-side record with user ID, expiry and revocation state.</p>
+<table class="keys"><tbody><tr><td><code>nbytes</code></td><td>Amount of randomness</td></tr><tr><td><code>expiry</code></td><td>Enforced by server</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from secrets import token_urlsafe
+session_id = token_urlsafe(32)</code></pre></div>
+<p class="result"><b>Result</b> The random identifier needs a corresponding server-side record.</p>
+<p class="tip"><b>Watch for</b> Rotate sessions after login or privilege changes. This is separate from a SQLAlchemy Session.</p>
+</article>
+<article id="cookie" data-group="Identity" data-level="Intermediate" data-aliases="" data-short="Send a session ID">
+<h2>Secure cookies</h2><p>A browser can attach the session cookie automatically on future requests.</p>
+<table class="keys"><tbody><tr><td><code>httponly</code></td><td>Block JavaScript reads</td></tr><tr><td><code>secure</code></td><td>HTTPS only</td></tr><tr><td><code>samesite</code></td><td>Restrict cross-site sending</td></tr><tr><td><code>max_age</code></td><td>Lifetime in seconds</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>response.set_cookie(&quot;session&quot;, session_id,
+    httponly=True, secure=True, samesite=&quot;lax&quot;, max_age=1800)</code></pre></div>
+<p class="result"><b>Result</b> The response includes Set-Cookie.</p>
+<p class="tip"><b>Watch for</b> Use CSRF protection for cookie-authenticated state changes and enforce server-side expiration.</p>
+</article>
+<article id="recovery" data-group="Identity" data-level="Intermediate" data-aliases="" data-short="Reset access safely">
+<h2>Account recovery</h2><p>Send a short-lived single-use reset token through a verified channel. Store a digest and consume the record atomically.</p>
+<table class="keys"><tbody><tr><td><code>token</code></td><td>High-entropy secret</td></tr><tr><td><code>expires_at</code></td><td>Server deadline</td></tr><tr><td><code>used_at</code></td><td>Replay protection</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from secrets import token_urlsafe
+from hashlib import sha256
+token = token_urlsafe(32)
+digest = sha256(token.encode()).hexdigest()</code></pre></div>
+<p class="result"><b>Result</b> Only the random token goes to the recipient. The digest is used for lookup.</p>
+<p class="tip"><b>Watch for</b> Return the same public message for unknown accounts. This digest pattern is for random tokens, not passwords.</p>
+</article>
+<article id="rbac" data-group="Permissions" data-level="Core" data-aliases="" data-short="Map roles to actions">
+<h2>RBAC</h2><p>Role-based access control assigns a set of actions to each role. Read roles from trusted server state.</p>
+<table class="keys"><tbody><tr><td><code>role</code></td><td>Verified role</td></tr><tr><td><code>action</code></td><td>Requested operation</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>allowed = {&quot;viewer&quot;: {&quot;read&quot;}, &quot;admin&quot;: {&quot;read&quot;, &quot;edit&quot;}}
+can_edit = &quot;edit&quot; in allowed.get(user.role, set())</code></pre></div>
+<p class="result"><b>Result</b> An unknown role gets no permissions.</p>
+<p class="tip"><b>Watch for</b> A role alone cannot decide access to a specific tenant or object.</p>
+</article>
+<article id="owner" data-group="Permissions" data-level="Core" data-aliases="" data-short="Check the target resource">
+<h2>Object-level permissions</h2><p>Restrict the lookup to both the resource key and the authenticated owner or tenant.</p>
+<table class="keys"><tbody><tr><td><code>resource_id</code></td><td>Client-provided selector</td></tr><tr><td><code>user.id</code></td><td>Authenticated principal</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>stmt = select(Order).where(Order.id == order_id, Order.owner_id == user.id)
+order = db.scalar(stmt)</code></pre></div>
+<p class="result"><b>Result</b> The query returns None when no accessible order matches.</p>
+<p class="tip"><b>Watch for</b> Never trust an owner_id in the request body as proof of ownership.</p>
+</article>
+<article id="status" data-group="Permissions" data-level="Core" data-aliases="" data-short="Explain denied access">
+<h2>401 vs 403</h2><p>Use a challenge when credentials are missing or invalid. Use forbidden when an authenticated caller lacks permission.</p>
+<table class="keys"><tbody><tr><td><code>401</code></td><td>Authentication needed</td></tr><tr><td><code>403</code></td><td>Insufficient rights</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>if user is None:
+    raise HTTPException(401, headers={&quot;WWW-Authenticate&quot;: &quot;Bearer&quot;})
+if not user.can_edit:
+    raise HTTPException(403)</code></pre></div>
+<p class="result"><b>Result</b> The caller knows whether signing in may help.</p>
+<p class="tip"><b>Watch for</b> Avoid revealing private resource existence in detailed errors.</p>
+</article>
+<article id="oauth" data-group="Federated Identity" data-level="Advanced" data-aliases="" data-short="Delegate API access">
+<h2>OAuth 2.0 and PKCE</h2><p>Authorization code with PKCE binds a code exchange to the initiating client. Use a supported provider library.</p>
+<table class="keys"><tbody><tr><td><code>scope</code></td><td>Requested permissions</td></tr><tr><td><code>state</code></td><td>Bind callback to request</td></tr><tr><td><code>code_verifier</code></td><td>Secret proof held by client</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>scopes = [&quot;products:read&quot;]
+can_read = &quot;products:read&quot; in granted_scopes</code></pre></div>
+<p class="result"><b>Result</b> A valid access token can carry delegated permissions for an API.</p>
+<p class="tip"><b>Watch for</b> Validate the provider, audience and token before trusting a scope. OAuth alone is not a login protocol.</p>
+</article>
+<article id="oidc" data-group="Federated Identity" data-level="Advanced" data-aliases="" data-short="Verify an identity">
+<h2>OpenID Connect</h2><p>OIDC adds identity claims to OAuth flows. A provider library verifies the ID token for your client.</p>
+<table class="keys"><tbody><tr><td><code>iss</code></td><td>Trusted issuer</td></tr><tr><td><code>sub</code></td><td>Subject within issuer</td></tr><tr><td><code>aud</code></td><td>Client identifier</td></tr><tr><td><code>nonce</code></td><td>Bind response to login</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>identity_key = (verified_claims[&quot;iss&quot;], verified_claims[&quot;sub&quot;])</code></pre></div>
+<p class="result"><b>Result</b> The pair identifies a provider account even when its email changes.</p>
+<p class="tip"><b>Watch for</b> An ID token for a client should not be accepted as an API access token.</p>
+</article>
+</section></main><dialog id="search"></dialog><dialog id="saved"></dialog><div id="toast" role="status"></div></body></html>

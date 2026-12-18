@@ -1,0 +1,266 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQLAlchemy Library – Backend Atlas</title><link rel="icon" href="assets/icons/atlas-mark.svg"><link rel="stylesheet" href="assets/css/atlas.css">
+<script defer src="assets/js/search-index.js"></script><script defer src="assets/js/atlas.js"></script></head>
+<body data-page="sqlalchemy" data-name="SQLAlchemy" data-doc="https://docs.sqlalchemy.org/en/20/orm/" data-version="SQLAlchemy 2.x"><header></header><aside></aside><main><div class="crumb"></div><div class="hero"><div class="brandicon"></div><div><h1>SQLAlchemy Library</h1><p>Practical concepts, examples and visual guides for SQLAlchemy.</p></div><a class="version" href="https://docs.sqlalchemy.org/en/20/orm/" target="_blank" rel="noopener">Version: SQLAlchemy 2.x</a></div>
+<nav id="tabs"></nav>
+<section id="overview">
+<div class="panel intro"><div><h2>What is SQLAlchemy?</h2><p>SQLAlchemy maps Python classes to database tables. A session tracks changes and coordinates reads and writes in a transaction.</p><div class="features"><div><b>Engine</b><small>Pool connections</small></div><div><b>ORM</b><small>Map objects</small></div><div><b>Queries</b><small>Compose filters</small></div><div><b>Session</b><small>Manage changes</small></div></div></div>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from sqlalchemy import select
+
+stmt = (select(Product)
+    .order_by(Product.id)
+    .offset(10).limit(5))
+items = db.scalars(stmt).all()</code></pre></div></div>
+<div class="row"><div class="panel how"><h2>How SQLAlchemy Works</h2><div class="flow"><div class="from">Service|Python</div><div class="arrow"><span>1</span> Input</div><div class="process"><strong>SQLAlchemy Flow</strong><button data-go="session"><b>Open session</b><small>Track objects</small></button><button data-go="add"><b>Stage object</b><small>Mark pending</small></button><button data-go="flush"><b>Flush</b><small>Send SQL</small></button><button data-go="commit"><b>Commit</b><small>Finish transaction</small></button></div><div class="arrow"><span>3</span> Output</div><div class="to">Database|Saved rows</div></div></div>
+<div class="panel lab"><h3>Try it: Interactive Simulation</h3><div id="simulation"></div></div></div>
+<div class="row lower"><div class="panel"><h3>Commonly Used Components</h3><div class="components" data-links="engine,query,filter,order-by,offset,limit"></div></div><div class="panel"><h3>In This Library</h3><ul><li>Session lifecycle and rollback</li><li>Legacy Query and modern select</li><li>Sorting and pagination</li><li>Relationships and loading</li></ul></div></div></section>
+<section id="workspace" hidden></section>
+<section id="catalog" hidden>
+<article id="engine" data-group="Database Setup" data-level="Core" data-aliases="" data-short="Connect to a database">
+<h2>create_engine</h2><p>The engine combines the database dialect, driver and connection pool. Reuse it across sessions.</p>
+<table class="keys"><tbody><tr><td><code>url</code></td><td>Dialect and connection details</td></tr><tr><td><code>echo</code></td><td>False avoids logging SQL</td></tr><tr><td><code>pool_pre_ping</code></td><td>True checks pooled connections before use</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from sqlalchemy import create_engine
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)</code></pre></div>
+<p class="result"><b>Result</b> Returns an Engine. The first real connection usually opens on demand.</p>
+<p class="tip"><b>Watch for</b> Keep credentials out of logs and source code.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/database.py · L52–52 → engine = create_engine(db_url)</summary><pre>52  engine = create_engine(db_url)</pre></details>
+</article>
+<article id="base" data-group="Database Setup" data-level="Core" data-aliases="" data-short="Register mapped tables">
+<h2>declarative_base</h2><p>Declarative model classes share a registry and metadata that describe database tables.</p>
+<table class="keys"><tbody><tr><td><code>Base</code></td><td>Shared parent</td></tr><tr><td><code>metadata</code></td><td>Registered table definitions</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from sqlalchemy.orm import declarative_base
+Base = declarative_base()
+# Import mapped models before calling create_all
+Base.metadata.create_all(bind=engine)</code></pre></div>
+<p class="result"><b>Result</b> Missing registered tables can be created in a new database.</p>
+<p class="tip"><b>Watch for</b> create_all does not migrate existing columns. New SQLAlchemy 2.x projects can subclass DeclarativeBase.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/database.py · L37–37 → Base → app/main.py → Base.metadata.create_all</summary><pre>37  Base = declarative_base()</pre></details>
+</article>
+<article id="column" data-group="Database Setup" data-level="Core" data-aliases="" data-short="Define a mapped field">
+<h2>Column</h2><p>Declare a database column and constraints on an ORM model. Typed mappings can also use mapped_column.</p>
+<table class="keys"><tbody><tr><td><code>type_</code></td><td>Database type</td></tr><tr><td><code>primary_key</code></td><td>True identifies rows</td></tr><tr><td><code>nullable</code></td><td>False disallows NULL</td></tr><tr><td><code>default</code></td><td>Python-side insert default</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from sqlalchemy import Column, Integer, Numeric
+class Product(Base):
+    __tablename__ = &quot;products&quot;
+    id = Column(Integer, primary_key=True)
+    price = Column(Numeric(10, 2), nullable=False)</code></pre></div>
+<p class="result"><b>Result</b> The mapping exposes Product.price in expressions and product.price on instances.</p>
+<p class="tip"><b>Watch for</b> A Python default is different from a database server_default.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/models/product.py · L4–13 → Product.id and Product.price</summary><pre> 4  class Product(Base):
+ 5      __tablename__ = &quot;products&quot;
+ 7      id=Column(Integer, primary_key=True, autoincrement=True)
+ 8      name=Column(String(100), nullable=False)
+ 9      description=Column(Text, nullable=True)
+10      price=Column(Numeric(10,2), nullable=False)
+11      quantity=Column(Integer, nullable=False, default=0)
+12      category=Column(String(50), nullable=False)
+13      is_available=Column(Boolean, nullable=False, default=True)</pre></details>
+</article>
+<article id="session" data-group="Database Setup" data-level="Core" data-aliases="" data-short="Build a session factory">
+<h2>sessionmaker</h2><p>Bind a reusable factory to the engine. Create one independent Session per unit of work.</p>
+<table class="keys"><tbody><tr><td><code>bind</code></td><td>Engine</td></tr><tr><td><code>autoflush</code></td><td>True by default</td></tr><tr><td><code>expire_on_commit</code></td><td>True expires attributes on commit</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from sqlalchemy.orm import sessionmaker
+SessionLocal = sessionmaker(bind=engine, autoflush=False)
+with SessionLocal() as db:
+    product = db.get(Product, 2)</code></pre></div>
+<p class="result"><b>Result</b> The context manager closes the session when done.</p>
+<p class="tip"><b>Watch for</b> Use sqlalchemy.orm.Session for the type annotation. Lowercase session is a module.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/database.py · L74–86 → SessionLocal → get_db()</summary><pre>74  SessionLocal = sessionmaker(
+75      bind=engine,
+76      autocommit=False,
+77      autoflush=False
+78  )
+81  def get_db():
+82      db = SessionLocal()
+83      try:
+84          yield db
+85      finally:
+86          db.close()</pre></details>
+</article>
+<article id="query" data-group="Reading Data" data-level="Core" data-aliases="Session.query() db.query() query.all()" data-short="Start a legacy ORM query">
+<h2>db.query()</h2><p>Session.query(Product) builds a legacy Query for mapped objects. The method is still available in SQLAlchemy 2.x.</p>
+<table class="keys"><tbody><tr><td><code>entities</code></td><td>Mapped classes or column expressions</td></tr><tr><td><code>all()</code></td><td>Execute and collect results</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>query = db.query(Product)
+products = query.filter(Product.quantity &gt; 0).all()</code></pre></div>
+<p class="result"><b>Result</b> The query runs when all() is called. No matches gives an empty list.</p>
+<p class="tip"><b>Watch for</b> Keep the returned query after each modifier. Prefer select for new code.</p><p class="evidence"><b>InventoryAPI</b> · app/services/product.py · later query snippet → <code>get_all_products → db.query(Product)</code></p>
+</article>
+<article id="select" data-group="Reading Data" data-level="Core" data-aliases="" data-short="Compose a 2.x statement">
+<h2>select</h2><p>Pass a statement to the session. scalars extracts the first selected element of each result row.</p>
+<table class="keys"><tbody><tr><td><code>entities</code></td><td>Classes or expressions</td></tr><tr><td><code>where</code></td><td>Predicates combined with AND</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from sqlalchemy import select
+stmt = select(Product).where(Product.is_available.is_(True))
+products = db.scalars(stmt).all()</code></pre></div>
+<p class="result"><b>Result</b> A collection of matching Product instances.</p>
+<p class="tip"><b>Watch for</b> Use execute for several selected columns when you want every column.</p>
+</article>
+<article id="filter" data-group="Reading Data" data-level="Core" data-aliases="" data-short="Narrow a query">
+<h2>filter</h2><p>Add SQL conditions only for parameters the user actually supplied. Repeated filters combine with AND.</p>
+<table class="keys"><tbody><tr><td><code>criterion</code></td><td>SQL Boolean expression</td></tr><tr><td><code>category</code></td><td>Exact match input</td></tr><tr><td><code>min_price</code></td><td>Inclusive lower bound</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>query = db.query(Product)
+if category is not None:
+    query = query.filter(Product.category == category)
+if min_price is not None:
+    query = query.filter(Product.price &gt;= min_price)</code></pre></div>
+<p class="result"><b>Result</b> Either filter can work without the other.</p>
+<p class="tip"><b>Watch for</b> Do not nest every condition under the search condition. Comparisons such as price &gt;= None are invalid.</p><p class="evidence"><b>InventoryAPI</b> · app/services/product.py · later query snippet → <code>get_all_products → category and min_price</code></p>
+</article>
+<article id="ilike" data-group="Reading Data" data-level="Core" data-aliases="" data-short="Search without case sensitivity">
+<h2>ilike</h2><p>On PostgreSQL ilike creates a case-insensitive pattern match. Use a bound expression for user input.</p>
+<table class="keys"><tbody><tr><td><code>other</code></td><td>Pattern</td></tr><tr><td><code>%</code></td><td>Any sequence</td></tr><tr><td><code>_</code></td><td>Single character</td></tr><tr><td><code>escape</code></td><td>Optional escape character</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>if search is not None:
+    query = query.filter(Product.name.ilike(f&quot;%{search}%&quot;))</code></pre></div>
+<p class="result"><b>Result</b> The search term fan matches Table Fan.</p>
+<p class="tip"><b>Watch for</b> User-entered % and _ are wildcards. Escape them if you promise literal search.</p><p class="evidence"><b>InventoryAPI</b> · app/services/product.py · later query snippet → <code>Product.name.ilike</code></p>
+</article>
+<article id="order-by" data-group="Reading Data" data-level="Intermediate" data-aliases="order_by() asc() desc() sort_by sort_order" data-short="Sort results predictably">
+<h2>order_by</h2><p>Map the requested name to a trusted column. Add a unique key so equal prices have a stable order.</p>
+<table class="keys"><tbody><tr><td><code>clauses</code></td><td>One or more SQL expressions</td></tr><tr><td><code>asc()</code></td><td>Low to high</td></tr><tr><td><code>desc()</code></td><td>High to low</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>columns = {&quot;id&quot;: Product.id, &quot;price&quot;: Product.price}
+column = columns.get(sort_by, Product.id)
+keys = [column] if column is Product.id else [column, Product.id]
+query = query.order_by(*(k.desc() if sort_order == &quot;desc&quot; else k.asc() for k in keys))</code></pre></div>
+<p class="result"><b>Result</b> Sorting by price descending breaks equal prices by descending id.</p>
+<p class="tip"><b>Watch for</b> Passing arbitrary user text to a SQL expression is unsafe. Use a fixed mapping.</p><p class="evidence"><b>InventoryAPI</b> · app/services/product.py · later query snippet → <code>sort_columns → sel_sort_column → order_by</code></p>
+</article>
+<article id="offset" data-group="Reading Data" data-level="Core" data-aliases="offset() get_all_products" data-short="Skip earlier rows">
+<h2>offset</h2><p>Compute how many ordered rows come before a requested page. Apply after filtering and ordering.</p>
+<table class="keys"><tbody><tr><td><code>page</code></td><td>One-based page number</td></tr><tr><td><code>limit</code></td><td>Rows per page</td></tr><tr><td><code>offset</code></td><td>Number of rows to skip</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>page, limit = 3, 10
+offset = (page - 1) * limit
+rows = query.order_by(Product.id).offset(offset).limit(limit).all()</code></pre></div>
+<p class="result"><b>Result</b> Skip 20 rows and return up to 10. These are positions, not product IDs.</p>
+<p class="tip"><b>Watch for</b> Use a unique ordering key. Large offsets can be expensive.</p><p class="evidence"><b>InventoryAPI</b> · app/services/product.py · later query snippet → <code>get_all_products → offset = (page - 1) * limit</code></p>
+</article>
+<article id="limit" data-group="Reading Data" data-level="Core" data-aliases="limit()" data-short="Cap the page size">
+<h2>limit</h2><p>Set an upper bound on rows returned by the database. This saves transfer and memory compared with slicing a fully loaded list.</p>
+<table class="keys"><tbody><tr><td><code>limit</code></td><td>Nonnegative row cap</td></tr><tr><td><code>None</code></td><td>Remove an existing limit</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>rows = db.query(Product).order_by(Product.id).limit(10).all()</code></pre></div>
+<p class="result"><b>Result</b> At most ten rows. A partial final page is valid.</p>
+<p class="tip"><b>Watch for</b> Bound client limits in FastAPI so a single request cannot load too much data.</p><p class="evidence"><b>InventoryAPI</b> · app/services/product.py · later query snippet → <code>query.offset(offset).limit(limit).all()</code></p>
+</article>
+<article id="get" data-group="Reading Data" data-level="Core" data-aliases="" data-short="Find a primary key">
+<h2>Session.get</h2><p>Look in the session identity map first, then fetch from the database when needed.</p>
+<table class="keys"><tbody><tr><td><code>entity</code></td><td>Mapped class</td></tr><tr><td><code>ident</code></td><td>Primary key or composite tuple</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>product = db.get(Product, 7)
+if product is None:
+    print(&quot;No matching ID&quot;)</code></pre></div>
+<p class="result"><b>Result</b> Returns one instance or None for a missing row.</p>
+<p class="tip"><b>Watch for</b> A primary key lookup alone does not check ownership.</p>
+</article>
+<article id="first" data-group="Reading Data" data-level="Intermediate" data-aliases="" data-short="Choose a result rule">
+<h2>first and one_or_none</h2><p>Use one_or_none if duplicates indicate a broken assumption. Use first if several rows are acceptable.</p>
+<table class="keys"><tbody><tr><td><code>first()</code></td><td>First result or None</td></tr><tr><td><code>one_or_none()</code></td><td>At most one result</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>stmt = select(Product).where(Product.id == 7)
+product = db.scalars(stmt).one_or_none()</code></pre></div>
+<p class="result"><b>Result</b> Several matches raise MultipleResultsFound.</p>
+<p class="tip"><b>Watch for</b> Unlike legacy Query.first(), Result.first() does not add LIMIT 1 to SQL.</p>
+</article>
+<article id="add" data-group="Transactions" data-level="Core" data-aliases="" data-short="Stage a new object">
+<h2>db.add()</h2><p>Attach an instance to the session so the next flush can insert it.</p>
+<table class="keys"><tbody><tr><td><code>instance</code></td><td>Mapped Python object</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>row = Product(**product.model_dump())
+db.add(row)</code></pre></div>
+<p class="result"><b>Result</b> A new object becomes pending. add returns None.</p>
+<p class="tip"><b>Watch for</b> Pass an ORM model instance instead of a Pydantic schema.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/services/product.py · L5–22 → create_product → db.add(db_product)</summary><pre> 5  def create_product(db: session, product: ProductCreate):
+ 8      product_data = product.model_dump()
+11      db_product = Product(**product_data)
+14      db.add(db_product)
+17      db.commit()
+20      db.refresh(db_product)
+22      return db_product</pre></details>
+</article>
+<article id="flush" data-group="Transactions" data-level="Intermediate" data-aliases="" data-short="Issue pending SQL">
+<h2>db.flush()</h2><p>Flush sends pending changes inside the current transaction. Use it when you need an assigned ID before a second insert.</p>
+<table class="keys"><tbody><tr><td><code>objects</code></td><td>Normally omitted to flush pending work</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>db.add(row)
+db.flush()
+new_id = row.id</code></pre></div>
+<p class="result"><b>Result</b> Generated identifiers are generally available, while the transaction can still be rolled back.</p>
+<p class="tip"><b>Watch for</b> After a failed flush, roll back before using the session again.</p>
+</article>
+<article id="commit" data-group="Transactions" data-level="Core" data-aliases="" data-short="Finish a transaction">
+<h2>db.commit()</h2><p>Commit flushes pending work and asks the database to make the transaction durable.</p>
+<table class="keys"><tbody><tr><td><code>arguments</code></td><td>None</td></tr><tr><td><code>expire_on_commit</code></td><td>True normally expires loaded state</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>try:
+    db.add(row)
+    db.commit()
+except Exception:
+    db.rollback()
+    raise</code></pre></div>
+<p class="result"><b>Result</b> The row survives a later HTTP response failure once committed.</p>
+<p class="tip"><b>Watch for</b> A later rollback cannot undo an already committed row. Decide the transaction boundary deliberately.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/services/product.py · L5–22 → create_product → db.commit()</summary><pre> 5  def create_product(db: session, product: ProductCreate):
+ 8      product_data = product.model_dump()
+11      db_product = Product(**product_data)
+14      db.add(db_product)
+17      db.commit()
+20      db.refresh(db_product)
+22      return db_product</pre></details>
+</article>
+<article id="rollback" data-group="Transactions" data-level="Core" data-aliases="Session.rollback()" data-short="Discard pending changes">
+<h2>db.rollback()</h2><p>End a failed transaction and restore the session to a usable state. A context manager can handle this automatically.</p>
+<table class="keys"><tbody><tr><td><code>arguments</code></td><td>None</td></tr><tr><td><code>IntegrityError</code></td><td>Common constraint failure</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from sqlalchemy.exc import IntegrityError
+try:
+    db.flush()
+except IntegrityError:
+    db.rollback()
+    raise</code></pre></div>
+<p class="result"><b>Result</b> Uncommitted work in the transaction is discarded.</p>
+<p class="tip"><b>Watch for</b> Database sequences may still advance, leaving gaps in IDs.</p>
+</article>
+<article id="refresh" data-group="Transactions" data-level="Core" data-aliases="" data-short="Reload an instance">
+<h2>db.refresh()</h2><p>Issue a SELECT to reload current database values into an attached object.</p>
+<table class="keys"><tbody><tr><td><code>instance</code></td><td>Persistent object</td></tr><tr><td><code>attribute_names</code></td><td>Optional fields to reload</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>db.commit()
+db.refresh(db_product)
+print(db_product.id)</code></pre></div>
+<p class="result"><b>Result</b> The object is updated in place. refresh returns None.</p>
+<p class="tip"><b>Watch for</b> Return db_product, never the return value of refresh.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/services/product.py · L5–22 → create_product → db.refresh(db_product)</summary><pre> 5  def create_product(db: session, product: ProductCreate):
+ 8      product_data = product.model_dump()
+11      db_product = Product(**product_data)
+14      db.add(db_product)
+17      db.commit()
+20      db.refresh(db_product)
+22      return db_product</pre></details>
+</article>
+<article id="delete" data-group="Transactions" data-level="Core" data-aliases="" data-short="Stage a deletion">
+<h2>db.delete()</h2><p>Mark an attached object for deletion on the next flush.</p>
+<table class="keys"><tbody><tr><td><code>instance</code></td><td>Persistent model instance</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>product = db.get(Product, product_id)
+if product is not None:
+    db.delete(product)
+    db.commit()</code></pre></div>
+<p class="result"><b>Result</b> The chosen row disappears after commit. Other IDs remain unchanged.</p>
+<p class="tip"><b>Watch for</b> Consider foreign keys and cascades before deletion.</p>
+</article>
+<article id="begin" data-group="Transactions" data-level="Advanced" data-aliases="" data-short="Group atomic operations">
+<h2>Session.begin</h2><p>A transaction context commits on clean exit and rolls back when an exception escapes.</p>
+<table class="keys"><tbody><tr><td><code>begin()</code></td><td>Transaction boundary</td></tr><tr><td><code>begin_nested()</code></td><td>Savepoint inside a transaction</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>with SessionLocal.begin() as db:
+    db.add(product)
+    db.add(audit_entry)</code></pre></div>
+<p class="result"><b>Result</b> Both records succeed together or both are rolled back.</p>
+<p class="tip"><b>Watch for</b> Starting begin on a session with an active transaction may raise InvalidRequestError.</p>
+</article>
+<article id="relationship" data-group="Relationships &amp; Loading" data-level="Intermediate" data-aliases="" data-short="Navigate related rows">
+<h2>relationship</h2><p>A foreign key enforces the database relationship. relationship exposes it through Python attributes.</p>
+<table class="keys"><tbody><tr><td><code>argument</code></td><td>Target class</td></tr><tr><td><code>back_populates</code></td><td>Matching attribute on the other class</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code># Inside a Product mapping with a supplier_id foreign key
+supplier = relationship(&quot;Supplier&quot;, back_populates=&quot;products&quot;)</code></pre></div>
+<p class="result"><b>Result</b> product.supplier can load a Supplier object.</p>
+<p class="tip"><b>Watch for</b> Configure the reverse mapping and foreign key before using this example.</p>
+</article>
+<article id="selectinload" data-group="Relationships &amp; Loading" data-level="Advanced" data-aliases="" data-short="Avoid N+1 queries">
+<h2>selectinload</h2><p>Load related collections using additional batched queries for the returned parent keys.</p>
+<table class="keys"><tbody><tr><td><code>attribute</code></td><td>Mapped relationship</td></tr><tr><td><code>options</code></td><td>Attach a loader strategy</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from sqlalchemy.orm import selectinload
+stmt = select(Supplier).options(selectinload(Supplier.products))
+suppliers = db.scalars(stmt).all()</code></pre></div>
+<p class="result"><b>Result</b> Reading products on each loaded supplier avoids one query per supplier.</p>
+<p class="tip"><b>Watch for</b> For joinedload on a collection, call unique() on the result when required.</p>
+</article>
+<article id="cursor" data-group="Relationships &amp; Loading" data-level="Advanced" data-aliases="" data-short="Continue after a known ID">
+<h2>Keyset pagination</h2><p>Use an indexed ordered key as the continuation value instead of skipping the first N rows.</p>
+<table class="keys"><tbody><tr><td><code>last_id</code></td><td>Final key from previous page</td></tr><tr><td><code>limit</code></td><td>Maximum rows to fetch</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>stmt = select(Product).where(Product.id &gt; last_id).order_by(Product.id).limit(10)</code></pre></div>
+<p class="result"><b>Result</b> The next page starts after the previous ID, even if earlier IDs were deleted.</p>
+<p class="tip"><b>Watch for</b> For a price sort use both price and id in the cursor and comparison.</p>
+</article>
+</section></main><dialog id="search"></dialog><dialog id="saved"></dialog><div id="toast" role="status"></div></body></html>

@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OWASP Library – Backend Atlas</title><link rel="icon" href="assets/icons/atlas-mark.svg"><link rel="stylesheet" href="assets/css/atlas.css">
+<script defer src="assets/js/search-index.js"></script><script defer src="assets/js/atlas.js"></script></head>
+<body data-page="owasp" data-name="OWASP" data-doc="https://owasp.org/API-Security/editions/2023/en/0x11-t10/" data-version="API Security 2023"><header></header><aside></aside><main><div class="crumb"></div><div class="hero"><div class="brandicon"></div><div><h1>OWASP Library</h1><p>Practical concepts, examples and visual guides for OWASP.</p></div><a class="version" href="https://owasp.org/API-Security/editions/2023/en/0x11-t10/" target="_blank" rel="noopener">Version: API Security 2023</a></div>
+<nav id="tabs"></nav>
+<section id="overview">
+<div class="panel intro"><div><h2>What is OWASP?</h2><p>OWASP guidance helps you identify what a caller could misuse and choose safeguards for each API boundary.</p><div class="features"><div><b>Identity</b><small>Check the caller</small></div><div><b>Access</b><small>Scope records</small></div><div><b>Bounds</b><small>Limit resource use</small></div><div><b>Audit</b><small>Record decisions</small></div></div></div>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>stmt = select(Order).where(
+    Order.id == order_id,
+    Order.owner_id == current_user.id,
+)
+order = db.scalar(stmt)</code></pre></div></div>
+<div class="row"><div class="panel how"><h2>How OWASP Works</h2><div class="flow"><div class="from">Request|Untrusted</div><div class="arrow"><span>1</span> Input</div><div class="process"><strong>OWASP Flow</strong><button data-go="limit"><b>Bound work</b><small>Limit payloads</small></button><button data-go="bola"><b>Authorize</b><small>Scope objects</small></button><button data-go="fields"><b>Filter</b><small>Select safe fields</small></button><button data-go="logging"><b>Record</b><small>Log decisions</small></button></div><div class="arrow"><span>3</span> Output</div><div class="to">Response|Allowed data</div></div></div>
+<div class="panel lab"><h3>Try it: Interactive Simulation</h3><div id="simulation"></div></div></div>
+<div class="row lower"><div class="panel"><h3>Commonly Used Components</h3><div class="components" data-links="bola,fields,sql,limit,cors,logging"></div></div><div class="panel"><h3>In This Library</h3><ul><li>Object and field permissions</li><li>Browser and API boundaries</li><li>Secrets and outbound requests</li><li>Operational safeguards</li></ul></div></div></section>
+<section id="workspace" hidden></section>
+<section id="catalog" hidden>
+<article id="bola" data-group="API Access Controls" data-level="Core" data-aliases="" data-short="Prevent BOLA">
+<h2>Object authorization</h2><p>Broken Object Level Authorization occurs when a caller can access another user’s data by selecting a different object. Scope every lookup to verified permissions.</p>
+<table class="keys"><tbody><tr><td><code>id</code></td><td>Requested resource</td></tr><tr><td><code>owner_id</code></td><td>Authenticated owner</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>stmt = select(Order).where(Order.id == order_id, Order.owner_id == user.id)
+order = db.scalar(stmt)</code></pre></div>
+<p class="result"><b>Result</b> An inaccessible order yields no result.</p>
+<p class="tip"><b>Watch for</b> Test reads, updates, deletes and bulk operations with two separate users.</p>
+</article>
+<article id="fields" data-group="API Access Controls" data-level="Core" data-aliases="" data-short="Allow specific fields">
+<h2>Property authorization</h2><p>A client may have permission to edit a display name but no right to change a role. Restrict input and response fields separately.</p>
+<table class="keys"><tbody><tr><td><code>extra</code></td><td>forbid rejects unknown keys</td></tr><tr><td><code>response_model</code></td><td>Explicit public output contract</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>class EditProfile(BaseModel):
+    model_config = ConfigDict(extra=&quot;forbid&quot;)
+    display_name: str</code></pre></div>
+<p class="result"><b>Result</b> A role supplied alongside the display name is rejected.</p>
+<p class="tip"><b>Watch for</b> Avoid assigning an entire unvalidated request dictionary to an ORM object.</p>
+</article>
+<article id="limit" data-group="API Access Controls" data-level="Core" data-aliases="" data-short="Bound resource consumption">
+<h2>Rate limiting</h2><p>Protect expensive endpoints with per-user quotas, payload limits and bounded page sizes. Apply limits across workers.</p>
+<table class="keys"><tbody><tr><td><code>limit</code></td><td>Maximum rows</td></tr><tr><td><code>429</code></td><td>Too many requests</td></tr><tr><td><code>Retry-After</code></td><td>Suggested waiting interval</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>limit: int = Query(default=10, ge=1, le=100)</code></pre></div>
+<p class="result"><b>Result</b> This parameter limits page size only. A rate limiter must separately restrict request frequency.</p>
+<p class="tip"><b>Watch for</b> Account for expensive filters, responses and background work, too.</p><p class="evidence"><b>InventoryAPI</b> · app/routers/product.py · later GET snippet → <code>get_all_products → limit · page bound only</code></p>
+</article>
+<article id="sql" data-group="API Access Controls" data-level="Core" data-aliases="" data-short="Bind query values">
+<h2>SQL injection prevention</h2><p>Keep query structure in application code and let the database driver bind values. Choose column names from an allowlist.</p>
+<table class="keys"><tbody><tr><td><code>where</code></td><td>SQL expression</td></tr><tr><td><code>bind parameter</code></td><td>Value supplied separately</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>stmt = select(Product).where(Product.name == name)
+items = db.scalars(stmt).all()</code></pre></div>
+<p class="result"><b>Result</b> User input is sent as a comparison value.</p>
+<p class="tip"><b>Watch for</b> Never construct raw SQL by concatenating request data. Sort identifiers need explicit mapping.</p><p class="evidence"><b>InventoryAPI</b> · app/services/product.py · later query snippet → <code>sort_columns allowlist and ORM filters</code></p>
+</article>
+<article id="cors" data-group="Browser &amp; Network" data-level="Intermediate" data-aliases="" data-short="Control browser reads">
+<h2>CORS</h2><p>List trusted frontend origins that may read API responses. An origin includes scheme, host and port.</p>
+<table class="keys"><tbody><tr><td><code>allow_origins</code></td><td>Approved origins</td></tr><tr><td><code>allow_credentials</code></td><td>Permit browser credentials</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>app.add_middleware(CORSMiddleware,
+    allow_origins=[&quot;https://app.example.org&quot;],
+    allow_credentials=True, allow_methods=[&quot;GET&quot;])</code></pre></div>
+<p class="result"><b>Result</b> A matching browser request may read an allowed response.</p>
+<p class="tip"><b>Watch for</b> Non-browser clients can ignore CORS. Always enforce permissions server-side.</p>
+</article>
+<article id="csrf" data-group="Browser &amp; Network" data-level="Intermediate" data-aliases="" data-short="Protect cookie requests">
+<h2>CSRF</h2><p>For state-changing endpoints using automatically sent cookies, require a CSRF defense such as a session-bound token and origin checks.</p>
+<table class="keys"><tbody><tr><td><code>expected</code></td><td>Session-bound token</td></tr><tr><td><code>submitted</code></td><td>Token from a separate header or form field</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from secrets import compare_digest
+if not expected or not submitted or not compare_digest(expected, submitted):
+    raise HTTPException(403)</code></pre></div>
+<p class="result"><b>Result</b> Missing or mismatched ASCII tokens fail the example check.</p>
+<p class="tip"><b>Watch for</b> Use a maintained CSRF implementation. Keep GET requests free of mutations.</p>
+</article>
+<article id="xss" data-group="Browser &amp; Network" data-level="Intermediate" data-aliases="" data-short="Render text safely">
+<h2>XSS prevention</h2><p>Encode untrusted content for its output context. Prefer text-rendering APIs when markup is unnecessary.</p>
+<table class="keys"><tbody><tr><td><code>escape</code></td><td>HTML entity encoding</td></tr><tr><td><code>quote</code></td><td>True also escapes quotes</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from html import escape
+safe_text = escape(product.name, quote=True)</code></pre></div>
+<p class="result"><b>Result</b> The result can be inserted into an HTML text context without interpreting tags.</p>
+<p class="tip"><b>Watch for</b> HTML escaping alone does not make JavaScript, CSS or URL contexts safe.</p>
+</article>
+<article id="ssrf" data-group="Browser &amp; Network" data-level="Advanced" data-aliases="" data-short="Restrict destinations">
+<h2>SSRF prevention</h2><p>Use server-configured destinations and enforce outbound connection policy. Prefer an identifier over a client-provided URL.</p>
+<table class="keys"><tbody><tr><td><code>provider</code></td><td>Known service key</td></tr><tr><td><code>follow_redirects</code></td><td>False prevents automatic redirection</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>urls = {&quot;catalog&quot;: &quot;https://catalog.example.org/items&quot;}
+url = urls[provider]
+r = client.get(url, follow_redirects=False)</code></pre></div>
+<p class="result"><b>Result</b> Only a configured destination can be selected.</p>
+<p class="tip"><b>Watch for</b> Also restrict outbound network access. Consider DNS changes, redirects and internal addresses.</p>
+</article>
+<article id="tls" data-group="Browser &amp; Network" data-level="Intermediate" data-aliases="" data-short="Verify the peer">
+<h2>TLS</h2><p>Keep certificate validation enabled on outbound HTTPS requests. Maintain a trusted certificate chain for internal services.</p>
+<table class="keys"><tbody><tr><td><code>verify</code></td><td>True uses trust checks</td></tr><tr><td><code>context</code></td><td>Custom trusted CA configuration</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import ssl, httpx
+ctx = ssl.create_default_context()
+with httpx.Client(verify=ctx) as client:
+    response = client.get(&quot;https://example.org&quot;)</code></pre></div>
+<p class="result"><b>Result</b> An invalid certificate fails verification.</p>
+<p class="tip"><b>Watch for</b> Fix trust configuration instead of disabling verification.</p>
+</article>
+<article id="secrets" data-group="Operations" data-level="Core" data-aliases="" data-short="Keep credentials private">
+<h2>Secrets</h2><p>Read credentials from protected runtime configuration. Restrict access and rotate exposed values.</p>
+<table class="keys"><tbody><tr><td><code>environment</code></td><td>Process configuration</td></tr><tr><td><code>secret manager</code></td><td>Managed storage and rotation</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import os
+database_url = os.environ[&quot;DATABASE_URL&quot;]</code></pre></div>
+<p class="result"><b>Result</b> Startup fails early when required configuration is missing.</p>
+<p class="tip"><b>Watch for</b> Never bundle live .env files, database URLs or bearer tokens into examples.</p>
+</article>
+<article id="logging" data-group="Operations" data-level="Intermediate" data-aliases="" data-short="Record security events">
+<h2>Audit logging</h2><p>Capture who performed a sensitive action, which record was involved and the result.</p>
+<table class="keys"><tbody><tr><td><code>actor</code></td><td>Verified identity</td></tr><tr><td><code>action</code></td><td>Operation</td></tr><tr><td><code>outcome</code></td><td>Decision</td></tr><tr><td><code>request_id</code></td><td>Correlation key</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>logger.info(&quot;order.read&quot;, extra={
+    &quot;actor&quot;: user.id, &quot;order_id&quot;: order_id, &quot;outcome&quot;: &quot;denied&quot;
+})</code></pre></div>
+<p class="result"><b>Result</b> A structured logger can store a searchable authorization event.</p>
+<p class="tip"><b>Watch for</b> Avoid raw request bodies and secrets. Protect log access and retention.</p>
+</article>
+<article id="dependencies" data-group="Operations" data-level="Intermediate" data-aliases="" data-short="Review known issues">
+<h2>Dependency scanning</h2><p>Keep a reproducible dependency manifest and scan it regularly for reported vulnerabilities.</p>
+<table class="keys"><tbody><tr><td><code>requirements</code></td><td>Resolved versions</td></tr><tr><td><code>advisories</code></td><td>Published vulnerability records</td></tr></tbody></table>
+<div class="editor"><div><span>Shell</span><button class="copy">Copy</button></div><pre><code>python -m pip_audit -r requirements.txt</code></pre></div>
+<p class="result"><b>Result</b> With pip-audit installed, the scan reports known affected versions.</p>
+<p class="tip"><b>Watch for</b> A clean report cannot prove absence of vulnerabilities. Test updates before release.</p>
+</article>
+</section></main><dialog id="search"></dialog><dialog id="saved"></dialog><div id="toast" role="status"></div></body></html>

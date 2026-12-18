@@ -1,0 +1,222 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pydantic Library – Backend Atlas</title><link rel="icon" href="assets/icons/atlas-mark.svg"><link rel="stylesheet" href="assets/css/atlas.css">
+<script defer src="assets/js/search-index.js"></script><script defer src="assets/js/atlas.js"></script></head>
+<body data-page="pydantic" data-name="Pydantic" data-doc="https://docs.pydantic.dev/latest/" data-version="Pydantic v2"><header></header><aside></aside><main><div class="crumb"></div><div class="hero"><div class="brandicon"></div><div><h1>Pydantic Library</h1><p>Practical concepts, examples and visual guides for Pydantic.</p></div><a class="version" href="https://docs.pydantic.dev/latest/" target="_blank" rel="noopener">Version: Pydantic v2</a></div>
+<nav id="tabs"></nav>
+<section id="overview">
+<div class="panel intro"><div><h2>What is Pydantic?</h2><p>Pydantic turns untrusted data into typed Python objects and explains exactly which fields fail validation.</p><div class="features"><div><b>Schemas</b><small>Define shapes</small></div><div><b>Constraints</b><small>Check ranges</small></div><div><b>Validators</b><small>Custom rules</small></div><div><b>Export</b><small>Control JSON</small></div></div></div>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from pydantic import BaseModel, Field
+
+class Stock(BaseModel):
+    quantity: int = Field(ge=0)
+
+item = Stock(quantity=&quot;12&quot;)
+print(item.model_dump())</code></pre></div></div>
+<div class="row"><div class="panel how"><h2>How Pydantic Works</h2><div class="flow"><div class="from">Payload|Raw data</div><div class="arrow"><span>1</span> Input</div><div class="process"><strong>Pydantic Flow</strong><button data-go="model"><b>Parse model</b><small>Read field types</small></button><button data-go="field"><b>Check fields</b><small>Apply constraints</small></button><button data-go="model-validator"><b>Check model</b><small>Compare values</small></button><button data-go="dump"><b>Serialize</b><small>Choose output fields</small></button></div><div class="arrow"><span>3</span> Output</div><div class="to">Data|Typed result</div></div></div>
+<div class="panel lab"><h3>Try it: Interactive Simulation</h3><div id="simulation"></div></div></div>
+<div class="row lower"><div class="panel"><h3>Commonly Used Components</h3><div class="components" data-links="model,field,validator,config,dump,validate"></div></div><div class="panel"><h3>In This Library</h3><ul><li>Request and response schemas</li><li>Field parameters and defaults</li><li>Validation order and errors</li><li>Serialization in InventoryAPI</li></ul></div></div></section>
+<section id="workspace" hidden></section>
+<section id="catalog" hidden>
+<article id="model" data-group="Schemas" data-level="Core" data-aliases="" data-short="Define a schema">
+<h2>BaseModel</h2><p>A BaseModel subclass declares a contract. Constructing it validates the supplied fields and creates an instance.</p>
+<table class="keys"><tbody><tr><td><code>annotations</code></td><td>Field types</td></tr><tr><td><code>defaults</code></td><td>Values for omitted fields</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from pydantic import BaseModel
+
+class Product(BaseModel):
+    name: str
+    quantity: int = 0
+
+item = Product(name=&quot;Fan&quot;)</code></pre></div>
+<p class="result"><b>Result</b> item.quantity is 0.</p>
+<p class="tip"><b>Watch for</b> By default, many values can be coerced. Use strict fields when conversion would hide mistakes.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/schemas/product.py · L9–32 → ProductBase(BaseModel)</summary><pre> 9  class ProductBase(BaseModel):
+11      name: str = Field(min_length=1, max_length=100)
+12      description: Optional[str] = Field(default=None)
+13      price: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+14      quantity: int = Field(ge=0, default=0)
+15      category: str = Field(min_length=1, max_length=50)
+16      is_available: bool = Field(default=True)
+21  class ProductCreate(ProductBase):
+22      pass
+27  class ProductResponse(ProductBase):
+28      id: int
+32      model_config = ConfigDict(from_attributes=True)</pre></details>
+</article>
+<article id="field" data-group="Schemas" data-level="Core" data-aliases="max_digits decimal_places min_length max_length ge gt le lt default_factory" data-short="Set validation rules">
+<h2>Field</h2><p>Field attaches constraints and schema metadata to one model attribute. Choose the constraints that make sense for the declared type.</p>
+<table class="keys"><tbody><tr><td><code>default</code></td><td>Fallback value</td></tr><tr><td><code>default_factory</code></td><td>Callable that creates a default</td></tr><tr><td><code>gt</code></td><td>Greater than</td></tr><tr><td><code>ge</code></td><td>Greater than or equal to</td></tr><tr><td><code>lt</code></td><td>Less than</td></tr><tr><td><code>le</code></td><td>Less than or equal to</td></tr><tr><td><code>min_length</code></td><td>Minimum text or collection size</td></tr><tr><td><code>max_length</code></td><td>Maximum size</td></tr><tr><td><code>max_digits</code></td><td>Total decimal digits</td></tr><tr><td><code>decimal_places</code></td><td>Maximum decimal places</td></tr><tr><td><code>alias</code></td><td>External field name</td></tr><tr><td><code>description</code></td><td>Human-readable docs</td></tr><tr><td><code>strict</code></td><td>Disable lax conversion for this field</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from decimal import Decimal
+from pydantic import BaseModel, Field
+
+class Product(BaseModel):
+    price: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+    quantity: int = Field(default=0, ge=0)</code></pre></div>
+<p class="result"><b>Result</b> A price of 0 fails. A quantity of 0 is allowed.</p>
+<p class="tip"><b>Watch for</b> min_length counts spaces. Trim whitespace before checking if a name is empty.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/schemas/product.py · L9–32 → ProductBase.price and ProductBase.quantity</summary><pre> 9  class ProductBase(BaseModel):
+11      name: str = Field(min_length=1, max_length=100)
+12      description: Optional[str] = Field(default=None)
+13      price: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+14      quantity: int = Field(ge=0, default=0)
+15      category: str = Field(min_length=1, max_length=50)
+16      is_available: bool = Field(default=True)
+21  class ProductCreate(ProductBase):
+22      pass
+27  class ProductResponse(ProductBase):
+28      id: int
+32      model_config = ConfigDict(from_attributes=True)</pre></details><details class="params"><summary>Signature parameters · pydantic 2.13.4</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>default</code></td><td>Any</td><td>unset</td></tr><tr><td><code>default_factory</code></td><td>Callable[[], Any] | Callable[[dict[str, Any]], Any] | None</td><td>unset</td></tr><tr><td><code>alias</code></td><td>str | None</td><td>unset</td></tr><tr><td><code>alias_priority</code></td><td>int | None</td><td>unset</td></tr><tr><td><code>validation_alias</code></td><td>str | AliasPath | AliasChoices | None</td><td>unset</td></tr><tr><td><code>serialization_alias</code></td><td>str | None</td><td>unset</td></tr><tr><td><code>title</code></td><td>str | None</td><td>unset</td></tr><tr><td><code>field_title_generator</code></td><td>Callable[[str, FieldInfo], str] | None</td><td>unset</td></tr><tr><td><code>description</code></td><td>str | None</td><td>unset</td></tr><tr><td><code>examples</code></td><td>list[Any] | None</td><td>unset</td></tr><tr><td><code>exclude</code></td><td>bool | None</td><td>unset</td></tr><tr><td><code>exclude_if</code></td><td>Callable[[Any], bool] | None</td><td>unset</td></tr><tr><td><code>discriminator</code></td><td>str | types.Discriminator | None</td><td>unset</td></tr><tr><td><code>deprecated</code></td><td>Deprecated | str | bool | None</td><td>unset</td></tr><tr><td><code>json_schema_extra</code></td><td>JsonDict | Callable[[JsonDict], None] | None</td><td>unset</td></tr><tr><td><code>frozen</code></td><td>bool | None</td><td>unset</td></tr><tr><td><code>validate_default</code></td><td>bool | None</td><td>unset</td></tr><tr><td><code>repr</code></td><td>bool</td><td>unset</td></tr><tr><td><code>init</code></td><td>bool | None</td><td>unset</td></tr><tr><td><code>init_var</code></td><td>bool | None</td><td>unset</td></tr><tr><td><code>kw_only</code></td><td>bool | None</td><td>unset</td></tr><tr><td><code>pattern</code></td><td>str | re.Pattern[str] | None</td><td>unset</td></tr><tr><td><code>strict</code></td><td>bool | None</td><td>unset</td></tr><tr><td><code>coerce_numbers_to_str</code></td><td>bool | None</td><td>unset</td></tr><tr><td><code>gt</code></td><td>annotated_types.SupportsGt | None</td><td>unset</td></tr><tr><td><code>ge</code></td><td>annotated_types.SupportsGe | None</td><td>unset</td></tr><tr><td><code>lt</code></td><td>annotated_types.SupportsLt | None</td><td>unset</td></tr><tr><td><code>le</code></td><td>annotated_types.SupportsLe | None</td><td>unset</td></tr><tr><td><code>multiple_of</code></td><td>float | None</td><td>unset</td></tr><tr><td><code>allow_inf_nan</code></td><td>bool | None</td><td>unset</td></tr><tr><td><code>max_digits</code></td><td>int | None</td><td>unset</td></tr><tr><td><code>decimal_places</code></td><td>int | None</td><td>unset</td></tr><tr><td><code>min_length</code></td><td>int | None</td><td>unset</td></tr><tr><td><code>max_length</code></td><td>int | None</td><td>unset</td></tr><tr><td><code>union_mode</code></td><td>Literal[&#x27;smart&#x27;, &#x27;left_to_right&#x27;]</td><td>unset</td></tr><tr><td><code>fail_fast</code></td><td>bool | None</td><td>unset</td></tr><tr><td><code>extra</code></td><td>Unpack[_EmptyKwargs]</td><td>variadic</td></tr></tbody></table></details>
+</article>
+<article id="inherit" data-group="Schemas" data-level="Core" data-aliases="" data-short="Share common fields">
+<h2>Schema inheritance</h2><p>Reuse a base schema while separating client input from server-generated output.</p>
+<table class="keys"><tbody><tr><td><code>base</code></td><td>Common fields</td></tr><tr><td><code>child</code></td><td>Extra fields or behavior</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>class ProductCreate(ProductBase):
+    pass
+
+class ProductResponse(ProductBase):
+    id: int</code></pre></div>
+<p class="result"><b>Result</b> Only the response requires an id.</p>
+<p class="tip"><b>Watch for</b> Inherited validators also run on responses. Avoid input-only rules in a shared base.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/schemas/product.py · L9–32 → ProductCreate and ProductResponse</summary><pre> 9  class ProductBase(BaseModel):
+11      name: str = Field(min_length=1, max_length=100)
+12      description: Optional[str] = Field(default=None)
+13      price: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+14      quantity: int = Field(ge=0, default=0)
+15      category: str = Field(min_length=1, max_length=50)
+16      is_available: bool = Field(default=True)
+21  class ProductCreate(ProductBase):
+22      pass
+27  class ProductResponse(ProductBase):
+28      id: int
+32      model_config = ConfigDict(from_attributes=True)</pre></details>
+</article>
+<article id="config" data-group="Schemas" data-level="Intermediate" data-aliases="from_attributes orm_mode" data-short="Read ORM attributes">
+<h2>ConfigDict</h2><p>Enable from_attributes so a model can read product.id and product.name from an object returned by SQLAlchemy.</p>
+<table class="keys"><tbody><tr><td><code>from_attributes</code></td><td>True reads object attributes</td></tr><tr><td><code>extra</code></td><td>ignore by default, forbid rejects extras</td></tr><tr><td><code>str_strip_whitespace</code></td><td>True trims string values</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from pydantic import BaseModel, ConfigDict
+
+class Out(BaseModel):
+    id: int
+    model_config = ConfigDict(from_attributes=True)
+
+result = Out.model_validate(db_product)</code></pre></div>
+<p class="result"><b>Result</b> An object with id 7 becomes an Out instance containing 7.</p>
+<p class="tip"><b>Watch for</b> Loading a missing or expired ORM attribute may need an open session. In v1 this option was called orm_mode.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/schemas/product.py · L9–32 → ProductResponse.model_config</summary><pre> 9  class ProductBase(BaseModel):
+11      name: str = Field(min_length=1, max_length=100)
+12      description: Optional[str] = Field(default=None)
+13      price: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+14      quantity: int = Field(ge=0, default=0)
+15      category: str = Field(min_length=1, max_length=50)
+16      is_available: bool = Field(default=True)
+21  class ProductCreate(ProductBase):
+22      pass
+27  class ProductResponse(ProductBase):
+28      id: int
+32      model_config = ConfigDict(from_attributes=True)</pre></details>
+</article>
+<article id="validator" data-group="Validation" data-level="Core" data-aliases="" data-short="Clean individual values">
+<h2>field_validator</h2><p>A before validator sees raw input before normal parsing. Return the cleaned value for the remaining type checks.</p>
+<table class="keys"><tbody><tr><td><code>fields</code></td><td>One or more field names</td></tr><tr><td><code>mode</code></td><td>after by default, before for raw input</td></tr><tr><td><code>cls</code></td><td>Current model class</td></tr><tr><td><code>value</code></td><td>Incoming data</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from pydantic import BaseModel, field_validator
+
+class Product(BaseModel):
+    name: str
+    category: str
+
+    @field_validator(&quot;name&quot;, &quot;category&quot;, mode=&quot;before&quot;)
+    @classmethod
+    def clean(cls, value):
+        if isinstance(value, str):
+            value = value.strip()
+            if not value:
+                raise ValueError(&quot;Text cannot be blank&quot;)
+        return value</code></pre></div>
+<p class="result"><b>Result</b> A blank string becomes a validation error. Surrounding spaces are removed from valid names.</p>
+<p class="tip"><b>Watch for</b> Return the value. TypeError inside a Pydantic v2 validator may escape instead of becoming a validation error.</p><p class="evidence"><b>InventoryAPI</b> · app/schemas/product.py · later validator snippet → <code>validate_text_fields · corrected signature shown</code></p><details class="params"><summary>Signature parameters · pydantic 2.13.4</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>field</code></td><td>str</td><td>required</td></tr><tr><td><code>fields</code></td><td>str</td><td>variadic</td></tr><tr><td><code>mode</code></td><td>Literal[&#x27;before&#x27;, &#x27;after&#x27;, &#x27;wrap&#x27;, &#x27;plain&#x27;]</td><td>&#x27;after&#x27;</td></tr><tr><td><code>check_fields</code></td><td>bool | None</td><td>None</td></tr><tr><td><code>json_schema_input_type</code></td><td>Any</td><td>unset</td></tr></tbody></table></details>
+</article>
+<article id="model-validator" data-group="Validation" data-level="Intermediate" data-aliases="" data-short="Compare fields together">
+<h2>model_validator</h2><p>An after validator runs on a parsed model. Use it for a rule that needs more than one field.</p>
+<table class="keys"><tbody><tr><td><code>mode</code></td><td>before, after or wrap</td></tr><tr><td><code>self</code></td><td>Validated instance for after mode</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from pydantic import BaseModel, model_validator
+
+class Stock(BaseModel):
+    quantity: int
+    is_available: bool
+
+    @model_validator(mode=&quot;after&quot;)
+    def check(self):
+        if self.quantity == 0 and self.is_available:
+            raise ValueError(&quot;Out of stock&quot;)
+        return self</code></pre></div>
+<p class="result"><b>Result</b> Zero stock with availability set to false passes this example rule.</p>
+<p class="tip"><b>Watch for</b> This is an illustrative business rule. Add ge=0 separately and keep defaults consistent with your policy.</p><p class="evidence"><b>InventoryAPI</b> · app/schemas/product.py · later validator snippet → <code>validate_availability · alternative rule shown</code></p><details class="params"><summary>Signature parameters · pydantic 2.13.4</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>mode</code></td><td>Literal[&#x27;wrap&#x27;, &#x27;before&#x27;, &#x27;after&#x27;]</td><td>required</td></tr></tbody></table></details>
+</article>
+<article id="validate" data-group="Validation" data-level="Intermediate" data-aliases="" data-short="Parse external data">
+<h2>model_validate</h2><p>Validate an existing dictionary or object with the target model class.</p>
+<table class="keys"><tbody><tr><td><code>obj</code></td><td>Input</td></tr><tr><td><code>strict</code></td><td>Optional per-call strictness</td></tr><tr><td><code>from_attributes</code></td><td>Optional attribute lookup override</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>item = ProductCreate.model_validate(payload)</code></pre></div>
+<p class="result"><b>Result</b> Returns a model or raises ValidationError with structured errors.</p>
+<p class="tip"><b>Watch for</b> Use model_validate_json for raw JSON bytes or a JSON string.</p><details class="params"><summary>Signature parameters · pydantic 2.13.4</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>obj</code></td><td>Any</td><td>required</td></tr><tr><td><code>strict</code></td><td>bool | None</td><td>None</td></tr><tr><td><code>extra</code></td><td>Optional[Literal[&#x27;allow&#x27;, &#x27;ignore&#x27;, &#x27;forbid&#x27;]]</td><td>None</td></tr><tr><td><code>from_attributes</code></td><td>bool | None</td><td>None</td></tr><tr><td><code>context</code></td><td>Any | None</td><td>None</td></tr><tr><td><code>by_alias</code></td><td>bool | None</td><td>None</td></tr><tr><td><code>by_name</code></td><td>bool | None</td><td>None</td></tr></tbody></table></details>
+</article>
+<article id="errors" data-group="Validation" data-level="Intermediate" data-aliases="" data-short="Locate invalid fields">
+<h2>ValidationError</h2><p>When validation fails, inspect the structured list to find the exact path and rule.</p>
+<table class="keys"><tbody><tr><td><code>loc</code></td><td>Field path</td></tr><tr><td><code>type</code></td><td>Error code</td></tr><tr><td><code>msg</code></td><td>Readable message</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from pydantic import ValidationError
+try:
+    ProductCreate.model_validate({})
+except ValidationError as exc:
+    for issue in exc.errors(include_input=False):
+        print(issue[&quot;loc&quot;], issue[&quot;type&quot;])</code></pre></div>
+<p class="result"><b>Result</b> A missing required name yields a missing error at name.</p>
+<p class="tip"><b>Watch for</b> Avoid logging full raw inputs, especially credentials.</p>
+</article>
+<article id="dump" data-group="Serialization" data-level="Core" data-aliases="model_dump() exclude_unset" data-short="Export a dictionary">
+<h2>model_dump</h2><p>Transform a validated instance into field data that a service can pass to an ORM constructor.</p>
+<table class="keys"><tbody><tr><td><code>mode</code></td><td>python preserves Python values, json converts to compatible values</td></tr><tr><td><code>exclude_unset</code></td><td>False normally includes unset defaults</td></tr><tr><td><code>exclude_none</code></td><td>False keeps explicit None</td></tr><tr><td><code>by_alias</code></td><td>Use field aliases for output</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>product_data = product.model_dump()
+db_product = Product(**product_data)</code></pre></div>
+<p class="result"><b>Result</b> The data becomes named constructor arguments.</p>
+<p class="tip"><b>Watch for</b> For PATCH use exclude_unset=True to preserve untouched fields. Explicit null can still be meaningful.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/services/product.py · L5–22 → create_product → product.model_dump()</summary><pre> 5  def create_product(db: session, product: ProductCreate):
+ 8      product_data = product.model_dump()
+11      db_product = Product(**product_data)
+14      db.add(db_product)
+17      db.commit()
+20      db.refresh(db_product)
+22      return db_product</pre></details><details class="params"><summary>Signature parameters · pydantic 2.13.4</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>mode</code></td><td>Union[Literal[&#x27;json&#x27;, &#x27;python&#x27;], str]</td><td>&#x27;python&#x27;</td></tr><tr><td><code>include</code></td><td>See API docs</td><td>None</td></tr><tr><td><code>exclude</code></td><td>See API docs</td><td>None</td></tr><tr><td><code>context</code></td><td>Any | None</td><td>None</td></tr><tr><td><code>by_alias</code></td><td>bool | None</td><td>None</td></tr><tr><td><code>exclude_unset</code></td><td>bool</td><td>False</td></tr><tr><td><code>exclude_defaults</code></td><td>bool</td><td>False</td></tr><tr><td><code>exclude_none</code></td><td>bool</td><td>False</td></tr><tr><td><code>exclude_computed_fields</code></td><td>bool</td><td>False</td></tr><tr><td><code>round_trip</code></td><td>bool</td><td>False</td></tr><tr><td><code>warnings</code></td><td>Union[bool, Literal[&#x27;none&#x27;, &#x27;warn&#x27;, &#x27;error&#x27;]]</td><td>True</td></tr><tr><td><code>fallback</code></td><td>Optional[Callable[[Any], Any]]</td><td>None</td></tr><tr><td><code>serialize_as_any</code></td><td>bool</td><td>False</td></tr><tr><td><code>polymorphic_serialization</code></td><td>bool | None</td><td>None</td></tr></tbody></table></details>
+</article>
+<article id="json" data-group="Serialization" data-level="Intermediate" data-aliases="" data-short="Export JSON text">
+<h2>model_dump_json</h2><p>Serialize a model straight to a JSON string.</p>
+<table class="keys"><tbody><tr><td><code>indent</code></td><td>Optional indentation</td></tr><tr><td><code>exclude</code></td><td>Field names to omit</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>text = product.model_dump_json(indent=2)</code></pre></div>
+<p class="result"><b>Result</b> text is a string. Decimal values normally appear as strings in Pydantic v2 JSON.</p>
+<p class="tip"><b>Watch for</b> Returning pre-encoded text through a JSON response may double-encode it.</p><details class="params"><summary>Signature parameters · pydantic 2.13.4</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>indent</code></td><td>int | None</td><td>None</td></tr><tr><td><code>ensure_ascii</code></td><td>bool</td><td>False</td></tr><tr><td><code>include</code></td><td>See API docs</td><td>None</td></tr><tr><td><code>exclude</code></td><td>See API docs</td><td>None</td></tr><tr><td><code>context</code></td><td>Any | None</td><td>None</td></tr><tr><td><code>by_alias</code></td><td>bool | None</td><td>None</td></tr><tr><td><code>exclude_unset</code></td><td>bool</td><td>False</td></tr><tr><td><code>exclude_defaults</code></td><td>bool</td><td>False</td></tr><tr><td><code>exclude_none</code></td><td>bool</td><td>False</td></tr><tr><td><code>exclude_computed_fields</code></td><td>bool</td><td>False</td></tr><tr><td><code>round_trip</code></td><td>bool</td><td>False</td></tr><tr><td><code>warnings</code></td><td>Union[bool, Literal[&#x27;none&#x27;, &#x27;warn&#x27;, &#x27;error&#x27;]]</td><td>True</td></tr><tr><td><code>fallback</code></td><td>Optional[Callable[[Any], Any]]</td><td>None</td></tr><tr><td><code>serialize_as_any</code></td><td>bool</td><td>False</td></tr><tr><td><code>polymorphic_serialization</code></td><td>bool | None</td><td>None</td></tr></tbody></table></details>
+</article>
+<article id="alias" data-group="Serialization" data-level="Intermediate" data-aliases="" data-short="Map an external key">
+<h2>Aliases</h2><p>Use different external names when a client sends camelCase and your Python code uses snake_case.</p>
+<table class="keys"><tbody><tr><td><code>validation_alias</code></td><td>Input key</td></tr><tr><td><code>serialization_alias</code></td><td>Output key</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>class Record(BaseModel):
+    product_id: int = Field(alias=&quot;productId&quot;)
+
+Record(productId=3).model_dump(by_alias=True)</code></pre></div>
+<p class="result"><b>Result</b> The output contains productId.</p>
+<p class="tip"><b>Watch for</b> Set by_alias explicitly when consumers depend on exact keys.</p>
+</article>
+<article id="adapter" data-group="Serialization" data-level="Advanced" data-aliases="" data-short="Validate a collection">
+<h2>TypeAdapter</h2><p>Build a validator for a type expression without creating a wrapper model.</p>
+<table class="keys"><tbody><tr><td><code>type</code></td><td>The entire target type</td></tr><tr><td><code>strict</code></td><td>Optional per-call override</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from pydantic import TypeAdapter
+ids = TypeAdapter(list[int])
+values = ids.validate_python([&quot;1&quot;, &quot;2&quot;])</code></pre></div>
+<p class="result"><b>Result</b> The result contains integers 1 and 2.</p>
+<p class="tip"><b>Watch for</b> Reuse the adapter for repeated validations.</p><details class="params"><summary>Signature parameters · pydantic 2.13.4</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>object</code></td><td>Any</td><td>required</td></tr><tr><td><code>strict</code></td><td>bool | None</td><td>None</td></tr><tr><td><code>extra</code></td><td>Optional[Literal[&#x27;allow&#x27;, &#x27;ignore&#x27;, &#x27;forbid&#x27;]]</td><td>None</td></tr><tr><td><code>from_attributes</code></td><td>bool | None</td><td>None</td></tr><tr><td><code>context</code></td><td>Any | None</td><td>None</td></tr><tr><td><code>experimental_allow_partial</code></td><td>Union[bool, Literal[&#x27;off&#x27;, &#x27;on&#x27;, &#x27;trailing-strings&#x27;]]</td><td>False</td></tr><tr><td><code>by_alias</code></td><td>bool | None</td><td>None</td></tr><tr><td><code>by_name</code></td><td>bool | None</td><td>None</td></tr></tbody></table></details>
+</article>
+<article id="union" data-group="Serialization" data-level="Advanced" data-aliases="" data-short="Select a schema by tag">
+<h2>Discriminated unions</h2><p>A discriminator lets validation choose a single branch using a literal tag shared by multiple model classes.</p>
+<table class="keys"><tbody><tr><td><code>discriminator</code></td><td>Field present on each branch</td></tr><tr><td><code>Literal</code></td><td>Distinct tag values</td></tr></tbody></table>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from typing import Literal
+class Book(BaseModel):
+    kind: Literal[&quot;book&quot;]
+class Pen(BaseModel):
+    kind: Literal[&quot;pen&quot;]
+class Entry(BaseModel):
+    item: Book | Pen = Field(discriminator=&quot;kind&quot;)</code></pre></div>
+<p class="result"><b>Result</b> The kind field selects Book or Pen.</p>
+<p class="tip"><b>Watch for</b> Unknown or missing tags fail validation.</p>
+</article>
+</section></main><dialog id="search"></dialog><dialog id="saved"></dialog><div id="toast" role="status"></div></body></html>
