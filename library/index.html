@@ -17,58 +17,56 @@
   <main>
     <section id="home">
       <h1>Backend Atlas</h1>
-      <p>Look up a symbol, explore a workflow or trace a request through InventoryAPI.</p><button class="find">Search
+      <p>Your visual Python backend engineering handbook. Learn a concept, plan a project, investigate a failure or revise a pattern.</p><button class="find">Search
         all subjects</button>
-      <div class="subjects"><a class="subject panel" data-slug="fastapi" href="fastapi.library.html">
+      <div class="panel roadmap-start"><div><h2>Build a backend from the ground up</h2><p>Explore a visual folder structure, follow an adaptable sequence and verify each milestone.</p></div><a class="primary" href="fastapi.library.html#build">Open Project Building Guide →</a></div><section class="roadmap-stage"><div class="roadmap-stage-head"><h2>Foundations</h2><p>Language, HTTP semantics and the web framework.</p></div><div class="subjects"><a class="subject panel" data-slug="python" href="python.library.html">
+          <h2>Python</h2>
+          <p>Python supplies the types, functions and resource management behind a backend request.</p><strong>22 concepts →</strong>
+        </a><a class="subject panel" data-slug="status-codes" href="status-codes.library.html"><h2>HTTP Status Codes</h2><p>Trace every registered status from HTTP semantics to the component that chooses it.</p><strong>64 concepts →</strong></a><a class="subject panel" data-slug="fastapi" href="fastapi.library.html">
           <h2>FastAPI</h2>
           <p>FastAPI is a modern, high-performance web framework for building APIs with Python, based on standard Python
-            type hints.</p><strong>28 concepts →</strong>
-        </a><a class="subject panel" data-slug="python" href="python.library.html">
-          <h2>Python</h2>
-          <p>Python supplies the types, functions and resource management behind a backend request.</p><strong>14
-            concepts →</strong>
+            type hints.</p><strong>33 concepts →</strong>
         </a><a class="subject panel" data-slug="pydantic" href="pydantic.library.html">
           <h2>Pydantic</h2>
           <p>Pydantic turns untrusted data into typed Python objects and explains exactly which fields fail validation.
-          </p><strong>13 concepts →</strong>
+          </p><strong>16 concepts →</strong>
+        </a></div></section><section class="roadmap-stage"><div class="roadmap-stage-head"><h2>Persistence</h2><p>Design tables, understand transactions and safely evolve schemas.</p></div><div class="subjects"><a class="subject panel" data-slug="postgresql" href="postgresql.library.html">
+          <h2>PostgreSQL</h2>
+          <p>PostgreSQL stores rows in typed tables and enforces constraints even when writes come from different
+            applications.</p><strong>15 concepts →</strong>
         </a><a class="subject panel" data-slug="sqlalchemy" href="sqlalchemy.library.html">
           <h2>SQLAlchemy</h2>
           <p>SQLAlchemy maps Python classes to database tables. A session tracks changes and coordinates reads and
-            writes in a transaction.</p><strong>23 concepts →</strong>
-        </a><a class="subject panel" data-slug="postgresql" href="postgresql.library.html">
-          <h2>PostgreSQL</h2>
-          <p>PostgreSQL stores rows in typed tables and enforces constraints even when writes come from different
-            applications.</p><strong>12 concepts →</strong>
+            writes in a transaction.</p><strong>26 concepts →</strong>
         </a><a class="subject panel" data-slug="alembic" href="alembic.library.html">
           <h2>Alembic</h2>
           <p>Alembic tracks database schema changes as a chain of reviewable migration scripts for SQLAlchemy projects.
-          </p><strong>9 concepts →</strong>
+          </p><strong>10 concepts →</strong>
+        </a></div></section><section class="roadmap-stage"><div class="roadmap-stage-head"><h2>Application architecture and security</h2><p>Build maintainable features, authorize access and defend boundaries.</p></div><div class="subjects"><a class="subject panel" data-slug="patterns" href="patterns.library.html">
+          <h2>Backend Patterns</h2>
+          <p>Separate HTTP handling, validation, business rules and persistence so each layer can be understood and
+            tested independently.</p><strong>13 concepts →</strong>
         </a><a class="subject panel" data-slug="authentication" href="authentication.library.html">
           <h2>Authentication</h2>
           <p>Authentication establishes identity. Authorization determines whether that identity can act on a particular
-            resource.</p><strong>9 concepts →</strong>
+            resource.</p><strong>10 concepts →</strong>
         </a><a class="subject panel" data-slug="jwt" href="jwt.library.html">
           <h2>JWT</h2>
           <p>A signed JSON Web Token carries claims that a service can verify. Its encoded payload remains readable.</p>
-          <strong>8 concepts →</strong>
-        </a><a class="subject panel" data-slug="pytest" href="pytest.library.html">
-          <h2>pytest</h2>
-          <p>pytest discovers Python tests, supplies fixtures and reports which assumptions failed as your application
-            changes.</p><strong>9 concepts →</strong>
-        </a><a class="subject panel" data-slug="httpx" href="httpx.library.html">
-          <h2>HTTPX</h2>
-          <p>HTTPX lets Python services send HTTP requests, reuse connections and inspect status codes and response
-            bodies.</p><strong>9 concepts →</strong>
+          <strong>9 concepts →</strong>
         </a><a class="subject panel" data-slug="owasp" href="owasp.library.html">
           <h2>OWASP</h2>
           <p>OWASP guidance helps you identify what a caller could misuse and choose safeguards for each API boundary.
-          </p><strong>12 concepts →</strong>
-        </a><a class="subject panel" data-slug="patterns" href="patterns.library.html">
-          <h2>Backend Patterns</h2>
-          <p>Separate HTTP handling, validation, business rules and persistence so each layer can be understood and
-            tested independently.</p><strong>11 concepts →</strong>
-        </a></div>
-    </section>
+          </p><strong>13 concepts →</strong>
+        </a></div></section><section class="roadmap-stage"><div class="roadmap-stage-head"><h2>Verification and integration</h2><p>Test application behavior and communicate with other services.</p></div><div class="subjects"><a class="subject panel" data-slug="pytest" href="pytest.library.html">
+          <h2>pytest</h2>
+          <p>pytest discovers Python tests, supplies fixtures and reports which assumptions failed as your application
+            changes.</p><strong>10 concepts →</strong>
+        </a><a class="subject panel" data-slug="httpx" href="httpx.library.html">
+          <h2>HTTPX</h2>
+          <p>HTTPX lets Python services send HTTP requests, reuse connections and inspect status codes and response
+            bodies.</p><strong>10 concepts →</strong>
+        </a></div></section></section>
   </main>
   <dialog id="search"></dialog>
   <dialog id="saved"></dialog>

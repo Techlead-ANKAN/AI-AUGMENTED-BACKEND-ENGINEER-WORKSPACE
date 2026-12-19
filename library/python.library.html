@@ -1,4 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Python Library – Backend Atlas</title><link rel="icon" href="assets/icons/atlas-mark.svg"><link rel="stylesheet" href="assets/css/atlas.css">
 <script defer src="assets/js/search-index.js"></script><script defer src="assets/js/atlas.js"></script></head>
 <body data-page="python" data-name="Python" data-doc="https://docs.python.org/3/library/" data-version="Python 3.11+"><header></header><aside></aside><main><div class="crumb"></div><div class="hero"><div class="brandicon"></div><div><h1>Python Library</h1><p>Practical concepts, examples and visual guides for Python.</p></div><a class="version" href="https://docs.python.org/3/library/" target="_blank" rel="noopener">Version: Python 3.11+</a></div>
@@ -7,25 +8,25 @@
 <div class="panel intro"><div><h2>What is Python used for?</h2><p>Python supplies the types, functions and resource management behind a backend request.</p><div class="features"><div><b>Types</b><small>Describe inputs</small></div><div><b>Functions</b><small>Group behavior</small></div><div><b>Classes</b><small>Model objects</small></div><div><b>Generators</b><small>Yield values</small></div></div></div>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from typing import Literal
 
-def order(sort: Literal[&quot;id&quot;, &quot;price&quot;]):
-    return {&quot;sort_by&quot;: sort}
+def order(sort: Literal["id", "price"]):
+    return {"sort_by": sort}
 
-print(order(&quot;price&quot;))</code></pre></div></div>
+print(order("price"))</code></pre></div></div>
 <div class="row"><div class="panel how"><h2>How Python Works</h2><div class="flow"><div class="from">Caller|Arguments</div><div class="arrow"><span>1</span> Input</div><div class="process"><strong>Python Flow</strong><button data-go="kwargs"><b>Bind inputs</b><small>Match names</small></button><button data-go="literal"><b>Describe types</b><small>Declare choices</small></button><button data-go="get"><b>Choose a value</b><small>Read a mapping</small></button><button data-go="return"><b>Return</b><small>Hand back a result</small></button></div><div class="arrow"><span>3</span> Output</div><div class="to">Caller|Result</div></div></div>
 <div class="panel lab"><h3>Try it: Interactive Simulation</h3><div id="simulation"></div></div></div>
 <div class="row lower"><div class="panel"><h3>Commonly Used Components</h3><div class="components" data-links="literal,optional,decimal,get,yield,context"></div></div><div class="panel"><h3>In This Library</h3><ul><li>Types and annotations</li><li>Function and mapping tools</li><li>Resource management</li><li>Advanced object behavior</li></ul></div></div></section>
 <section id="workspace" hidden></section>
 <section id="catalog" hidden>
-<article id="literal" data-group="Types &amp; Hints" data-level="Core" data-aliases="typing.Literal" data-short="Limit named choices">
+<article id="literal" data-group="Types &amp; Hints" data-level="Core" data-aliases="typing.Literal" data-short="Limit named choices" data-source="https://docs.python.org/3/library/">
 <h2>Literal</h2><p>A typing annotation describes a finite set of values. FastAPI and Pydantic can turn that description into runtime validation.</p>
 <table class="keys"><tbody><tr><td><code>values</code></td><td>Allowed literal constants</td></tr><tr><td><code>default</code></td><td>Set separately in the function</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from typing import Literal
-SortBy = Literal[&quot;id&quot;, &quot;price&quot;, &quot;name&quot;, &quot;quantity&quot;]
-sort_by: SortBy = &quot;price&quot;</code></pre></div>
+SortBy = Literal["id", "price", "name", "quantity"]
+sort_by: SortBy = "price"</code></pre></div>
 <p class="result"><b>Result</b> A type checker can report an unsupported column name.</p>
 <p class="tip"><b>Watch for</b> A plain Python annotation does not reject invalid inputs at runtime.</p><p class="evidence"><b>InventoryAPI</b> · app/routers/product.py · later GET snippet → <code>get_all_products → sort_by and sort_order</code></p>
-</article>
-<article id="optional" data-group="Types &amp; Hints" data-level="Core" data-aliases="typing.Optional" data-short="Allow a missing value">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Use fixed choices for sort direction or modes.</p><ol class="walk-steps"><li>Declare allowed values</li><li>Type checker examines usage</li><li>Framework reads annotation</li><li>Validate selected choice</li></ol></section></article>
+<article id="optional" data-group="Types &amp; Hints" data-level="Core" data-aliases="typing.Optional" data-short="Allow a missing value" data-source="https://docs.python.org/3/library/">
 <h2>Optional</h2><p>Optional[T] means T or None. Use a separate default when callers may omit the argument.</p>
 <table class="keys"><tbody><tr><td><code>T</code></td><td>Accepted non-null type</td></tr><tr><td><code>None</code></td><td>Explicit absence</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from typing import Optional
@@ -45,13 +46,13 @@ def lookup(search: Optional[str] = None):
 27  class ProductResponse(ProductBase):
 28      id: int
 32      model_config = ConfigDict(from_attributes=True)</pre></details>
-</article>
-<article id="decimal" data-group="Types &amp; Hints" data-level="Core" data-aliases="" data-short="Represent exact prices">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Distinguish nullable values from optional arguments.</p><ol class="walk-steps"><li>Declare T or None</li><li>Supply default if omission is allowed</li><li>Bind provided or default argument</li><li>Handle None case</li></ol></section></article>
+<article id="decimal" data-group="Types &amp; Hints" data-level="Core" data-aliases="" data-short="Represent exact prices" data-source="https://docs.python.org/3/library/">
 <h2>Decimal</h2><p>Build base-ten amounts from strings when rounding matters.</p>
 <table class="keys"><tbody><tr><td><code>value</code></td><td>Text or integer</td></tr><tr><td><code>quantize</code></td><td>Choose the output precision</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from decimal import Decimal
-amount = Decimal(&quot;19.90&quot;) * 3
-print(amount.quantize(Decimal(&quot;0.01&quot;)))</code></pre></div>
+amount = Decimal("19.90") * 3
+print(amount.quantize(Decimal("0.01")))</code></pre></div>
 <p class="result"><b>Result</b> The printed total is 59.70.</p>
 <p class="tip"><b>Watch for</b> Constructing from a float can carry binary approximation into the decimal.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/schemas/product.py · L9–32 → ProductBase.price</summary><pre> 9  class ProductBase(BaseModel):
 11      name: str = Field(min_length=1, max_length=100)
@@ -64,9 +65,9 @@ print(amount.quantize(Decimal(&quot;0.01&quot;)))</code></pre></div>
 22      pass
 27  class ProductResponse(ProductBase):
 28      id: int
-32      model_config = ConfigDict(from_attributes=True)</pre></details><details class="params"><summary>Signature parameters · decimal 1.70</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>value</code></td><td>—</td><td>&#x27;0&#x27;</td></tr><tr><td><code>context</code></td><td>—</td><td>None</td></tr></tbody></table></details>
-</article>
-<article id="annotated" data-group="Types &amp; Hints" data-level="Intermediate" data-aliases="" data-short="Attach validation metadata">
+32      model_config = ConfigDict(from_attributes=True)</pre></details><details class="params"><summary>Signature parameters · decimal 1.70</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>value</code></td><td>—</td><td>'0'</td></tr><tr><td><code>context</code></td><td>—</td><td>None</td></tr></tbody></table></details>
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Use Decimal for base-ten monetary values.</p><ol class="walk-steps"><li>Parse decimal from string</li><li>Perform decimal arithmetic</li><li>Apply explicit rounding policy</li><li>Serialize or persist amount</li></ol></section></article>
+<article id="annotated" data-group="Types &amp; Hints" data-level="Intermediate" data-aliases="" data-short="Attach validation metadata" data-source="https://docs.python.org/3/library/">
 <h2>Annotated</h2><p>Annotated preserves a normal type for type checkers and attaches extra metadata for a framework.</p>
 <table class="keys"><tbody><tr><td><code>first</code></td><td>Base type</td></tr><tr><td><code>rest</code></td><td>Metadata entries</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from typing import Annotated
@@ -74,8 +75,8 @@ from fastapi import Query
 Page = Annotated[int, Query(ge=1)]</code></pre></div>
 <p class="result"><b>Result</b> Use page: Page = 1 in an endpoint signature.</p>
 <p class="tip"><b>Watch for</b> Declare the default once to avoid conflicts with Query.</p>
-</article>
-<article id="protocol" data-group="Types &amp; Hints" data-level="Advanced" data-aliases="" data-short="Describe a structural interface">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Share annotated types without losing static type information.</p><ol class="walk-steps"><li>Declare base type</li><li>Attach metadata</li><li>Framework reads metadata</li><li>Validate or resolve dependency</li></ol></section></article>
+<article id="protocol" data-group="Types &amp; Hints" data-level="Advanced" data-aliases="" data-short="Describe a structural interface" data-source="https://docs.python.org/3/library/">
 <h2>Protocol</h2><p>A protocol lets a type checker accept any object with the required methods. Use it at service boundaries.</p>
 <table class="keys"><tbody><tr><td><code>Protocol</code></td><td>Interface base</td></tr><tr><td><code>ellipsis</code></td><td>Method body omitted</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from typing import Protocol
@@ -83,22 +84,22 @@ class Store(Protocol):
     def get(self, key: int) -&gt; str: ...</code></pre></div>
 <p class="result"><b>Result</b> Any compatible store can satisfy this type without inheriting from it.</p>
 <p class="tip"><b>Watch for</b> Runtime attribute checks cannot prove full method semantics.</p>
-</article>
-<article id="get" data-group="Data &amp; Functions" data-level="Core" data-aliases="" data-short="Choose a fallback">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Use structural typing at replaceable service boundaries.</p><ol class="walk-steps"><li>Define expected methods</li><li>Implement compatible object</li><li>Type checker checks shape</li><li>Call through interface</li></ol></section></article>
+<article id="get" data-group="Data &amp; Functions" data-level="Core" data-aliases="" data-short="Choose a fallback" data-source="https://docs.python.org/3/library/">
 <h2>dict.get</h2><p>Read a mapping without raising KeyError when a key is absent. Use an allowlist of sortable columns.</p>
 <table class="keys"><tbody><tr><td><code>key</code></td><td>Lookup value</td></tr><tr><td><code>default</code></td><td>Returned for a missing key, normally None</td></tr></tbody></table>
-<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>columns = {&quot;id&quot;: &quot;product_id&quot;, &quot;price&quot;: &quot;unit_price&quot;}
-selected = columns.get(&quot;price&quot;, &quot;product_id&quot;)</code></pre></div>
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>columns = {"id": "product_id", "price": "unit_price"}
+selected = columns.get("price", "product_id")</code></pre></div>
 <p class="result"><b>Result</b> The result is unit_price. An unknown key selects product_id.</p>
 <p class="tip"><b>Watch for</b> A stored None value does not trigger the fallback.</p><p class="evidence"><b>InventoryAPI</b> · app/services/product.py · later query snippet → <code>sort_columns.get(sort_by, Product.id)</code></p>
-</article>
-<article id="kwargs" data-group="Data &amp; Functions" data-level="Core" data-aliases="" data-short="Unpack named values">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Use a mapping to translate trusted symbolic choices.</p><ol class="walk-steps"><li>Receive mapping and key</li><li>Check key existence</li><li>Return value or default</li><li>Use selected mapping value</li></ol></section></article>
+<article id="kwargs" data-group="Data &amp; Functions" data-level="Core" data-aliases="" data-short="Unpack named values" data-source="https://docs.python.org/3/library/">
 <h2>Keyword arguments</h2><p>Call a function with a dictionary whose keys match its parameter names.</p>
 <table class="keys"><tbody><tr><td><code>**mapping</code></td><td>Expand string keys into named arguments</td></tr><tr><td><code>**kwargs</code></td><td>Collect extra named arguments in a definition</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def label(name, quantity):
-    return f&quot;{name} × {quantity}&quot;
+    return f"{name} × {quantity}"
 
-label(**{&quot;name&quot;: &quot;Fan&quot;, &quot;quantity&quot;: 2})</code></pre></div>
+label(**{"name": "Fan", "quantity": 2})</code></pre></div>
 <p class="result"><b>Result</b> The result is Fan × 2.</p>
 <p class="tip"><b>Watch for</b> Unexpected or duplicate keyword arguments can raise TypeError.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/services/product.py · L5–22 → Product(**product_data)</summary><pre> 5  def create_product(db: session, product: ProductCreate):
  8      product_data = product.model_dump()
@@ -107,8 +108,8 @@ label(**{&quot;name&quot;: &quot;Fan&quot;, &quot;quantity&quot;: 2})</code></pr
 17      db.commit()
 20      db.refresh(db_product)
 22      return db_product</pre></details>
-</article>
-<article id="return" data-group="Data &amp; Functions" data-level="Core" data-aliases="" data-short="Send a result back">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Pass validated model dictionaries to constructors deliberately.</p><ol class="walk-steps"><li>Build keyword mapping</li><li>Expand with **</li><li>Bind arguments by name</li><li>Invoke function</li></ol></section></article>
+<article id="return" data-group="Data &amp; Functions" data-level="Core" data-aliases="" data-short="Send a result back" data-source="https://docs.python.org/3/library/">
 <h2>return</h2><p>End a function and pass a value back to the caller.</p>
 <table class="keys"><tbody><tr><td><code>expression</code></td><td>Optional return value</td></tr><tr><td><code>bare return</code></td><td>Returns None</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def total(price, quantity):
@@ -123,17 +124,17 @@ amount = total(50, 3)</code></pre></div>
 17      db.commit()
 20      db.refresh(db_product)
 22      return db_product</pre></details>
-</article>
-<article id="strip" data-group="Data &amp; Functions" data-level="Core" data-aliases="" data-short="Clean outer spaces">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Return the created or retrieved object to the caller.</p><ol class="walk-steps"><li>Execute function body</li><li>Evaluate return expression</li><li>Exit function</li><li>Caller receives value</li></ol></section></article>
+<article id="strip" data-group="Data &amp; Functions" data-level="Core" data-aliases="" data-short="Clean outer spaces" data-source="https://docs.python.org/3/library/">
 <h2>str.strip</h2><p>Remove whitespace from both ends before checking that a name is meaningful.</p>
 <table class="keys"><tbody><tr><td><code>chars</code></td><td>Optional set of characters, defaults to whitespace</td></tr></tbody></table>
-<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>clean = &quot;  Table Fan  &quot;.strip()
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>clean = "  Table Fan  ".strip()
 if not clean:
-    raise ValueError(&quot;Name is required&quot;)</code></pre></div>
+    raise ValueError("Name is required")</code></pre></div>
 <p class="result"><b>Result</b> Internal spaces remain intact.</p>
 <p class="tip"><b>Watch for</b> Strings are immutable. Assign or return the cleaned value.</p><p class="evidence"><b>InventoryAPI</b> · app/schemas/product.py · later validator snippet → <code>validate_text_fields → value.strip()</code></p>
-</article>
-<article id="yield" data-group="Data &amp; Functions" data-level="Intermediate" data-aliases="" data-short="Pause a generator">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Normalize names before applying meaningful length rules.</p><ol class="walk-steps"><li>Receive input string</li><li>Scan whitespace boundaries</li><li>Produce trimmed string</li><li>Check cleaned value</li></ol></section></article>
+<article id="yield" data-group="Data &amp; Functions" data-level="Intermediate" data-aliases="" data-short="Pause a generator" data-source="https://docs.python.org/3/tutorial/classes.html#generators">
 <h2>yield</h2><p>A generator function suspends at yield. The caller can resume it or close it to trigger cleanup.</p>
 <table class="keys"><tbody><tr><td><code>next</code></td><td>Advance to the next value</td></tr><tr><td><code>close</code></td><td>End the generator</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def values():
@@ -149,8 +150,8 @@ first = next(stream)</code></pre></div>
 84          yield db
 85      finally:
 86          db.close()</pre></details>
-</article>
-<article id="context" data-group="Object Model &amp; Resources" data-level="Intermediate" data-aliases="" data-short="Release resources safely">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Use lazily produced data or resource lifecycles.</p><ol class="walk-steps"><li>Call generator function</li><li>next starts execution</li><li>yield suspends state</li><li>Resume or close generator</li></ol></section></article>
+<article id="context" data-group="Object Model &amp; Resources" data-level="Intermediate" data-aliases="" data-short="Release resources safely" data-source="https://docs.python.org/3/library/">
 <h2>Context managers</h2><p>The with statement pairs acquisition with cleanup, including when an exception interrupts the block.</p>
 <table class="keys"><tbody><tr><td><code>__enter__</code></td><td>Provides a resource</td></tr><tr><td><code>__exit__</code></td><td>Receives exception information</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from contextlib import contextmanager
@@ -158,26 +159,26 @@ first = next(stream)</code></pre></div>
 @contextmanager
 def trace():
     try:
-        yield &quot;active&quot;
+        yield "active"
     finally:
-        print(&quot;closed&quot;)
+        print("closed")
 
 with trace() as state:
     print(state)</code></pre></div>
 <p class="result"><b>Result</b> The block prints active and then closed.</p>
 <p class="tip"><b>Watch for</b> A generator decorated with contextmanager must yield exactly once.</p><details class="params"><summary>Signature parameters · contextlib 3.12</summary><table><thead><tr><th>Name</th><th>Type</th><th>Default</th></tr></thead><tbody><tr><td><code>func</code></td><td>—</td><td>required</td></tr></tbody></table></details>
-</article>
-<article id="classmethod" data-group="Object Model &amp; Resources" data-level="Intermediate" data-aliases="" data-short="Receive the current class">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Use with for resource cleanup and transaction scopes.</p><ol class="walk-steps"><li>Evaluate context manager</li><li>Enter and obtain resource</li><li>Run block</li><li>Exit even on exception</li></ol></section></article>
+<article id="classmethod" data-group="Object Model &amp; Resources" data-level="Intermediate" data-aliases="" data-short="Receive the current class" data-source="https://docs.python.org/3/library/">
 <h2>classmethod</h2><p>A class method binds cls automatically. Pydantic field validators often use this convention.</p>
 <table class="keys"><tbody><tr><td><code>cls</code></td><td>Class supplied by Python</td></tr><tr><td><code>value</code></td><td>First user input</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>class Name:
     @classmethod
     def clean(cls, value: str):
         return value.strip()</code></pre></div>
-<p class="result"><b>Result</b> Name.clean(&quot; Fan &quot;) returns Fan.</p>
+<p class="result"><b>Result</b> Name.clean(" Fan ") returns Fan.</p>
 <p class="tip"><b>Watch for</b> Use cls, value as the parameters. Naming a parameter str shadows the built-in type.</p><p class="evidence"><b>InventoryAPI</b> · app/schemas/product.py · later validator snippet → <code>validate_text_fields decorator</code></p>
-</article>
-<article id="descriptor" data-group="Object Model &amp; Resources" data-level="Advanced" data-aliases="" data-short="Control attribute access">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Use alternate constructors or Pydantic validators.</p><ol class="walk-steps"><li>Access method on class</li><li>Bind class as cls</li><li>Execute class-level logic</li><li>Return constructed result</li></ol></section></article>
+<article id="descriptor" data-group="Object Model &amp; Resources" data-level="Advanced" data-aliases="" data-short="Control attribute access" data-source="https://docs.python.org/3/library/">
 <h2>Descriptors</h2><p>An object defining __get__ can compute a value when a class attribute is read. ORM model fields rely on descriptor behavior.</p>
 <table class="keys"><tbody><tr><td><code>instance</code></td><td>Object or None for access via class</td></tr><tr><td><code>owner</code></td><td>Owning class</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>class Label:
@@ -185,8 +186,8 @@ with trace() as state:
         return self if instance is None else instance.name.upper()</code></pre></div>
 <p class="result"><b>Result</b> A Label stored on a class exposes an uppercase value on instances with a name.</p>
 <p class="tip"><b>Watch for</b> Accessing the same managed attribute inside __get__ can cause infinite recursion.</p>
-</article>
-<article id="async" data-group="Object Model &amp; Resources" data-level="Advanced" data-aliases="" data-short="Suspend while waiting">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Recognize descriptors when reading ORM attributes.</p><ol class="walk-steps"><li>Access attribute</li><li>Python finds descriptor</li><li>Invoke descriptor getter</li><li>Return computed or instrumented value</li></ol></section></article>
+<article id="async" data-group="Object Model &amp; Resources" data-level="Advanced" data-aliases="" data-short="Suspend while waiting" data-source="https://docs.python.org/3/library/">
 <h2>async and await</h2><p>An async function call creates a coroutine object. Awaiting it runs it in an asynchronous context.</p>
 <table class="keys"><tbody><tr><td><code>async def</code></td><td>Declare a coroutine function</td></tr><tr><td><code>await</code></td><td>Wait for an awaitable</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import asyncio
@@ -198,5 +199,38 @@ async def fetch():
 print(asyncio.run(fetch()))</code></pre></div>
 <p class="result"><b>Result</b> In a normal script the result is 42.</p>
 <p class="tip"><b>Watch for</b> Inside an existing event loop use await instead of starting another loop.</p>
-</article>
-</section></main><dialog id="search"></dialog><dialog id="saved"></dialog><div id="toast" role="status"></div></body></html>
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Use for cooperative waiting on network I/O.</p><ol class="walk-steps"><li>Call async function</li><li>Coroutine object created</li><li>Await schedules execution</li><li>Return value or propagate exception</li></ol></section></article>
+<article id="variables" data-group="Language Fundamentals" data-level="Core" data-aliases="Variables and types" data-short="Use annotated inputs and local variables to document contracts." data-source="https://docs.python.org/3/library/"><h2>Variables and types</h2><p>Names refer to Python objects. Type annotations communicate intent and help tooling but do not enforce assignments at runtime.</p><table class="keys"><tbody><tr><td><code>Purpose</code></td><td>Names refer to Python objects. Type annotations communicate intent and help tooling but do not enforce assignments at runtime.</td></tr><tr><td><code>Result</code></td><td>int</td></tr></tbody></table><div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>count: int = 3
+name: str = "Ada"
+print(type(count).__name__)</code></pre></div><p class="result"><b>Result</b> int</p><p class="tip"><b>Watch for</b> Annotation alone does not reject count = "three". Use validation at external boundaries.</p><section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Use annotated inputs and local variables to document contracts.</p><ol class="walk-steps"><li>Bind name</li><li>Associate object</li><li>Inspect type</li><li>Use validated value</li></ol></section></article><article id="collections" data-group="Language Fundamentals" data-level="Core" data-aliases="Lists, dictionaries and sets" data-short="Use dicts for keyed lookup and sets for permission checks." data-source="https://docs.python.org/3/library/"><h2>Lists, dictionaries and sets</h2><p>Lists keep ordered values, dictionaries map keys to values, and sets keep unique hashable items.</p><table class="keys"><tbody><tr><td><code>Purpose</code></td><td>Lists keep ordered values, dictionaries map keys to values, and sets keep unique hashable items.</td></tr><tr><td><code>Result</code></td><td>[1, 3] Ada</td></tr></tbody></table><div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>ids = [3, 1, 3]
+lookup = {1: "Ada", 3: "Lin"}
+print(sorted(set(ids)), lookup[1])</code></pre></div><p class="result"><b>Result</b> [1, 3] Ada</p><p class="tip"><b>Watch for</b> Mutable default containers may leak state across calls.</p><section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Use dicts for keyed lookup and sets for permission checks.</p><ol class="walk-steps"><li>Create collection</li><li>Access or transform</li><li>Deduplicate if needed</li><li>Return result</li></ol></section></article><article id="functions" data-group="Language Fundamentals" data-level="Core" data-aliases="Function parameters" data-short="Make service boundaries explicit." data-source="https://docs.python.org/3/tutorial/controlflow.html#defining-functions"><h2>Function parameters</h2><p>Function parameters describe inputs; default values apply when omitted. Use keyword-only parameters for clarity.</p><table class="keys"><tbody><tr><td><code>Purpose</code></td><td>Function parameters describe inputs; default values apply when omitted. Use keyword-only parameters for clarity.</td></tr><tr><td><code>Result</code></td><td>5</td></tr></tbody></table><div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def page(*, size: int = 10):
+    return size
+print(page(size=5))</code></pre></div><p class="result"><b>Result</b> 5</p><p class="tip"><b>Watch for</b> Avoid mutable defaults such as items=[].</p><section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Make service boundaries explicit.</p><ol class="walk-steps"><li>Define signature</li><li>Bind arguments</li><li>Execute function</li><li>Return value</li></ol></section></article><article id="exceptions" data-group="Language Fundamentals" data-level="Core" data-aliases="Exceptions and finally" data-short="Map expected errors at a boundary and release resources." data-source="https://docs.python.org/3/tutorial/errors.html"><h2>Exceptions and finally</h2><p>Exceptions unwind execution until handled. Finally runs during normal or exceptional exit.</p><table class="keys"><tbody><tr><td><code>Purpose</code></td><td>Exceptions unwind execution until handled. Finally runs during normal or exceptional exit.</td></tr><tr><td><code>Result</code></td><td>invalid input then cleanup</td></tr></tbody></table><div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>try:
+    int("bad")
+except ValueError:
+    print("invalid input")
+finally:
+    print("cleanup")</code></pre></div><p class="result"><b>Result</b> invalid input then cleanup</p><p class="tip"><b>Watch for</b> Catch specific expected exceptions; avoid suppressing bugs.</p><section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Map expected errors at a boundary and release resources.</p><ol class="walk-steps"><li>Try conversion</li><li>Exception raised</li><li>Match handler</li><li>Run finally</li></ol></section></article><article id="classes" data-group="Language Fundamentals" data-level="Core" data-aliases="Classes and instances" data-short="Use small classes for reusable domain or service behavior." data-source="https://docs.python.org/3/tutorial/classes.html"><h2>Classes and instances</h2><p>Classes define behavior and instances carry state. __init__ initializes a new instance.</p><table class="keys"><tbody><tr><td><code>Purpose</code></td><td>Classes define behavior and instances carry state. __init__ initializes a new instance.</td></tr><tr><td><code>Result</code></td><td>1</td></tr></tbody></table><div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>class Counter:
+    def __init__(self):
+        self.value = 0
+    def inc(self):
+        self.value += 1
+c = Counter()
+c.inc()
+print(c.value)</code></pre></div><p class="result"><b>Result</b> 1</p><p class="tip"><b>Watch for</b> Class attributes are shared unless shadowed; put per-instance mutable state in __init__.</p><section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Use small classes for reusable domain or service behavior.</p><ol class="walk-steps"><li>Instantiate</li><li>Initialize state</li><li>Call bound method</li><li>Observe state</li></ol></section></article><article id="decorators" data-group="Language Fundamentals" data-level="Core" data-aliases="Decorators" data-short="Understand registration and instrumentation." data-source="https://docs.python.org/3/library/"><h2>Decorators</h2><p>A decorator receives a callable and returns a replacement or the same callable. Frameworks use them for registration.</p><table class="keys"><tbody><tr><td><code>Purpose</code></td><td>A decorator receives a callable and returns a replacement or the same callable. Frameworks use them for registration.</td></tr><tr><td><code>Result</code></td><td>health then ok</td></tr></tbody></table><div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from functools import wraps
+def logged(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        print(fn.__name__)
+        return fn(*args, **kwargs)
+    return wrapper
+@logged
+def health():
+    return "ok"
+print(health())</code></pre></div><p class="result"><b>Result</b> health then ok</p><p class="tip"><b>Watch for</b> Preserve metadata using wraps when wrapping framework handlers.</p><section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Understand registration and instrumentation.</p><ol class="walk-steps"><li>Define callable</li><li>Apply decorator</li><li>Call wrapper</li><li>Delegate to original</li></ol></section></article><article id="modules" data-group="Application Structure" data-level="Core" data-aliases="Modules and imports" data-short="Organize service and router modules around stable boundaries." data-source="https://docs.python.org/3/tutorial/modules.html"><h2>Modules and imports</h2><p>Modules encapsulate definitions. Python resolves imports using its module search path and caches imported modules.</p><table class="keys"><tbody><tr><td><code>Purpose</code></td><td>Modules encapsulate definitions. Python resolves imports using its module search path and caches imported modules.</td></tr><tr><td><code>Result</code></td><td>Import the accounts module when the indicated package exists.</td></tr></tbody></table><div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code># app/main.py
+from app.services import accounts
+# accounts.py must exist in app/services</code></pre></div><p class="result"><b>Result</b> Import the accounts module when the indicated package exists.</p><p class="tip"><b>Watch for</b> Avoid circular imports; keep composition at the entry point.</p><section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Organize service and router modules around stable boundaries.</p><ol class="walk-steps"><li>Find module</li><li>Execute top-level definitions</li><li>Cache module</li><li>Bind imported name</li></ol></section></article><article id="venv" data-group="Application Structure" data-level="Core" data-aliases="Virtual environments and dependencies" data-short="Set up project environment before importing third-party libraries." data-source="https://docs.python.org/3/tutorial/venv.html"><h2>Virtual environments and dependencies</h2><p>Virtual environments isolate installed packages from other projects. Record the versions used by your project.</p><table class="keys"><tbody><tr><td><code>Purpose</code></td><td>Virtual environments isolate installed packages from other projects. Record the versions used by your project.</td></tr><tr><td><code>Result</code></td><td>An isolated environment once activated and a version manifest.</td></tr></tbody></table><div class="editor"><div><span>Shell</span><button class="copy">Copy</button></div><pre><code>python -m venv .venv
+# Activate the environment for your shell
+python -m pip install fastapi uvicorn
+python -m pip freeze &gt; requirements.txt</code></pre></div><p class="result"><b>Result</b> An isolated environment once activated and a version manifest.</p><p class="tip"><b>Watch for</b> Use the same interpreter for pip, tests and server runs.</p><section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Set up project environment before importing third-party libraries.</p><ol class="walk-steps"><li>Create venv</li><li>Activate interpreter</li><li>Install dependencies</li><li>Record versions</li></ol></section></article></section></main><dialog id="search"></dialog><dialog id="saved"></dialog><div id="toast" role="status"></div><section id="build-data" hidden><ol class="guide-steps" data-guide="subject"><li data-file="pyproject.toml" data-title="Choose interpreter and dependencies"><p>Set supported interpreter and record dependencies before writing modules.</p><p class="checkpoint">Confirm environment import and pip check.</p><div class="guide-links"><a href="python.library.html#venv">venv</a></div></li><li data-file="app/domain/account.py" data-title="Implement plain Python domain logic"><p>Start with typed functions or objects. Keep framework-independent business rules small.</p><p class="checkpoint">Call functions with expected and invalid values.</p><div class="guide-links"><a href="python.library.html#functions">functions</a><a href="python.library.html#classes">classes</a></div></li><li data-file="app/services/account.py" data-title="Define service interfaces"><p>Use clear arguments and return values; use a Protocol when substitution is valuable.</p><p class="checkpoint">Verify caller receives expected type and result.</p><div class="guide-links"><a href="python.library.html#protocol">protocol</a><a href="python.library.html#return">return</a></div></li><li data-file="tests/test_domain.py" data-title="Test boundaries and cleanup"><p>Test exceptions and context-manager cleanup with no network or database unless needed.</p><p class="checkpoint">Check failure and success cases.</p><div class="guide-links"><a href="python.library.html#exceptions">exceptions</a><a href="python.library.html#context">context</a></div></li></ol><ol class="guide-steps" data-guide="full"><li data-file="README.md" data-title="Plan contracts and scope"><p>Write actors, resource lifecycles, endpoint contracts, authorization and error cases before implementation.</p><p class="checkpoint">Review example requests, responses and acceptance criteria.</p><div class="guide-links"><a href="patterns.library.html#router">router</a><a href="status-codes.library.html#code-201">code 201</a></div></li><li data-file="pyproject.toml" data-title="Create environment and dependency manifest"><p>Create a virtual environment and install planned dependencies. Record Python version and dependency constraints; alternatively use requirements.txt.</p><p class="checkpoint">Run python -m pip check and confirm clean installation.</p><div class="guide-links"><a href="python.library.html#venv">venv</a></div></li><li data-file=".env.example" data-title="Define runtime configuration"><p>Document configuration keys using placeholders. Keep actual secrets in protected environment variables and ignore local .env in Git.</p><p class="checkpoint">Verify config fails early when required settings are absent.</p><div class="guide-links"><a href="fastapi.library.html#settings-env">settings env</a><a href="owasp.library.html#secrets">secrets</a></div></li><li data-file="app/__init__.py" data-title="Create packages and minimal app skeleton"><p>Create Python packages, choose a consistent import root, and keep __init__.py lightweight.</p><p class="checkpoint">Import app from the project root without circular imports.</p><div class="guide-links"><a href="python.library.html#modules">modules</a></div></li><li data-file="app/main.py" data-title="Create application entry point"><p>Initialize FastAPI and a minimal health route. Register feature routers as they are implemented. Use lifespan for shared resources.</p><p class="checkpoint">Start uvicorn app.main:app and confirm the health endpoint works.</p><div class="guide-links"><a href="fastapi.library.html#fastapi">fastapi</a><a href="fastapi.library.html#lifespan">lifespan</a></div></li><li data-file="app/config.py" data-title="Validate settings"><p>Define typed settings and construct them once at startup. Use placeholders in local example configuration.</p><p class="checkpoint">Load a dummy configuration and verify missing variables produce clear startup errors.</p><div class="guide-links"><a href="fastapi.library.html#settings-env">settings env</a></div></li><li data-file="app/database.py" data-title="Configure database infrastructure"><p>Create a reusable Engine, declarative Base and session factory once. Define request-scoped get_db.</p><p class="checkpoint">Connect to a disposable local database and verify the session closes.</p><div class="guide-links"><a href="sqlalchemy.library.html#engine">engine</a><a href="fastapi.library.html#yield">yield</a></div></li><li data-file="app/models/account.py" data-title="Define persistence model"><p>Model attributes and constraints based on resources. Use a representative account domain; rename modules to fit your project.</p><p class="checkpoint">Inspect Base.metadata and review actual database constraints.</p><div class="guide-links"><a href="sqlalchemy.library.html#mapped">mapped</a><a href="postgresql.library.html#constraints">constraints</a></div></li><li data-file="alembic/env.py" data-title="Connect migrations to metadata"><p>Import tracked models, point target_metadata to Base.metadata and load connection configuration safely.</p><p class="checkpoint">Review autogenerate output against the expected schema.</p><div class="guide-links"><a href="alembic.library.html#metadata">metadata</a></div></li><li data-file="alembic/versions/001_initial.py" data-title="Create reviewed migration"><p>Generate and review revision operations. Run upgrade in a disposable database. Plan reversibility.</p><p class="checkpoint">Confirm alembic current matches target revision and tables exist.</p><div class="guide-links"><a href="alembic.library.html#generate">generate</a><a href="alembic.library.html#upgrade">upgrade</a></div></li><li data-file="app/schemas/account.py" data-title="Define HTTP contracts"><p>Declare create, partial-update and response schemas using separate field rules. Include response identifiers only when appropriate.</p><p class="checkpoint">Test valid input, invalid input and extra-field behavior.</p><div class="guide-links"><a href="pydantic.library.html#model">model</a><a href="pydantic.library.html#inherit">inherit</a></div></li><li data-file="app/services/account.py" data-title="Implement behavior and transaction ownership"><p>Coordinate business rules, lookup and persistence. Define expected domain failures. Keep HTTP translation out of reusable service logic.</p><p class="checkpoint">Check success, conflict and rollback cases with an isolated database.</p><div class="guide-links"><a href="patterns.library.html#service">service</a><a href="sqlalchemy.library.html#begin">begin</a></div></li><li data-file="app/dependencies.py" data-title="Connect identity and resources"><p>Compose request-scoped sessions, identity and permission checks. For public routes keep only needed dependencies.</p><p class="checkpoint">Test missing identity, forbidden actions and resource cleanup.</p><div class="guide-links"><a href="fastapi.library.html#depends">depends</a><a href="authentication.library.html#owner">owner</a></div></li><li data-file="app/routers/account.py" data-title="Expose resource endpoints"><p>Bind inputs and dependencies, call services, declare response schemas and translate expected failures. Include router in app/main.py.</p><p class="checkpoint">Verify methods, input and successful/error status codes in generated docs and tests.</p><div class="guide-links"><a href="fastapi.library.html#router">router</a><a href="status-codes.library.html#code-404">code 404</a></div></li><li data-file="app/errors.py" data-title="Handle expected domain failures"><p>Define shared domain exceptions and consistent HTTP mapping. Keep internal details in restricted logs.</p><p class="checkpoint">Trigger representative errors and inspect sanitized responses.</p><div class="guide-links"><a href="fastapi.library.html#handlers">handlers</a><a href="owasp.library.html#logging">logging</a></div></li><li data-file="tests/conftest.py" data-title="Prepare isolated test resources"><p>Set fixtures, substitute dependencies and ensure test database is separate from real data. Start tests alongside feature work.</p><p class="checkpoint">Run fixture setup and teardown and verify state does not leak.</p><div class="guide-links"><a href="pytest.library.html#fixture">fixture</a><a href="pytest.library.html#database">database</a></div></li><li data-file="tests/test_accounts.py" data-title="Verify feature from client to database"><p>Cover happy path, validation, authorization, not-found and conflict. Add regression tests for discovered bugs.</p><p class="checkpoint">Run pytest and review failures individually.</p><div class="guide-links"><a href="pytest.library.html#client">client</a><a href="pytest.library.html#regression">regression</a></div></li><li data-file="app/security.py" data-title="Review security and operational boundaries"><p>Enforce authentication and authorization where needed, limit payloads, redact secrets and review dependencies. Do this while implementing each feature.</p><p class="checkpoint">Check access policies and review security test cases.</p><div class="guide-links"><a href="owasp.library.html#bola">bola</a><a href="owasp.library.html#limit">limit</a></div></li><li data-file="Dockerfile" data-title="Prepare reproducible deployment"><p>Choose a runtime image, non-root user and controlled dependency installation; configure runtime secrets outside image. Run migration workflow separately.</p><p class="checkpoint">Build locally, check readiness, then review service logs and deployment configuration.</p><div class="guide-links"><a href="patterns.library.html#observability">observability</a></div></li></ol></section><section id="comparisons" hidden><h3>Commonly confused concepts</h3><table><tbody><tr><th>Optional vs default</th><td>Optional permits None as a value; default determines whether argument may be omitted.</td></tr><tr><th>Iterable vs generator</th><td>Iterable supplies an iterator; generator preserves suspended execution across yields.</td></tr><tr><th>def vs async def</th><td>Normal function runs when called; coroutine function returns an awaitable.</td></tr><tr><th>class vs instance</th><td>Class defines common behavior; instance holds its own attributes.</td></tr></tbody></table></section></body></html>

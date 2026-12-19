@@ -15,3 +15,6 @@ Inventory new symbols, parameters, methods, patterns, versions and project evide
 ## Reference scope
 
 This edition combines the supplied InventoryAPI snapshot with later learning examples shared in chat. Source excerpts show selected lines. The project snapshot predates the later list, sort and validation work. Signature tables reflect the versions printed in each table. Main version badges describe the intended topic family. Examples are focused fragments with surrounding imports, models or setup sometimes omitted. The browser simulations illustrate behavior using local data. Only the linked external documentation needs network access.
+
+## Edition 2 update rule
+Preserve the roadmap-first hierarchy and six concept-specific tabs. New entries must include their own walkthrough, implementation context, expected outcome, common mistake, applicable sources and related links. Update the subject workflow, comparisons and cheat sheet where relevant. Treat project snippets as optional evidence rather than prerequisites for adding core backend knowledge.

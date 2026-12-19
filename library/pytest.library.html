@@ -1,4 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>pytest Library – Backend Atlas</title><link rel="icon" href="assets/icons/atlas-mark.svg"><link rel="stylesheet" href="assets/css/atlas.css">
 <script defer src="assets/js/search-index.js"></script><script defer src="assets/js/atlas.js"></script></head>
 <body data-page="pytest" data-name="pytest" data-doc="https://docs.pytest.org/en/stable/" data-version="pytest 8+"><header></header><aside></aside><main><div class="crumb"></div><div class="hero"><div class="brandicon"></div><div><h1>pytest Library</h1><p>Practical concepts, examples and visual guides for pytest.</p></div><a class="version" href="https://docs.pytest.org/en/stable/" target="_blank" rel="noopener">Version: pytest 8+</a></div>
@@ -7,7 +8,7 @@
 <div class="panel intro"><div><h2>What is pytest?</h2><p>pytest discovers Python tests, supplies fixtures and reports which assumptions failed as your application changes.</p><div class="features"><div><b>Discover</b><small>Find tests</small></div><div><b>Fixtures</b><small>Provide inputs</small></div><div><b>Assert</b><small>Check outcomes</small></div><div><b>Report</b><small>Explain failures</small></div></div></div>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import pytest
 
-@pytest.mark.parametrize(&quot;qty&quot;, [0, 1, 5])
+@pytest.mark.parametrize("qty", [0, 1, 5])
 def test_quantity(qty):
     assert qty &gt;= 0</code></pre></div></div>
 <div class="row"><div class="panel how"><h2>How pytest Works</h2><div class="flow"><div class="from">Suite|Test files</div><div class="arrow"><span>1</span> Input</div><div class="process"><strong>pytest Flow</strong><button data-go="collect"><b>Collect</b><small>Discover cases</small></button><button data-go="fixture"><b>Arrange</b><small>Set up data</small></button><button data-go="client"><b>Act</b><small>Send a request</small></button><button data-go="assert"><b>Assert</b><small>Compare results</small></button></div><div class="arrow"><span>3</span> Output</div><div class="to">Report|Pass or fail</div></div></div>
@@ -15,14 +16,14 @@ def test_quantity(qty):
 <div class="row lower"><div class="panel"><h3>Commonly Used Components</h3><div class="components" data-links="collect,assert,fixture,parametrize,raises,client"></div></div><div class="panel"><h3>In This Library</h3><ul><li>Unit and API tests</li><li>Fixture scopes and cleanup</li><li>Parametrized cases</li><li>Test doubles and databases</li></ul></div></div></section>
 <section id="workspace" hidden></section>
 <section id="catalog" hidden>
-<article id="collect" data-group="Writing Tests" data-level="Core" data-aliases="" data-short="Run a focused suite">
+<article id="collect" data-group="Writing Tests" data-level="Core" data-aliases="" data-short="Run a focused suite" data-source="https://docs.pytest.org/en/stable/">
 <h2>Test discovery</h2><p>pytest finds test functions by naming convention. Run from the project root to keep imports predictable.</p>
 <table class="keys"><tbody><tr><td><code>-q</code></td><td>Quiet output</td></tr><tr><td><code>-k</code></td><td>Select by expression</td></tr><tr><td><code>-x</code></td><td>Stop after the first failure</td></tr></tbody></table>
 <div class="editor"><div><span>Shell</span><button class="copy">Copy</button></div><pre><code>python -m pytest tests/ -q -k product</code></pre></div>
 <p class="result"><b>Result</b> Runs matching test functions such as test_create_product.</p>
 <p class="tip"><b>Watch for</b> An empty test file does not test your endpoint. Check how many tests were collected.</p>
-</article>
-<article id="assert" data-group="Writing Tests" data-level="Core" data-aliases="" data-short="Check an outcome">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Use test_ file and function names.</p><ol class="walk-steps"><li>Run pytest</li><li>Discover test modules</li><li>Collect matching functions</li><li>Execute selected cases</li></ol></section></article>
+<article id="assert" data-group="Writing Tests" data-level="Core" data-aliases="" data-short="Check an outcome" data-source="https://docs.pytest.org/en/stable/">
 <h2>assert</h2><p>Compare what the application returned with an independently chosen expected value.</p>
 <table class="keys"><tbody><tr><td><code>expression</code></td><td>Condition to satisfy</td></tr><tr><td><code>message</code></td><td>Optional explanation</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def test_second_page():
@@ -30,86 +31,91 @@ def test_quantity(qty):
     assert (page - 1) * limit == 10</code></pre></div>
 <p class="result"><b>Result</b> A false condition produces an assertion failure with the compared values.</p>
 <p class="tip"><b>Watch for</b> Test application code in the actual suite. A formula alone cannot catch a broken route.</p>
-</article>
-<article id="parametrize" data-group="Writing Tests" data-level="Core" data-aliases="" data-short="Repeat input cases">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Assert observable behavior.</p><ol class="walk-steps"><li>Arrange input</li><li>Execute target</li><li>Compare actual and expected</li><li>Report pass or difference</li></ol></section></article>
+<article id="parametrize" data-group="Writing Tests" data-level="Core" data-aliases="" data-short="Repeat input cases" data-source="https://docs.pytest.org/en/stable/how-to/parametrize.html">
 <h2>parametrize</h2><p>Turn several examples into independently reported tests.</p>
 <table class="keys"><tbody><tr><td><code>argnames</code></td><td>Comma-separated parameter names</td></tr><tr><td><code>argvalues</code></td><td>Sequence of matching cases</td></tr><tr><td><code>ids</code></td><td>Optional case labels</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import pytest
 
-@pytest.mark.parametrize(&quot;page, expected&quot;, [(1, 0), (3, 20)])
+@pytest.mark.parametrize("page, expected", [(1, 0), (3, 20)])
 def test_offset(page, expected):
     assert (page - 1) * 10 == expected</code></pre></div>
 <p class="result"><b>Result</b> Two cases run separately.</p>
 <p class="tip"><b>Watch for</b> Each case needs as many values as declared names.</p>
-</article>
-<article id="raises" data-group="Writing Tests" data-level="Core" data-aliases="" data-short="Expect an exception">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Cover boundaries with compact cases.</p><ol class="walk-steps"><li>Define data cases</li><li>Generate independent test instances</li><li>Run each case</li><li>Report per-case results</li></ol></section></article>
+<article id="raises" data-group="Writing Tests" data-level="Core" data-aliases="" data-short="Expect an exception" data-source="https://docs.pytest.org/en/stable/">
 <h2>pytest.raises</h2><p>Wrap only the expression that should fail inside the context manager.</p>
 <table class="keys"><tbody><tr><td><code>expected_exception</code></td><td>Exception class</td></tr><tr><td><code>match</code></td><td>Optional message regex</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import pytest
 
 def test_bad_integer():
     with pytest.raises(ValueError):
-        int(&quot;fan&quot;)</code></pre></div>
+        int("fan")</code></pre></div>
 <p class="result"><b>Result</b> The test passes if ValueError occurs.</p>
 <p class="tip"><b>Watch for</b> Avoid catching Exception when a narrower error is expected.</p>
-</article>
-<article id="fixture" data-group="Fixtures &amp; Isolation" data-level="Core" data-aliases="" data-short="Prepare test data">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Test intentional exceptions explicitly.</p><ol class="walk-steps"><li>Enter pytest.raises context</li><li>Run failure path</li><li>Match exception type</li><li>Assert error details</li></ol></section></article>
+<article id="fixture" data-group="Fixtures &amp; Isolation" data-level="Core" data-aliases="" data-short="Prepare test data" data-source="https://docs.pytest.org/en/stable/how-to/fixtures.html">
 <h2>Fixtures</h2><p>A fixture injects a reusable resource into tests by parameter name.</p>
 <table class="keys"><tbody><tr><td><code>scope</code></td><td>function by default</td></tr><tr><td><code>autouse</code></td><td>False by default</td></tr><tr><td><code>yield</code></td><td>Provide a value before teardown</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import pytest
 
 @pytest.fixture
 def product():
-    return {&quot;name&quot;: &quot;Fan&quot;, &quot;quantity&quot;: 2}
+    return {"name": "Fan", "quantity": 2}
 
 def test_stock(product):
-    assert product[&quot;quantity&quot;] == 2</code></pre></div>
+    assert product["quantity"] == 2</code></pre></div>
 <p class="result"><b>Result</b> Each test gets fresh data with the default scope.</p>
 <p class="tip"><b>Watch for</b> Avoid sharing mutable state in session-scoped fixtures.</p>
-</article>
-<article id="monkeypatch" data-group="Fixtures &amp; Isolation" data-level="Intermediate" data-aliases="" data-short="Replace a dependency">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Use fixtures for controlled dependencies.</p><ol class="walk-steps"><li>Declare reusable setup</li><li>Request fixture in test</li><li>Yield test resource</li><li>Teardown after scope</li></ol></section></article>
+<article id="monkeypatch" data-group="Fixtures &amp; Isolation" data-level="Intermediate" data-aliases="" data-short="Replace a dependency" data-source="https://docs.pytest.org/en/stable/">
 <h2>monkeypatch</h2><p>Temporarily override an attribute or environment variable for the duration of a test.</p>
 <table class="keys"><tbody><tr><td><code>setenv</code></td><td>Set environment value</td></tr><tr><td><code>setattr</code></td><td>Replace an attribute</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def test_mode(monkeypatch):
     import os
-    monkeypatch.setenv(&quot;MODE&quot;, &quot;test&quot;)
-    assert os.getenv(&quot;MODE&quot;) == &quot;test&quot;</code></pre></div>
+    monkeypatch.setenv("MODE", "test")
+    assert os.getenv("MODE") == "test"</code></pre></div>
 <p class="result"><b>Result</b> pytest restores the previous value after the test.</p>
 <p class="tip"><b>Watch for</b> Patch the symbol where the code looks it up. Import-time settings may already be cached.</p>
-</article>
-<article id="client" data-group="Fixtures &amp; Isolation" data-level="Intermediate" data-aliases="" data-short="Exercise an endpoint">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Isolate environment and collaborators.</p><ol class="walk-steps"><li>Identify external behavior</li><li>Substitute during test</li><li>Exercise consumer</li><li>Restore original after test</li></ol></section></article>
+<article id="client" data-group="Fixtures &amp; Isolation" data-level="Intermediate" data-aliases="" data-short="Exercise an endpoint" data-source="https://docs.pytest.org/en/stable/">
 <h2>TestClient</h2><p>Use FastAPI TestClient to exercise ASGI behavior without starting a network server.</p>
 <table class="keys"><tbody><tr><td><code>app</code></td><td>Application under test</td></tr><tr><td><code>raise_server_exceptions</code></td><td>True by default</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from fastapi.testclient import TestClient
 
 def test_invalid_page():
     with TestClient(app) as client:
-        result = client.get(&quot;/products/&quot;, params={&quot;page&quot;: 0})
+        result = client.get("/products/", params={"page": 0})
     assert result.status_code == 422</code></pre></div>
 <p class="result"><b>Result</b> A route with page constrained to at least 1 rejects page 0.</p>
 <p class="tip"><b>Watch for</b> A test client can still touch the real database. Override dependencies and configure the test database before startup.</p>
-</article>
-<article id="database" data-group="Fixtures &amp; Isolation" data-level="Advanced" data-aliases="" data-short="Isolate database writes">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Test API contracts without external network.</p><ol class="walk-steps"><li>Construct test client</li><li>Send simulated HTTP request</li><li>Inspect response</li><li>Assert status and data</li></ol></section></article>
+<article id="database" data-group="Fixtures &amp; Isolation" data-level="Advanced" data-aliases="" data-short="Isolate database writes" data-source="https://docs.pytest.org/en/stable/">
 <h2>Test database</h2><p>In SQLAlchemy 2.x bind the test Session to an external transaction on a dedicated database so application commits can use savepoints.</p>
 <table class="keys"><tbody><tr><td><code>bind</code></td><td>Test connection</td></tr><tr><td><code>join_transaction_mode</code></td><td>create_savepoint</td></tr><tr><td><code>rollback</code></td><td>Undo the outer transaction</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>with test_engine.connect() as conn:
     tx = conn.begin()
     try:
-        with Session(bind=conn, join_transaction_mode=&quot;create_savepoint&quot;) as db:
+        with Session(bind=conn, join_transaction_mode="create_savepoint") as db:
             yield db
     finally:
         tx.rollback()</code></pre></div>
 <p class="result"><b>Result</b> Inside a fixture, writes made through the injected session can be rolled back after the test.</p>
 <p class="tip"><b>Watch for</b> Use a database with reliable savepoints. Connections opened elsewhere are outside this transaction.</p>
-</article>
-<article id="regression" data-group="Fixtures &amp; Isolation" data-level="Intermediate" data-aliases="" data-short="Protect a bug fix">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Ensure tests cannot write to production.</p><ol class="walk-steps"><li>Prepare isolated schema</li><li>Override database dependency</li><li>Run test writes</li><li>Roll back or reset state</li></ol></section></article>
+<article id="regression" data-group="Fixtures &amp; Isolation" data-level="Intermediate" data-aliases="" data-short="Protect a bug fix" data-source="https://docs.pytest.org/en/stable/">
 <h2>Regression tests</h2><p>Recreate a known failure with a test that checks the response as well as the stored effect.</p>
 <table class="keys"><tbody><tr><td><code>status_code</code></td><td>HTTP outcome</td></tr><tr><td><code>json()</code></td><td>Decoded response</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def test_create_returns_id(client, valid_product):
-    r = client.post(&quot;/products&quot;, json=valid_product)
+    r = client.post("/products", json=valid_product)
     assert r.status_code == 201
-    assert isinstance(r.json()[&quot;id&quot;], int)</code></pre></div>
+    assert isinstance(r.json()["id"], int)</code></pre></div>
 <p class="result"><b>Result</b> This catches the missing-return bug even when the insert succeeded.</p>
 <p class="tip"><b>Watch for</b> Supply fixtures that isolate the database. Add an independent read to confirm persistence.</p>
-</article>
-</section></main><dialog id="search"></dialog><dialog id="saved"></dialog><div id="toast" role="status"></div></body></html>
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Encode the original broken behavior as a check.</p><ol class="walk-steps"><li>Reproduce known bug as test</li><li>Confirm failure before fix</li><li>Implement correction</li><li>Keep test passing</li></ol></section></article>
+<article id="markers" data-group="Core Testing" data-level="Core" data-aliases="Markers and test selection" data-short="Separate fast unit tests from slower integrations." data-source="https://docs.pytest.org/en/stable/"><h2>Markers and test selection</h2><p>Markers categorize tests and let pytest select subsets.</p><table class="keys"><tbody><tr><td><code>Purpose</code></td><td>Markers categorize tests and let pytest select subsets.</td></tr><tr><td><code>Result</code></td><td>Selects marked tests once marker is registered.</td></tr></tbody></table><div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code># test_accounts.py
+import pytest
+@pytest.mark.integration
+def test_account_contract():
+    assert 2 + 2 == 4
+# pytest -m integration</code></pre></div><p class="result"><b>Result</b> Selects marked tests once marker is registered.</p><p class="tip"><b>Watch for</b> Register custom markers in pytest configuration.</p><section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Separate fast unit tests from slower integrations.</p><ol class="walk-steps"><li>Mark test</li><li>Collect cases</li><li>Filter by expression</li><li>Run selected tests</li></ol></section></article></section></main><dialog id="search"></dialog><dialog id="saved"></dialog><div id="toast" role="status"></div><section id="build-data" hidden><ol class="guide-steps" data-guide="subject"><li data-file="pyproject.toml" data-title="Configure test collection"><p>Define test paths, custom markers and environment setup.</p><p class="checkpoint">Run pytest --collect-only.</p><div class="guide-links"><a href="pytest.library.html#collect">collect</a><a href="pytest.library.html#markers">markers</a></div></li><li data-file="tests/conftest.py" data-title="Set up test resources"><p>Create fixtures, overrides and isolated test database.</p><p class="checkpoint">Verify teardown executes even after failure.</p><div class="guide-links"><a href="pytest.library.html#fixture">fixture</a><a href="pytest.library.html#database">database</a></div></li><li data-file="tests/test_domain.py" data-title="Write unit tests alongside logic"><p>Arrange cases, call service and assert results, including exceptions.</p><p class="checkpoint">Run pytest on single module.</p><div class="guide-links"><a href="pytest.library.html#assert">assert</a><a href="pytest.library.html#raises">raises</a></div></li><li data-file="tests/test_api.py" data-title="Test endpoint contracts"><p>Use test client to cover success, error and regression cases.</p><p class="checkpoint">Assert response status, body and side effects.</p><div class="guide-links"><a href="pytest.library.html#client">client</a><a href="pytest.library.html#regression">regression</a></div></li></ol><ol class="guide-steps" data-guide="full"><li data-file="README.md" data-title="Plan contracts and scope"><p>Write actors, resource lifecycles, endpoint contracts, authorization and error cases before implementation.</p><p class="checkpoint">Review example requests, responses and acceptance criteria.</p><div class="guide-links"><a href="patterns.library.html#router">router</a><a href="status-codes.library.html#code-201">code 201</a></div></li><li data-file="pyproject.toml" data-title="Create environment and dependency manifest"><p>Create a virtual environment and install planned dependencies. Record Python version and dependency constraints; alternatively use requirements.txt.</p><p class="checkpoint">Run python -m pip check and confirm clean installation.</p><div class="guide-links"><a href="python.library.html#venv">venv</a></div></li><li data-file=".env.example" data-title="Define runtime configuration"><p>Document configuration keys using placeholders. Keep actual secrets in protected environment variables and ignore local .env in Git.</p><p class="checkpoint">Verify config fails early when required settings are absent.</p><div class="guide-links"><a href="fastapi.library.html#settings-env">settings env</a><a href="owasp.library.html#secrets">secrets</a></div></li><li data-file="app/__init__.py" data-title="Create packages and minimal app skeleton"><p>Create Python packages, choose a consistent import root, and keep __init__.py lightweight.</p><p class="checkpoint">Import app from the project root without circular imports.</p><div class="guide-links"><a href="python.library.html#modules">modules</a></div></li><li data-file="app/main.py" data-title="Create application entry point"><p>Initialize FastAPI and a minimal health route. Register feature routers as they are implemented. Use lifespan for shared resources.</p><p class="checkpoint">Start uvicorn app.main:app and confirm the health endpoint works.</p><div class="guide-links"><a href="fastapi.library.html#fastapi">fastapi</a><a href="fastapi.library.html#lifespan">lifespan</a></div></li><li data-file="app/config.py" data-title="Validate settings"><p>Define typed settings and construct them once at startup. Use placeholders in local example configuration.</p><p class="checkpoint">Load a dummy configuration and verify missing variables produce clear startup errors.</p><div class="guide-links"><a href="fastapi.library.html#settings-env">settings env</a></div></li><li data-file="app/database.py" data-title="Configure database infrastructure"><p>Create a reusable Engine, declarative Base and session factory once. Define request-scoped get_db.</p><p class="checkpoint">Connect to a disposable local database and verify the session closes.</p><div class="guide-links"><a href="sqlalchemy.library.html#engine">engine</a><a href="fastapi.library.html#yield">yield</a></div></li><li data-file="app/models/account.py" data-title="Define persistence model"><p>Model attributes and constraints based on resources. Use a representative account domain; rename modules to fit your project.</p><p class="checkpoint">Inspect Base.metadata and review actual database constraints.</p><div class="guide-links"><a href="sqlalchemy.library.html#mapped">mapped</a><a href="postgresql.library.html#constraints">constraints</a></div></li><li data-file="alembic/env.py" data-title="Connect migrations to metadata"><p>Import tracked models, point target_metadata to Base.metadata and load connection configuration safely.</p><p class="checkpoint">Review autogenerate output against the expected schema.</p><div class="guide-links"><a href="alembic.library.html#metadata">metadata</a></div></li><li data-file="alembic/versions/001_initial.py" data-title="Create reviewed migration"><p>Generate and review revision operations. Run upgrade in a disposable database. Plan reversibility.</p><p class="checkpoint">Confirm alembic current matches target revision and tables exist.</p><div class="guide-links"><a href="alembic.library.html#generate">generate</a><a href="alembic.library.html#upgrade">upgrade</a></div></li><li data-file="app/schemas/account.py" data-title="Define HTTP contracts"><p>Declare create, partial-update and response schemas using separate field rules. Include response identifiers only when appropriate.</p><p class="checkpoint">Test valid input, invalid input and extra-field behavior.</p><div class="guide-links"><a href="pydantic.library.html#model">model</a><a href="pydantic.library.html#inherit">inherit</a></div></li><li data-file="app/services/account.py" data-title="Implement behavior and transaction ownership"><p>Coordinate business rules, lookup and persistence. Define expected domain failures. Keep HTTP translation out of reusable service logic.</p><p class="checkpoint">Check success, conflict and rollback cases with an isolated database.</p><div class="guide-links"><a href="patterns.library.html#service">service</a><a href="sqlalchemy.library.html#begin">begin</a></div></li><li data-file="app/dependencies.py" data-title="Connect identity and resources"><p>Compose request-scoped sessions, identity and permission checks. For public routes keep only needed dependencies.</p><p class="checkpoint">Test missing identity, forbidden actions and resource cleanup.</p><div class="guide-links"><a href="fastapi.library.html#depends">depends</a><a href="authentication.library.html#owner">owner</a></div></li><li data-file="app/routers/account.py" data-title="Expose resource endpoints"><p>Bind inputs and dependencies, call services, declare response schemas and translate expected failures. Include router in app/main.py.</p><p class="checkpoint">Verify methods, input and successful/error status codes in generated docs and tests.</p><div class="guide-links"><a href="fastapi.library.html#router">router</a><a href="status-codes.library.html#code-404">code 404</a></div></li><li data-file="app/errors.py" data-title="Handle expected domain failures"><p>Define shared domain exceptions and consistent HTTP mapping. Keep internal details in restricted logs.</p><p class="checkpoint">Trigger representative errors and inspect sanitized responses.</p><div class="guide-links"><a href="fastapi.library.html#handlers">handlers</a><a href="owasp.library.html#logging">logging</a></div></li><li data-file="tests/conftest.py" data-title="Prepare isolated test resources"><p>Set fixtures, substitute dependencies and ensure test database is separate from real data. Start tests alongside feature work.</p><p class="checkpoint">Run fixture setup and teardown and verify state does not leak.</p><div class="guide-links"><a href="pytest.library.html#fixture">fixture</a><a href="pytest.library.html#database">database</a></div></li><li data-file="tests/test_accounts.py" data-title="Verify feature from client to database"><p>Cover happy path, validation, authorization, not-found and conflict. Add regression tests for discovered bugs.</p><p class="checkpoint">Run pytest and review failures individually.</p><div class="guide-links"><a href="pytest.library.html#client">client</a><a href="pytest.library.html#regression">regression</a></div></li><li data-file="app/security.py" data-title="Review security and operational boundaries"><p>Enforce authentication and authorization where needed, limit payloads, redact secrets and review dependencies. Do this while implementing each feature.</p><p class="checkpoint">Check access policies and review security test cases.</p><div class="guide-links"><a href="owasp.library.html#bola">bola</a><a href="owasp.library.html#limit">limit</a></div></li><li data-file="Dockerfile" data-title="Prepare reproducible deployment"><p>Choose a runtime image, non-root user and controlled dependency installation; configure runtime secrets outside image. Run migration workflow separately.</p><p class="checkpoint">Build locally, check readiness, then review service logs and deployment configuration.</p><div class="guide-links"><a href="patterns.library.html#observability">observability</a></div></li></ol></section><section id="comparisons" hidden><h3>Commonly confused concepts</h3><table><tbody><tr><th>Unit vs integration</th><td>Unit tests isolate behavior; integration tests exercise connected components.</td></tr><tr><th>Fixture vs parametrize</th><td>Fixture supplies setup and teardown; parametrize repeats tests for different inputs.</td></tr><tr><th>assert vs raises</th><td>assert checks conditions; raises verifies expected exceptions.</td></tr></tbody></table></section></body></html>

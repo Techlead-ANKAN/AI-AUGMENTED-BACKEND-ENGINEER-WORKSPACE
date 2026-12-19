@@ -17,3 +17,10 @@ Prefer concise visual explanations, annotated code, tables, diagrams and meaning
 
 ## Maintenance
 Read existing library and design before editing. Merge by stable concept ID; enrich rather than duplicate. Add new subject files only when warranted. Keep search index, navigation and cross-links synchronized. Preserve user edits. Report changed files, coverage, tests and unresolved issues. Follow BUILD_SPEC.md and use UPDATE_PROMPT.md for subsequent project ingestion.
+
+## Roadmap-first rules (edition 2)
+- The learning roadmap governs the taxonomy, prerequisite order and depth. Practice projects are optional evidence/case studies and never define coverage.
+- Preserve the six concept-specific routes (#id, #id/components, #id/flow, #id/examples, #id/usage, #id/practices). Every concept needs its own four meaningful steps in a hidden .concept-walkthrough section.
+- Provide #build and #cheat in each subject. Keep file purposes, prerequisites, checkpoints, links and dependency connections accurate; use realistic but independent project examples.
+- Keep HTTP semantics separate from any framework. Use named IANA registrations, mark reserved/historic codes, distinguish protocol/intermediary/application origins, and explain each trigger, decision point and response.
+- Treat browser simulations as local educational models, not running servers. Label excerpts and abridged responses. Report tests actually performed.

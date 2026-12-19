@@ -29,3 +29,11 @@ Implement offline global search across all subject files, including title, quali
 - Check representative code examples against relevant versions when execution is possible; do not claim unrun tests passed.
 - Confirm no duplicate concepts, leaked secrets, external runtime dependencies, missing assets or changes to source projects.
 - Deliver a concise summary of files, subject/concept coverage, tests, limitations and next steps.
+
+## Edition 2 acceptance additions
+- Maintain the roadmap-organized home and all existing subjects/concept IDs. Expand the book independently of project ingestion.
+- All six tabs must operate on the selected concept, preserving deep links and related links.
+- Each entry must have an individually written walkthrough and a navigable, controllable visualization. Add input-driven models where meaningful and label them illustrative.
+- The project guide must expose clickable files, build order, purpose, checkpoints, dependency relationships and concept links. The cheat sheet must include syntax, examples, outcomes, pitfalls, comparisons and revision prompts.
+- Each HTTP status entry must record the triggering request, decision-making layer, configuration/diagnostics, response and specification. Historical, reserved and temporary codes must not be recommended for arbitrary use.
+- Rebuild the offline index, check all links and test representative examples, including errors and bodyless responses. Keep the original practice project unchanged.

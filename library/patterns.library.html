@@ -1,11 +1,12 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Backend Patterns Library – Backend Atlas</title><link rel="icon" href="assets/icons/atlas-mark.svg"><link rel="stylesheet" href="assets/css/atlas.css">
 <script defer src="assets/js/search-index.js"></script><script defer src="assets/js/atlas.js"></script></head>
 <body data-page="patterns" data-name="Backend Patterns" data-doc="https://fastapi.tiangolo.com/tutorial/bigger-applications/" data-version="Python 3.11+"><header></header><aside></aside><main><div class="crumb"></div><div class="hero"><div class="brandicon"></div><div><h1>Backend Patterns Library</h1><p>Practical concepts, examples and visual guides for Backend Patterns.</p></div><a class="version" href="https://fastapi.tiangolo.com/tutorial/bigger-applications/" target="_blank" rel="noopener">Version: Python 3.11+</a></div>
 <nav id="tabs"></nav>
 <section id="overview">
 <div class="panel intro"><div><h2>What is a backend pattern?</h2><p>Separate HTTP handling, validation, business rules and persistence so each layer can be understood and tested independently.</p><div class="features"><div><b>Routing</b><small>Handle HTTP</small></div><div><b>Schemas</b><small>Validate data</small></div><div><b>Services</b><small>Apply rules</small></div><div><b>Models</b><small>Map tables</small></div></div></div>
-<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>@router.post(&quot;&quot;, response_model=ProductResponse)
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>@router.post("", response_model=ProductResponse)
 def create(product: ProductCreate,
            db: Session = Depends(get_db)):
     return service.create_product(db, product)</code></pre></div></div>
@@ -14,7 +15,7 @@ def create(product: ProductCreate,
 <div class="row lower"><div class="panel"><h3>Commonly Used Components</h3><div class="components" data-links="router,schema,service,model,transaction,pagination"></div></div><div class="panel"><h3>In This Library</h3><ul><li>Layer responsibilities</li><li>Request and response paths</li><li>Pagination and sorting</li><li>Transactions and retries</li></ul></div></div></section>
 <section id="workspace" hidden></section>
 <section id="catalog" hidden>
-<article id="router" data-group="Application Structure" data-level="Core" data-aliases="" data-short="Handle HTTP details">
+<article id="router" data-group="Application Structure" data-level="Core" data-aliases="" data-short="Handle HTTP details" data-source="https://fastapi.tiangolo.com/tutorial/bigger-applications/">
 <h2>Router layer</h2><p>Register routes, accept typed inputs and translate domain outcomes to HTTP status codes.</p>
 <table class="keys"><tbody><tr><td><code>prefix</code></td><td>Shared URL</td></tr><tr><td><code>include_router</code></td><td>Attach routes to an app</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from app.routers import product as product_router
@@ -28,8 +29,8 @@ app.include_router(product_router.router)</code></pre></div>
  7  app = FastAPI()
  9  Base.metadata.create_all(bind=engine)
 11  app.include_router(product_router.router)</pre></details>
-</article>
-<article id="schema" data-group="Application Structure" data-level="Core" data-aliases="" data-short="Protect the boundary">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Keep transport concerns in the router.</p><ol class="walk-steps"><li>Receive HTTP request</li><li>Validate input</li><li>Call business service</li><li>Translate result into response</li></ol></section></article>
+<article id="schema" data-group="Application Structure" data-level="Core" data-aliases="" data-short="Protect the boundary" data-source="https://fastapi.tiangolo.com/tutorial/bigger-applications/">
 <h2>Schema layer</h2><p>Use separate models for create and response so database-generated fields stay server controlled.</p>
 <table class="keys"><tbody><tr><td><code>ProductCreate</code></td><td>Incoming model</td></tr><tr><td><code>ProductResponse</code></td><td>Outgoing model</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>class ProductResponse(ProductBase):
@@ -48,8 +49,8 @@ app.include_router(product_router.router)</code></pre></div>
 27  class ProductResponse(ProductBase):
 28      id: int
 32      model_config = ConfigDict(from_attributes=True)</pre></details>
-</article>
-<article id="service" data-group="Application Structure" data-level="Core" data-aliases="create_product" data-short="Coordinate work">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Separate client contract from storage model.</p><ol class="walk-steps"><li>Define API contract</li><li>Validate input</li><li>Map data to service</li><li>Serialize controlled output</li></ol></section></article>
+<article id="service" data-group="Application Structure" data-level="Core" data-aliases="create_product" data-short="Coordinate work" data-source="https://fastapi.tiangolo.com/tutorial/bigger-applications/">
 <h2>Service layer</h2><p>Accept a session and validated data as arguments. Centralize database work and business rules behind a small callable.</p>
 <table class="keys"><tbody><tr><td><code>db</code></td><td>Injected session</td></tr><tr><td><code>product</code></td><td>Validated request model</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def create_product(db, product):
@@ -66,16 +67,16 @@ app.include_router(product_router.router)</code></pre></div>
 17      db.commit()
 20      db.refresh(db_product)
 22      return db_product</pre></details>
-</article>
-<article id="model" data-group="Application Structure" data-level="Core" data-aliases="" data-short="Map durable data">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Keep reusable business logic outside HTTP handlers.</p><ol class="walk-steps"><li>Receive typed input</li><li>Apply business rule</li><li>Coordinate persistence</li><li>Return domain result</li></ol></section></article>
+<article id="model" data-group="Application Structure" data-level="Core" data-aliases="" data-short="Map durable data" data-source="https://fastapi.tiangolo.com/tutorial/bigger-applications/">
 <h2>ORM model layer</h2><p>A mapped class describes the table and persistence rules. A request schema describes what a client can submit.</p>
 <table class="keys"><tbody><tr><td><code>__tablename__</code></td><td>Database relation</td></tr><tr><td><code>id</code></td><td>Mapped primary key</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>class Product(Base):
-    __tablename__ = &quot;products&quot;
+    __tablename__ = "products"
     id = Column(Integer, primary_key=True)</code></pre></div>
 <p class="result"><b>Result</b> Instances correspond to database rows when persisted.</p>
 <p class="tip"><b>Watch for</b> Changing a Python model does not update an existing table automatically.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/models/product.py · L4–13 → Product → products</summary><pre> 4  class Product(Base):
- 5      __tablename__ = &quot;products&quot;
+ 5      __tablename__ = "products"
  7      id=Column(Integer, primary_key=True, autoincrement=True)
  8      name=Column(String(100), nullable=False)
  9      description=Column(Text, nullable=True)
@@ -83,53 +84,53 @@ app.include_router(product_router.router)</code></pre></div>
 11      quantity=Column(Integer, nullable=False, default=0)
 12      category=Column(String(50), nullable=False)
 13      is_available=Column(Boolean, nullable=False, default=True)</pre></details>
-</article>
-<article id="dependencies" data-group="Application Structure" data-level="Intermediate" data-aliases="" data-short="Make resources explicit">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Keep database representation separate from API representation.</p><ol class="walk-steps"><li>Map persistence attributes</li><li>Define constraints</li><li>Manage records through session</li><li>Convert to output schema</li></ol></section></article>
+<article id="dependencies" data-group="Application Structure" data-level="Intermediate" data-aliases="" data-short="Make resources explicit" data-source="https://fastapi.tiangolo.com/tutorial/bigger-applications/">
 <h2>Dependency injection</h2><p>Have the framework supply a resource and pass it into the service. This makes the dependency replaceable in tests.</p>
 <table class="keys"><tbody><tr><td><code>get_db</code></td><td>Session provider</td></tr><tr><td><code>Depends</code></td><td>Injection marker</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>def create(product: ProductCreate, db: Session = Depends(get_db)):
     return product_service.create_product(db, product)</code></pre></div>
 <p class="result"><b>Result</b> The route can pass a request-specific session to ordinary Python code.</p>
 <p class="tip"><b>Watch for</b> Keep Depends in framework-managed callables. Calling the service yourself does not resolve dependencies.</p><details class="evidence"><summary><b>InventoryAPI</b> · app/routers/product.py · L9–22 → create_product → product_service.create_product</summary><pre> 9  router = APIRouter(
-10      prefix=&quot;/products&quot;,
-11      tags=[&quot;Products&quot;]
+10      prefix="/products",
+11      tags=["Products"]
 12  )
 15  @router.post(
-16      &quot;&quot;,
+16      "",
 17      response_model=ProductResponse,
 18      status_code=status.HTTP_201_CREATED
 19  )
 21  def create_product(product: ProductCreate, db: session = Depends(get_db)):
 22      return product_service.create_product(db, product)</pre></details>
-</article>
-<article id="pagination" data-group="Query Patterns" data-level="Core" data-aliases="" data-short="Return one page">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Inject infrastructure to make components testable.</p><ol class="walk-steps"><li>Declare resource dependency</li><li>Create or resolve resource</li><li>Pass to operation</li><li>Release at scope end</li></ol></section></article>
+<article id="pagination" data-group="Query Patterns" data-level="Core" data-aliases="" data-short="Return one page" data-source="https://fastapi.tiangolo.com/tutorial/bigger-applications/">
 <h2>Pagination</h2><p>Normalize page inputs in the router. Filter, sort, then apply the offset and limit in the service.</p>
 <table class="keys"><tbody><tr><td><code>page</code></td><td>Starts at 1</td></tr><tr><td><code>limit</code></td><td>Bounded page size</td></tr><tr><td><code>offset</code></td><td>Number of earlier results</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>skip = (page - 1) * limit
 rows = query.order_by(Product.id).offset(skip).limit(limit).all()</code></pre></div>
 <p class="result"><b>Result</b> With page 2 and limit 5 the result starts at position 6.</p>
 <p class="tip"><b>Watch for</b> Filtering in Python after pagination can leave partially empty pages.</p><p class="evidence"><b>InventoryAPI</b> · app/services/product.py · later query snippet → <code>get_all_products → offset and limit</code></p>
-</article>
-<article id="sort" data-group="Query Patterns" data-level="Intermediate" data-aliases="" data-short="Choose a safe column">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Define stable pagination contract.</p><ol class="walk-steps"><li>Validate page inputs</li><li>Apply filters</li><li>Order deterministically</li><li>Limit results and return metadata</li></ol></section></article>
+<article id="sort" data-group="Query Patterns" data-level="Intermediate" data-aliases="" data-short="Choose a safe column" data-source="https://fastapi.tiangolo.com/tutorial/bigger-applications/">
 <h2>Sorting allowlist</h2><p>Convert a client string into a known ORM column. Keep accepted Literal values aligned with the mapping.</p>
 <table class="keys"><tbody><tr><td><code>sort_by</code></td><td>Validated name</td></tr><tr><td><code>sort_order</code></td><td>asc or desc</td></tr></tbody></table>
-<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>columns = {&quot;id&quot;: Product.id, &quot;price&quot;: Product.price}
+<div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>columns = {"id": Product.id, "price": Product.price}
 column = columns.get(sort_by, Product.id)
-ordered = query.order_by(column.desc() if sort_order == &quot;desc&quot; else column.asc())</code></pre></div>
+ordered = query.order_by(column.desc() if sort_order == "desc" else column.asc())</code></pre></div>
 <p class="result"><b>Result</b> The service uses a real ORM expression.</p>
 <p class="tip"><b>Watch for</b> Add an ID tie-breaker when the chosen column is not unique.</p><p class="evidence"><b>InventoryAPI</b> · app/services/product.py · later query snippet → <code>sort_columns and sel_sort_column</code></p>
-</article>
-<article id="patch" data-group="Query Patterns" data-level="Intermediate" data-aliases="" data-short="Preserve omitted data">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Keep user input separate from SQL identifiers.</p><ol class="walk-steps"><li>Read sort choice</li><li>Resolve allowlisted attribute</li><li>Apply direction and tie breaker</li><li>Return ordered data</li></ol></section></article>
+<article id="patch" data-group="Query Patterns" data-level="Intermediate" data-aliases="" data-short="Preserve omitted data" data-source="https://fastapi.tiangolo.com/tutorial/bigger-applications/">
 <h2>Partial update</h2><p>Validate only supplied changes, then apply a restricted set of editable attributes.</p>
 <table class="keys"><tbody><tr><td><code>exclude_unset</code></td><td>True keeps explicitly supplied fields</td></tr><tr><td><code>allowed</code></td><td>Editable names</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>changes = product.model_dump(exclude_unset=True)
-for key in (&quot;name&quot;, &quot;price&quot;, &quot;quantity&quot;):
+for key in ("name", "price", "quantity"):
     if key in changes:
         setattr(row, key, changes[key])</code></pre></div>
 <p class="result"><b>Result</b> Omitted attributes retain existing values.</p>
 <p class="tip"><b>Watch for</b> Revalidate cross-field rules on the merged state. Reject explicit null for non-nullable fields.</p>
-</article>
-<article id="transaction" data-group="Consistency &amp; Reliability" data-level="Intermediate" data-aliases="" data-short="Commit related writes once">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Handle omission differently from explicit null.</p><ol class="walk-steps"><li>Parse partial data</li><li>Extract explicitly supplied fields</li><li>Apply allowlisted changes</li><li>Persist and return result</li></ol></section></article>
+<article id="transaction" data-group="Consistency &amp; Reliability" data-level="Intermediate" data-aliases="" data-short="Commit related writes once" data-source="https://fastapi.tiangolo.com/tutorial/bigger-applications/">
 <h2>Unit of work</h2><p>Place related changes inside a single transaction. Helpers can flush to obtain identifiers without committing independently.</p>
 <table class="keys"><tbody><tr><td><code>begin</code></td><td>Transaction context</td></tr><tr><td><code>flush</code></td><td>Send pending writes</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>with SessionLocal.begin() as db:
@@ -138,16 +139,16 @@ for key in (&quot;name&quot;, &quot;price&quot;, &quot;quantity&quot;):
     db.add(Audit(product_id=product.id))</code></pre></div>
 <p class="result"><b>Result</b> An error during audit insertion rolls back the product change too.</p>
 <p class="tip"><b>Watch for</b> Do not call independently committing helpers inside this boundary.</p>
-</article>
-<article id="idempotency" data-group="Consistency &amp; Reliability" data-level="Advanced" data-aliases="" data-short="Handle repeated requests">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Define transaction owner at service boundary.</p><ol class="walk-steps"><li>Start business transaction</li><li>Apply all related changes</li><li>Flush if IDs needed</li><li>Commit or rollback together</li></ol></section></article>
+<article id="idempotency" data-group="Consistency &amp; Reliability" data-level="Advanced" data-aliases="" data-short="Handle repeated requests" data-source="https://fastapi.tiangolo.com/tutorial/bigger-applications/">
 <h2>Idempotency keys</h2><p>Associate a caller-provided operation key with the normalized payload and stored result. Enforce uniqueness atomically.</p>
 <table class="keys"><tbody><tr><td><code>owner_id</code></td><td>Scope to caller</td></tr><tr><td><code>key</code></td><td>Operation identifier</td></tr><tr><td><code>fingerprint</code></td><td>Detect a changed payload</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>from sqlalchemy import UniqueConstraint
-constraint = UniqueConstraint(&quot;owner_id&quot;, &quot;key&quot;)</code></pre></div>
+constraint = UniqueConstraint("owner_id", "key")</code></pre></div>
 <p class="result"><b>Result</b> When added to the table, the constraint prevents duplicate keys per owner. A replay handler must still return the stored result.</p>
 <p class="tip"><b>Watch for</b> A separate check followed by insert can race. Plan for concurrent requests and expired keys.</p>
-</article>
-<article id="outbox" data-group="Consistency &amp; Reliability" data-level="Advanced" data-aliases="" data-short="Deliver events after commit">
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Prevent duplicate effects on retries.</p><ol class="walk-steps"><li>Read operation key</li><li>Check existing key and payload</li><li>Atomically save result or replay</li><li>Return same outcome</li></ol></section></article>
+<article id="outbox" data-group="Consistency &amp; Reliability" data-level="Advanced" data-aliases="" data-short="Deliver events after commit" data-source="https://fastapi.tiangolo.com/tutorial/bigger-applications/">
 <h2>Transactional outbox</h2><p>Write an event record in the same database transaction as the business change. A worker publishes pending events later.</p>
 <table class="keys"><tbody><tr><td><code>event_id</code></td><td>Stable deduplication key</td></tr><tr><td><code>payload</code></td><td>Minimal event data</td></tr></tbody></table>
 <div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>with SessionLocal.begin() as db:
@@ -156,5 +157,10 @@ constraint = UniqueConstraint(&quot;owner_id&quot;, &quot;key&quot;)</code></pre
     db.add(Outbox(event_id=event_id, order_id=order.id))</code></pre></div>
 <p class="result"><b>Result</b> Order and event are saved together, even when the broker is temporarily unavailable.</p>
 <p class="tip"><b>Watch for</b> A worker can deliver more than once. Make consumers idempotent.</p>
-</article>
-</section></main><dialog id="search"></dialog><dialog id="saved"></dialog><div id="toast" role="status"></div></body></html>
+<section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Use for durable event delivery with deduplication.</p><ol class="walk-steps"><li>Start database transaction</li><li>Write domain change and event</li><li>Commit both</li><li>Worker publishes and marks event</li></ol></section></article>
+<article id="config" data-group="Project Architecture" data-level="Core" data-aliases="Configuration boundary" data-short="Avoid recreating configuration per endpoint." data-source="https://fastapi.tiangolo.com/tutorial/bigger-applications/"><h2>Configuration boundary</h2><p>Load settings at application startup and pass configuration to infrastructure factories.</p><table class="keys"><tbody><tr><td><code>Purpose</code></td><td>Load settings at application startup and pass configuration to infrastructure factories.</td></tr><tr><td><code>Result</code></td><td>A single validated source for database configuration.</td></tr></tbody></table><div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code># app/config.py
+# settings = Settings()
+# app/database.py
+# engine = create_engine(settings.database_url)</code></pre></div><p class="result"><b>Result</b> A single validated source for database configuration.</p><p class="tip"><b>Watch for</b> Keep secrets separate from repository defaults.</p><section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Avoid recreating configuration per endpoint.</p><ol class="walk-steps"><li>Read runtime config</li><li>Validate settings</li><li>Construct dependencies</li><li>Run application</li></ol></section></article><article id="observability" data-group="Production Practices" data-level="Core" data-aliases="Structured logs and health checks" data-short="Configure consistent diagnostics before deployment." data-source="https://fastapi.tiangolo.com/tutorial/bigger-applications/"><h2>Structured logs and health checks</h2><p>Health checks communicate service state; structured logs connect requests and failures.</p><table class="keys"><tbody><tr><td><code>Purpose</code></td><td>Health checks communicate service state; structured logs connect requests and failures.</td></tr><tr><td><code>Result</code></td><td>Record can be emitted with custom fields by a suitable formatter.</td></tr></tbody></table><div class="editor"><div><span>Python</span><button class="copy">Copy</button></div><pre><code>import logging
+logger = logging.getLogger(__name__)
+logger.info("request_completed", extra={"request_id": "demo-1", "status": 200})</code></pre></div><p class="result"><b>Result</b> Record can be emitted with custom fields by a suitable formatter.</p><p class="tip"><b>Watch for</b> Default logging formatter may omit extra fields; never log secrets.</p><section class="concept-walkthrough" hidden><h3>When and where to use it</h3><p>Configure consistent diagnostics before deployment.</p><ol class="walk-steps"><li>Assign request ID</li><li>Execute operation</li><li>Emit safe event fields</li><li>Investigate traces</li></ol></section></article></section></main><dialog id="search"></dialog><dialog id="saved"></dialog><div id="toast" role="status"></div><section id="build-data" hidden><ol class="guide-steps" data-guide="subject"><li data-file="docs/architecture.md" data-title="Plan boundaries"><p>Define resource contracts, workflows and transaction invariants.</p><p class="checkpoint">Review how layers interact and what each owns.</p><div class="guide-links"><a href="patterns.library.html#router">router</a><a href="patterns.library.html#transaction">transaction</a></div></li><li data-file="app/schemas/account.py" data-title="Design request and response contracts"><p>Keep transport contract separate from persistence attributes.</p><p class="checkpoint">Check generated vs client-editable fields.</p><div class="guide-links"><a href="patterns.library.html#schema">schema</a></div></li><li data-file="app/services/account.py" data-title="Implement reusable domain operation"><p>Coordinate transaction, authorization, idempotency and errors as required.</p><p class="checkpoint">Exercise service without HTTP transport.</p><div class="guide-links"><a href="patterns.library.html#service">service</a><a href="patterns.library.html#idempotency">idempotency</a></div></li><li data-file="app/routers/account.py" data-title="Map service outcomes into HTTP"><p>Wire dependencies, response schemas and documented error responses.</p><p class="checkpoint">Verify request and response contract.</p><div class="guide-links"><a href="patterns.library.html#dependencies">dependencies</a><a href="patterns.library.html#router">router</a></div></li></ol><ol class="guide-steps" data-guide="full"><li data-file="README.md" data-title="Plan contracts and scope"><p>Write actors, resource lifecycles, endpoint contracts, authorization and error cases before implementation.</p><p class="checkpoint">Review example requests, responses and acceptance criteria.</p><div class="guide-links"><a href="patterns.library.html#router">router</a><a href="status-codes.library.html#code-201">code 201</a></div></li><li data-file="pyproject.toml" data-title="Create environment and dependency manifest"><p>Create a virtual environment and install planned dependencies. Record Python version and dependency constraints; alternatively use requirements.txt.</p><p class="checkpoint">Run python -m pip check and confirm clean installation.</p><div class="guide-links"><a href="python.library.html#venv">venv</a></div></li><li data-file=".env.example" data-title="Define runtime configuration"><p>Document configuration keys using placeholders. Keep actual secrets in protected environment variables and ignore local .env in Git.</p><p class="checkpoint">Verify config fails early when required settings are absent.</p><div class="guide-links"><a href="fastapi.library.html#settings-env">settings env</a><a href="owasp.library.html#secrets">secrets</a></div></li><li data-file="app/__init__.py" data-title="Create packages and minimal app skeleton"><p>Create Python packages, choose a consistent import root, and keep __init__.py lightweight.</p><p class="checkpoint">Import app from the project root without circular imports.</p><div class="guide-links"><a href="python.library.html#modules">modules</a></div></li><li data-file="app/main.py" data-title="Create application entry point"><p>Initialize FastAPI and a minimal health route. Register feature routers as they are implemented. Use lifespan for shared resources.</p><p class="checkpoint">Start uvicorn app.main:app and confirm the health endpoint works.</p><div class="guide-links"><a href="fastapi.library.html#fastapi">fastapi</a><a href="fastapi.library.html#lifespan">lifespan</a></div></li><li data-file="app/config.py" data-title="Validate settings"><p>Define typed settings and construct them once at startup. Use placeholders in local example configuration.</p><p class="checkpoint">Load a dummy configuration and verify missing variables produce clear startup errors.</p><div class="guide-links"><a href="fastapi.library.html#settings-env">settings env</a></div></li><li data-file="app/database.py" data-title="Configure database infrastructure"><p>Create a reusable Engine, declarative Base and session factory once. Define request-scoped get_db.</p><p class="checkpoint">Connect to a disposable local database and verify the session closes.</p><div class="guide-links"><a href="sqlalchemy.library.html#engine">engine</a><a href="fastapi.library.html#yield">yield</a></div></li><li data-file="app/models/account.py" data-title="Define persistence model"><p>Model attributes and constraints based on resources. Use a representative account domain; rename modules to fit your project.</p><p class="checkpoint">Inspect Base.metadata and review actual database constraints.</p><div class="guide-links"><a href="sqlalchemy.library.html#mapped">mapped</a><a href="postgresql.library.html#constraints">constraints</a></div></li><li data-file="alembic/env.py" data-title="Connect migrations to metadata"><p>Import tracked models, point target_metadata to Base.metadata and load connection configuration safely.</p><p class="checkpoint">Review autogenerate output against the expected schema.</p><div class="guide-links"><a href="alembic.library.html#metadata">metadata</a></div></li><li data-file="alembic/versions/001_initial.py" data-title="Create reviewed migration"><p>Generate and review revision operations. Run upgrade in a disposable database. Plan reversibility.</p><p class="checkpoint">Confirm alembic current matches target revision and tables exist.</p><div class="guide-links"><a href="alembic.library.html#generate">generate</a><a href="alembic.library.html#upgrade">upgrade</a></div></li><li data-file="app/schemas/account.py" data-title="Define HTTP contracts"><p>Declare create, partial-update and response schemas using separate field rules. Include response identifiers only when appropriate.</p><p class="checkpoint">Test valid input, invalid input and extra-field behavior.</p><div class="guide-links"><a href="pydantic.library.html#model">model</a><a href="pydantic.library.html#inherit">inherit</a></div></li><li data-file="app/services/account.py" data-title="Implement behavior and transaction ownership"><p>Coordinate business rules, lookup and persistence. Define expected domain failures. Keep HTTP translation out of reusable service logic.</p><p class="checkpoint">Check success, conflict and rollback cases with an isolated database.</p><div class="guide-links"><a href="patterns.library.html#service">service</a><a href="sqlalchemy.library.html#begin">begin</a></div></li><li data-file="app/dependencies.py" data-title="Connect identity and resources"><p>Compose request-scoped sessions, identity and permission checks. For public routes keep only needed dependencies.</p><p class="checkpoint">Test missing identity, forbidden actions and resource cleanup.</p><div class="guide-links"><a href="fastapi.library.html#depends">depends</a><a href="authentication.library.html#owner">owner</a></div></li><li data-file="app/routers/account.py" data-title="Expose resource endpoints"><p>Bind inputs and dependencies, call services, declare response schemas and translate expected failures. Include router in app/main.py.</p><p class="checkpoint">Verify methods, input and successful/error status codes in generated docs and tests.</p><div class="guide-links"><a href="fastapi.library.html#router">router</a><a href="status-codes.library.html#code-404">code 404</a></div></li><li data-file="app/errors.py" data-title="Handle expected domain failures"><p>Define shared domain exceptions and consistent HTTP mapping. Keep internal details in restricted logs.</p><p class="checkpoint">Trigger representative errors and inspect sanitized responses.</p><div class="guide-links"><a href="fastapi.library.html#handlers">handlers</a><a href="owasp.library.html#logging">logging</a></div></li><li data-file="tests/conftest.py" data-title="Prepare isolated test resources"><p>Set fixtures, substitute dependencies and ensure test database is separate from real data. Start tests alongside feature work.</p><p class="checkpoint">Run fixture setup and teardown and verify state does not leak.</p><div class="guide-links"><a href="pytest.library.html#fixture">fixture</a><a href="pytest.library.html#database">database</a></div></li><li data-file="tests/test_accounts.py" data-title="Verify feature from client to database"><p>Cover happy path, validation, authorization, not-found and conflict. Add regression tests for discovered bugs.</p><p class="checkpoint">Run pytest and review failures individually.</p><div class="guide-links"><a href="pytest.library.html#client">client</a><a href="pytest.library.html#regression">regression</a></div></li><li data-file="app/security.py" data-title="Review security and operational boundaries"><p>Enforce authentication and authorization where needed, limit payloads, redact secrets and review dependencies. Do this while implementing each feature.</p><p class="checkpoint">Check access policies and review security test cases.</p><div class="guide-links"><a href="owasp.library.html#bola">bola</a><a href="owasp.library.html#limit">limit</a></div></li><li data-file="Dockerfile" data-title="Prepare reproducible deployment"><p>Choose a runtime image, non-root user and controlled dependency installation; configure runtime secrets outside image. Run migration workflow separately.</p><p class="checkpoint">Build locally, check readiness, then review service logs and deployment configuration.</p><div class="guide-links"><a href="patterns.library.html#observability">observability</a></div></li></ol></section><section id="comparisons" hidden><h3>Commonly confused concepts</h3><table><tbody><tr><th>Router vs service vs model</th><td>Router handles HTTP, service coordinates business rules, model describes persistence.</td></tr><tr><th>Schema vs ORM model</th><td>Schema handles boundary contract; ORM model maps storage.</td></tr><tr><th>PUT vs PATCH</th><td>PUT generally replaces target representation; PATCH applies partial modification with a documented patch format.</td></tr></tbody></table></section></body></html>
