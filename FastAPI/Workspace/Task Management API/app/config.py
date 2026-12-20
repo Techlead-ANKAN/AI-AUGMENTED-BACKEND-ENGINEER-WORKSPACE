@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-try:
-    DATABASE_URL=os.getenv("DATABASE_URL")
-except:
+DATABASE_URL=os.getenv("DATABASE_URL")
+
+if not DATABASE_URL:
     raise ValueError("DATABASE_URL not found")
