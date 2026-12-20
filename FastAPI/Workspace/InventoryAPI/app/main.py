@@ -8,6 +8,7 @@ from app.router import product as product_router
 
 app = FastAPI()
 
+# Creates missing model-defined tables in the database.
 Base.metadata.create_all(bind=engine)
 
 app.include_router(product_router.router)
