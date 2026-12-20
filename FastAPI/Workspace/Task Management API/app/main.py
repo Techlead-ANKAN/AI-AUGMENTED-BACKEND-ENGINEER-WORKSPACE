@@ -1,4 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Depends
+from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
+from app.dependencies import get_db
 
 app = FastAPI(
     title="Task Management API",
@@ -6,9 +9,27 @@ app = FastAPI(
 )
 
 # GET /health
-@app.get("/health")
+@app.get("/health", tags=["Health"])
 def get_health():
     return {
         "status": "healthy",
         "message": "Task Management API is running"
     }
+
+
+# GET/health/db
+@app.get("/health/db", tags=["Health"])
+def get_db_health(db: Session = Depends(get_db)):
+    try:
+        # Acquire database connection trough the session
+        db.connection()
+
+        return {
+            "status": "healthy",
+            "database": "connected"
+        }
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=503,
+            detail="Database unavailable"
+        )
