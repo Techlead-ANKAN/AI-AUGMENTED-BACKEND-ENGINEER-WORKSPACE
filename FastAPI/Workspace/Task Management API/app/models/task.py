@@ -1,4 +1,5 @@
-from sqlalchemy import Column, Integer, String, DateTime, func, Enum, Text, Date
+from sqlalchemy import Column, Integer, String, DateTime, func, Enum, Text, Date, ForeignKey
+from sqlalchemy.orm import relationship
 from app.database import Base
 from app.enums import TaskStatus, TaskPriority
 
@@ -9,7 +10,7 @@ class Task(Base):
     title = Column(String(150), nullable=False)
     description = Column(Text, nullable=True)
     due_date = Column(Date, nullable=True)
-    owner_id = Column(Integer, nullable=False)
+    owner_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
     # Task status: restricts values to pending, in_progress, completed
@@ -34,3 +35,6 @@ class Task(Base):
         server_default=TaskPriority.MEDIUM.value,  # Default when omitted
         nullable=False
     )
+
+    # Access the user who owns this particular task
+    owner = relationship("User", back_populates="tasks")
