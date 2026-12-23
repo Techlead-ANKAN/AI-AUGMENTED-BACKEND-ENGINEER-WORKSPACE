@@ -3,6 +3,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 from app.dependencies import get_db
 
+from app.router import auth
+
 app = FastAPI(
     title="Task Management API",
     version="0.1.0"
@@ -33,3 +35,6 @@ def get_db_health(db: Session = Depends(get_db)):
             status_code=503,
             detail="Database unavailable"
         )
+
+
+app.include_router(auth.router)
