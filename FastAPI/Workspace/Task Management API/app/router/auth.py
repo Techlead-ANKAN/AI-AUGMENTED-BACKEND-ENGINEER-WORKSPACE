@@ -2,14 +2,15 @@ from fastapi import APIRouter, Depends, HTTPException, status, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
-from app.dependencies import get_db, oauth2_scheme
+from app.dependencies import get_db, oauth2_scheme, get_current_user
 from app.schemas.user import UserCreate, UserResponse
 from app.services import user as user_service
 from app.schemas.auth import TokenResponse
 from app.security.tokens import create_access_token, decode_access_token, InvalidAccessTokenError
 from app.services.user import (
     authenticate_user,
-    InvalidCredentialsError
+    InvalidCredentialsError,
+    User
 )
 
 
@@ -75,27 +76,37 @@ def login(
     return TokenResponse(access_token=access_token)
 
 
-
-@router.get("/token-check")
-def token_check(
-    token: str = Depends(oauth2_scheme)
+@router.get("/me", response_model=UserResponse, status_code=status.HTTP_200_OK)
+def get_me(
+    current_user: User = Depends(get_current_user)
 ):
+    # Return the authenticated user's profile
+    return current_user
 
-    try:
-        # Verify JWT and extract user identity
-        user_id = decode_access_token(token)
 
-    except InvalidAccessTokenError:
-        # Reject invalid or expired tokens
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired access token",
-            headers={"WWW-Authenticate": "Bearer"}
-        ) from None
 
-    # Return verified token identity
-    return {
-        "authenticated_token": True,
-        "user_id": user_id
-    }
+# @router.get("/token-check")
+# def token_check(
+#     token: str = Depends(oauth2_scheme)
+# ):
+
+#     try:
+#         # Verify JWT and extract user identity
+#         user_id = decode_access_token(token)
+
+#     except InvalidAccessTokenError:
+#         # Reject invalid or expired tokens
+#         raise HTTPException(
+#             status_code=status.HTTP_401_UNAUTHORIZED,
+#             detail="Invalid or expired access token",
+#             headers={"WWW-Authenticate": "Bearer"}
+#         ) from None
+
+#     # Return verified token identity
+#     return {
+#         "authenticated_token": True,
+#         "user_id": user_id
+#     }
+
+
 
