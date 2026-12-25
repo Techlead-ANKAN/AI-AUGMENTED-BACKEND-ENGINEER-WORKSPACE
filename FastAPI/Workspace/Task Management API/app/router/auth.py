@@ -14,8 +14,6 @@ from app.services.user import (
 )
 
 
-
-
 router = APIRouter(
     prefix="/auth",
     tags=["Authentication"]
@@ -107,6 +105,3 @@ def get_me(
 #         "authenticated_token": True,
 #         "user_id": user_id
 #     }
-
-
-

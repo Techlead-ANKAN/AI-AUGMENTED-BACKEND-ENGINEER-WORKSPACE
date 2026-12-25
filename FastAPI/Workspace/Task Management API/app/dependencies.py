@@ -49,5 +49,4 @@ def get_current_user(
         )
 
     # Return the authenticated User ORM object
-    return user
-    
+    return user  

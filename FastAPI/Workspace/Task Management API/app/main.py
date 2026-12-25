@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 from app.dependencies import get_db
 
-from app.router import auth
+from app.router import (auth, task)
 
 app = FastAPI(
     title="Task Management API",
@@ -38,3 +38,6 @@ def get_db_health(db: Session = Depends(get_db)):
 
 
 app.include_router(auth.router)
+
+
+app.include_router(task.router)
