@@ -1,10 +1,10 @@
-from fastapi import APIRouter, Depends, status, HTTPException
+from fastapi import APIRouter, Depends, status, HTTPException, Response
 from sqlalchemy.orm import Session
 
 from app.dependencies import get_db, get_current_user
 from app.models.user import User
 from app.schemas.task import TaskCreate, TaskResponse, TaskUpdate
-from app.services.task import create_task, get_tasks_by_owner, update_task
+from app.services.task import create_task, get_tasks_by_owner, update_task, delete_task
 
 
 
@@ -57,3 +57,23 @@ def update_task_endpoint(
         )
 
     return updated_task
+
+
+@router.delete(
+    "/{task_id}",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def delete_task_endpoint(task_id: int, db:Session=Depends(get_db), current_user:User=Depends(get_current_user)):
+    task_deleted = delete_task(db, task_id, current_user.id)
+
+    if task_deleted == False:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Task not found"
+        )
+
+
+    return Response(
+        status_code=status.HTTP_204_NO_CONTENT,
+        detail="Task deleted successfully"
+    )

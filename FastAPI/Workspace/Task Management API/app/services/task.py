@@ -68,3 +68,20 @@ def update_task(
     db.refresh(existing_task)
 
     return existing_task
+
+
+def delete_task(db:Session, task_id: int, owner_id: int) -> bool:
+
+    existing_task = get_task_by_id(db, task_id, owner_id)
+
+    if existing_task is None:
+        return False
+
+    try:
+        db.delete(existing_task)
+        db.commit()
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+
+    return True 
