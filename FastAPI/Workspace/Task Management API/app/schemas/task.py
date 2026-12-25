@@ -63,5 +63,3 @@ class TaskUpdate(BaseModel):
             if not value:
                 raise ValueError("Title cannot be empty")      
         return value
-
-
