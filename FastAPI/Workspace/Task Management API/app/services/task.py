@@ -27,3 +27,8 @@ def create_task(db:Session, task:TaskCreate, owner_id: int) -> Task:
     db.refresh(new_task)
     return new_task
 
+
+def get_tasks_by_owner(db:Session, owner_id: int) -> list[Task]:
+
+    return db.query(Task).filter(Task.owner_id == owner_id).all()
+
