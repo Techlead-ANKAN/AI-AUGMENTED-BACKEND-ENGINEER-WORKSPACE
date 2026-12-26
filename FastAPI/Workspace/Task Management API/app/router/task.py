@@ -1,11 +1,13 @@
-from fastapi import APIRouter, Depends, status, HTTPException, Response
+from fastapi import APIRouter, Depends, status, HTTPException, Response, Query
+from typing import Optional
+from datetime import date
 from sqlalchemy.orm import Session
 
 from app.dependencies import get_db, get_current_user
 from app.models.user import User
 from app.schemas.task import TaskCreate, TaskResponse, TaskUpdate
 from app.services.task import create_task, get_tasks_by_owner, update_task, delete_task
-
+from app.enums import TaskPriority, TaskStatus
 
 
 router = APIRouter(
@@ -30,8 +32,36 @@ def create_task_endpoint(task:TaskCreate, db:Session=Depends(get_db), current_us
     response_model=list[TaskResponse],
     status_code=status.HTTP_200_OK
 )
-def get_tasks_endpoint(db:Session=Depends(get_db), current_user:User=Depends(get_current_user)):
-    return get_tasks_by_owner(db, current_user.id)
+def get_tasks_endpoint(
+    db:Session=Depends(get_db), 
+    current_user:User=Depends(get_current_user),
+
+    search: Optional[str] = Query(default=None),
+    task_status: Optional[TaskStatus] = Query(default=None, alias="status"),
+    priority: Optional[TaskPriority] = Query(default=None),
+    due_date_from: Optional[date] = Query(default=None),
+    due_date_to: Optional[date] = Query(default=None)
+
+):
+
+    # Validating submitted date range
+    if due_date_from is not None and due_date_to is not None and due_date_from > due_date_to:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="due_date_from cannot be after due_date_to"
+        )
+
+    # return get_tasks_by_owner(db, current_user.id, search, task_status, priority, due_date_from, due_date_to)
+
+    return get_tasks_by_owner(
+        db=db,
+        owner_id=current_user.id,
+        search=search,
+        status=task_status,
+        priority=priority,
+        due_date_from=due_date_from,
+        due_date_to=due_date_to
+    )
 
 
 @router.patch(

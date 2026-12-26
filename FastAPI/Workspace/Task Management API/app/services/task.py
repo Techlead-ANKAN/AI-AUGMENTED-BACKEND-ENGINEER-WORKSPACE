@@ -1,10 +1,11 @@
-from datetime import datetime, timezone
+from typing import Optional
+from datetime import datetime, timezone, date
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.models.task import Task, TaskStatus
 from app.schemas.task import TaskCreate, TaskUpdate
-from app.enums import TaskStatus
+from app.enums import TaskStatus, TaskPriority
 
 
 
@@ -36,9 +37,34 @@ def create_task(db:Session, task:TaskCreate, owner_id: int) -> Task:
     return new_task
 
 
-def get_tasks_by_owner(db:Session, owner_id: int) -> list[Task]:
+def get_tasks_by_owner(
+    db:Session, 
+    owner_id: int,
+    search: Optional[str] = None,
+    status: Optional[TaskStatus] = None,
+    priority: Optional[TaskPriority] = None,
+    due_date_from: Optional[date] = None,
+    due_date_to: Optional[date] = None
+) -> list[Task]:
 
-    return db.query(Task).filter(Task.owner_id == owner_id).all()
+    tasks = db.query(Task).filter(Task.owner_id == owner_id)
+
+    if search is not None:
+        tasks = tasks.filter(Task.title.ilike(f"%{search}%"))
+
+    if status is not None:
+        tasks = tasks.filter(Task.status == status)
+
+    if priority is not None:
+        tasks = tasks.filter(Task.priority == priority)
+
+    if due_date_from is not None:
+        tasks = tasks.filter(Task.due_date >= due_date_from)
+
+    if due_date_to is not None:
+        tasks = tasks.filter(Task.due_date <= due_date_to)
+
+    return tasks.all()
 
 def get_task_by_id(db:Session, task_id: int, owner_id: int) -> Task | None:
     return db.query(Task).filter(Task.id == task_id, Task.owner_id == owner_id).first()
