@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, status, HTTPException, Response, Query
-from typing import Optional
+from typing import Optional, Literal
 from datetime import date
 from sqlalchemy.orm import Session
 
@@ -33,15 +33,22 @@ def create_task_endpoint(task:TaskCreate, db:Session=Depends(get_db), current_us
     status_code=status.HTTP_200_OK
 )
 def get_tasks_endpoint(
+    # Dependency Injection
     db:Session=Depends(get_db), 
     current_user:User=Depends(get_current_user),
 
+    # Searching & Filtering Parameters
     search: Optional[str] = Query(default=None),
     task_status: Optional[TaskStatus] = Query(default=None, alias="status"),
     priority: Optional[TaskPriority] = Query(default=None),
     due_date_from: Optional[date] = Query(default=None),
-    due_date_to: Optional[date] = Query(default=None)
+    due_date_to: Optional[date] = Query(default=None),
 
+    # Sorting & Pagination Parameters
+    sort_by: Literal["id", "title", "priority", "status", "due_date",  "created_at", "updated_at", "completed_at"] = Query(default="id"),
+    sort_order: Literal["asc", "desc"] = Query(default="asc"),
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=10, ge=1, le=100)
 ):
 
     # Validating submitted date range
@@ -60,7 +67,11 @@ def get_tasks_endpoint(
         status=task_status,
         priority=priority,
         due_date_from=due_date_from,
-        due_date_to=due_date_to
+        due_date_to=due_date_to,
+        sort_by=sort_by,
+        sort_order=sort_order,
+        page=page,
+        limit=limit
     )
 
 

@@ -44,7 +44,11 @@ def get_tasks_by_owner(
     status: Optional[TaskStatus] = None,
     priority: Optional[TaskPriority] = None,
     due_date_from: Optional[date] = None,
-    due_date_to: Optional[date] = None
+    due_date_to: Optional[date] = None,
+    sort_by: str="id",
+    sort_order: str="asc",
+    page: int=1,
+    limit: int=10
 ) -> list[Task]:
 
     tasks = db.query(Task).filter(Task.owner_id == owner_id)
@@ -64,8 +68,38 @@ def get_tasks_by_owner(
     if due_date_to is not None:
         tasks = tasks.filter(Task.due_date <= due_date_to)
 
-    return tasks.all()
 
+    # ================ SORTING ================
+    sort_columns = {
+        "id": Task.id,
+        "title": Task.title,
+        "priority": Task.priority,
+        "status": Task.status,
+        "due_date": Task.due_date,
+        "created_at": Task.created_at,
+        "updated_at": Task.updated_at,
+        "completed_at": Task.completed_at
+    }
+
+
+    selected_sort_col = sort_columns.get(sort_by, Task.id)
+
+    if sort_order == "desc":
+        tasks = tasks.order_by(
+        selected_sort_col.desc().nulls_last(),
+        Task.id.desc()
+        )
+    else:
+        tasks = tasks.order_by(
+        selected_sort_col.asc().nulls_last(),
+        Task.id.asc()
+        )
+    # ================ PAGINATION ================
+    offset = (page - 1) * limit
+    
+    # Executing the final query and returning the requested page
+    return tasks.offset(offset).limit(limit).all()
+    
 def get_task_by_id(db:Session, task_id: int, owner_id: int) -> Task | None:
     return db.query(Task).filter(Task.id == task_id, Task.owner_id == owner_id).first()
 
