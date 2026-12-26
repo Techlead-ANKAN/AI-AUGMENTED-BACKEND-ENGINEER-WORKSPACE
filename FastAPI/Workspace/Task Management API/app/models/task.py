@@ -35,6 +35,6 @@ class Task(Base):
         server_default=TaskPriority.MEDIUM.value,  # Default when omitted
         nullable=False
     )
-
     # Access the user who owns this particular task
     owner = relationship("User", back_populates="tasks")
+    completed_at = Column(DateTime(timezone=True), nullable=True)

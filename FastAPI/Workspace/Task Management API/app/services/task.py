@@ -1,12 +1,19 @@
+from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.models.task import Task
+from app.models.task import Task, TaskStatus
 from app.schemas.task import TaskCreate, TaskUpdate
+from app.enums import TaskStatus
 
 
 
 def create_task(db:Session, task:TaskCreate, owner_id: int) -> Task:
+
+    completed_at = None
+
+    if task.status == TaskStatus.COMPLETED:
+        completed_at = datetime.now(timezone.utc)
 
     new_task = Task(
         title=task.title,
@@ -14,7 +21,8 @@ def create_task(db:Session, task:TaskCreate, owner_id: int) -> Task:
         status=task.status,
         priority=task.priority,
         due_date=task.due_date,
-        owner_id=owner_id
+        owner_id=owner_id,
+        completed_at=completed_at
     )
 
     try:
@@ -51,6 +59,19 @@ def update_task(
 
     # Extract only explicitly submitted fields
     update_data = task.model_dump(exclude_unset=True)
+
+    if "status" in update_data:
+        existing_status = existing_task.status
+        new_status = update_data["status"]
+
+
+        # Set completion timestamp when the task becomes completed
+        if existing_status != TaskStatus.COMPLETED and new_status == TaskStatus.COMPLETED:
+            update_data["completed_at"] = datetime.now(timezone.utc)
+
+        # Clear completion timestamp if a task is again re-opened
+        elif existing_status == TaskStatus.COMPLETED and new_status != TaskStatus.COMPLETED:
+            update_data["completed_at"] = None
 
     try:
         # Update the submitted task attributes

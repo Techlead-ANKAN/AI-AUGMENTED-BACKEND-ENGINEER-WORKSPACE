@@ -34,6 +34,7 @@ class TaskResponse(TaskBase):
     owner_id: int
     created_at: datetime
     updated_at: datetime
+    completed_at: Optional[datetime]
 
     model_config = ConfigDict(from_attributes=True)
 
