@@ -1,13 +1,22 @@
 from fastapi import FastAPI, HTTPException, Depends
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
-from app.dependencies import get_db
 
+from app.dependencies import get_db
 from app.router import (auth, task)
+from app.logging_config import configure_logging
+from app.exception_handlers import database_exception_handler
+
+configure_logging()
 
 app = FastAPI(
     title="Task Management API",
     version="0.1.0"
+)
+
+app.add_exception_handler(
+    SQLAlchemyError,
+    database_exception_handler
 )
 
 # GET /health

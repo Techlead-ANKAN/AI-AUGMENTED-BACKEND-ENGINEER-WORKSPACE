@@ -2,11 +2,14 @@ from typing import Optional
 from datetime import datetime, timezone, date
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
+import logging
 
 from app.models.task import Task, TaskStatus
 from app.schemas.task import TaskCreate, TaskUpdate
 from app.enums import TaskStatus, TaskPriority
 
+
+logger = logging.getLogger(__name__)
 
 
 def create_task(db:Session, task:TaskCreate, owner_id: int) -> Task:
@@ -34,6 +37,13 @@ def create_task(db:Session, task:TaskCreate, owner_id: int) -> Task:
         raise
 
     db.refresh(new_task)
+
+
+    logger.info(
+        "Task created successfully | task_id=%s | owner_id=%s",
+        new_task.id,
+        owner_id
+    )
     return new_task
 
 
@@ -99,7 +109,8 @@ def get_tasks_by_owner(
     
     # Executing the final query and returning the requested page
     return tasks.offset(offset).limit(limit).all()
-    
+
+ 
 def get_task_by_id(db:Session, task_id: int, owner_id: int) -> Task | None:
     return db.query(Task).filter(Task.id == task_id, Task.owner_id == owner_id).first()
 
@@ -148,6 +159,12 @@ def update_task(
     # Reload the updated task from the database
     db.refresh(existing_task)
 
+    logger.info(
+        "Task updated successfully | task_id=%s | owner_id=%s",
+        existing_task.id,
+        owner_id
+    )
+
     return existing_task
 
 
@@ -165,4 +182,9 @@ def delete_task(db:Session, task_id: int, owner_id: int) -> bool:
         db.rollback()
         raise
 
+    logger.info(
+        "Task deleted successfully | task_id=%s | owner_id=%s",
+        existing_task.id,
+        owner_id
+    )
     return True 

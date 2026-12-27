@@ -2,18 +2,22 @@ from sqlalchemy.orm import Session
 from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from psycopg.errors import UniqueViolation
-import secrets
+import secrets, logging
 
 from app.models.user import User
 from app.schemas.user import UserCreate
 from app.security.passwords import hash_password, verify_password
 
 
+logger = logging.getLogger(__name__)
+
 class UserAlreadyExistsError(Exception):
     pass
 
+
 class InvalidCredentialsError(Exception):
     pass
+
 
 def get_existing_user(db: Session, username:str, email:str):
     result = db.query(User).filter(
@@ -58,8 +62,12 @@ def register_user(db:Session, user:UserCreate):
 
     db.refresh(new_user)
 
-    return new_user
+    logger.info(
+        "User registered successfully | owner_id=%s",
+        new_user.id
+    )
 
+    return new_user
 
 
 def get_user_by_username(db:Session, username: str) -> User | None:
@@ -86,10 +94,16 @@ def authenticate_user(
     # Perform dummy verification if the user does not exist
     if user is None:
         verify_password(password, DUMMY_PASSWORD_HASH)
+
+        logger.warning("Invalid login attempt")
+
         raise InvalidCredentialsError("Invalid Credentials")
 
     # Compare submitted password with the stored hash
     if not verify_password(password, user.hashed_password):
+
+        logger.warning("Invalid login attempt")
+
         raise InvalidCredentialsError("invalid Credentials")
 
     # Return authenticated user
@@ -97,6 +111,7 @@ def authenticate_user(
 
 
 def get_user_by_id(db: Session, user_id: int) -> User | None:
+
 
     user = db.query(User).filter(User.id == user_id).first()
 
