@@ -8,3 +8,5 @@ __pycache__/
 # Local InventoryAPI bundle and virtual environment
 /FastAPI/Workspace/InventoryAPI/InventoryAPI.zip
 /FastAPI/Workspace/InventoryAPI/InventoryAPI_venv/
+
+/FastAPI/sandbox
